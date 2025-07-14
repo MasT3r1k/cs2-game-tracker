@@ -1,0 +1,64 @@
+.content {
+    padding-right: 50px;
+}
+
+.tabs {
+    padding: 12px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 28px;
+    border-bottom: 1px solid #000;
+}
+
+.tabs > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.tabs .tab {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    color: rgb(255, 255, 255);
+    padding: 0px 8px;
+    display: flex;
+    height: 32px;
+    -moz-box-align: center;
+    align-items: center;
+    text-align: center;
+    transition: 0.2s ease-in-out;
+    cursor: pointer;
+    text-decoration: none;
+    gap: 0px;
+    background: transparent;
+}
+
+.tabs .tab.active {
+    background: var(--bg-hover);
+}
+
+.tabs .btn {
+    padding: 6.5px 13.5px;
+    background-color: var(--primary);
+    border-radius: var(--radius);
+    line-height: 14px;
+    margin-right: 1.5rem!important;
+    cursor: pointer;
+    height: 32px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    transition: all .3s;
+}
+
+.tabs .btn:hover {
+    background-color: var(--primary-hover);
+}

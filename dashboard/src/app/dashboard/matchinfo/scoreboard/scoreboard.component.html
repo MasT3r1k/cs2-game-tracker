@@ -1,0 +1,51 @@
+<div class="match-status">
+
+</div>
+
+<i-tabler name="refresh"></i-tabler>
+
+@if (user.match_id && user.matchData.getValue()[user.match_id]) {
+<div class="tabs">
+    <div class="left">
+        <div class="tab">
+            <i-tabler name="skull"></i-tabler>
+            Main
+        </div>
+        <div class="tab">
+            <i-tabler name="focus-2"></i-tabler>
+            Aim
+        </div>
+    </div>
+</div>
+
+<div class="scoreboard">
+    @for (team of ['A', 'B']; track $index) {
+        <div class="table table-header">
+            <div class="player">{{ user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? 'My Team' : 'Enemy Team' }}</div>
+            <div class="stat kills">K</div>
+            <div class="stat deaths">D</div>
+            <div class="stat assists">A</div>
+            <div class="stat damage">Damage</div>
+            <div class="stat adr">ADR</div>
+            <div class="hltv">HLTV Rating</div>
+            <div class="stat kast">KAST, %</div>
+            <div class="stat kills">Open kills</div>
+            <div class="stat kills">Trade kills</div>
+        </div>
+        @for(player of user.getPlayersOfMatch(user.match_id!, team);track $index) {
+            <div class="table-row">
+                <div class="player">{{ player.name }}</div>
+                <div class="stat kills">{{ player.killCount }}</div>
+                <div class="stat deaths">{{ player.deathCount }}</div>
+                <div class="stat assists">{{ player.assistCount }}</div>
+                <div class="stat damage">{{ player.healthDamage }}</div>
+                <div class="stat adr">{{ player.averageDamagePerRound.toFixed(0) }}</div>
+                <div class="hltv">{{ player.hltvRating2.toFixed(2) }}</div>
+                <div class="stat kast">{{ player.kast }}</div>
+                <div class="stat kills">{{ 0 }}</div>
+                <div class="stat kills">{{ player.tradeKillCount }}</div>
+            </div>
+        }
+    }
+</div>
+}

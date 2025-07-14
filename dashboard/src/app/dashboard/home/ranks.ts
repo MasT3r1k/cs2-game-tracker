@@ -1,0 +1,21 @@
+export enum CSRanks {
+    noRank,
+    S1,
+    S2,
+    S3,
+    S4,
+    SE,
+    SEM,
+    GN1,
+    GN2,
+    GN3,
+    GN4,
+    MG1,
+    MG2,
+    MG3,
+    DMG,
+    LE,
+    LEM,
+    SMFC,
+    GE
+}

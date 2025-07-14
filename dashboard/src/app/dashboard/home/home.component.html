@@ -1,0 +1,49 @@
+<h3>Your last match</h3>
+
+@if (user.getLastMatch() != undefined) {
+<div class="grid">
+    <div class="grid-item">
+        <img draggable="false" style="user-select: none;" loading="lazy" [src]="`/assets/maps/${user.getLastMatch().mapName}.webp`" [alt]="user.getLastMatch().mapName">
+        <div class="info">
+            <div class="match-info">
+                <div class="match-type">{{ user.getLastMatch().matchType }}</div>
+                <div>
+                    <div class="state" style="color: var(--yellow)">{{ getMatchState() }}</div>
+                    <div class="score">
+                        <span>{{ user.getLastMatch().teamA.score }}</span>:<span>{{ user.getLastMatch().teamB.score }}</span>
+                    </div>
+                </div>
+                <div class="match-data">
+                    <span>{{ getMatchTime() }}</span>
+                    <span>{{ getMatchDate() }}</span>
+                    <div class="map">{{ normalizeMap(user.getLastMatch().mapName) }}</div>
+                </div>
+            </div>
+
+            <div class="match-stats">
+                <div>
+                    <div>{{ getPlayerStats()!.killDeathRatio.toFixed(1) }}</div>
+                    <div>K/D</div>
+                </div>
+                <div>
+                    <div>{{ (getPlayerStats()!.healthDamage / user.getLastMatch().rounds.length).toFixed(0) }}</div>
+                    <div>ADR</div>
+                </div>
+                <div>
+                    <div class="hltv-rating">
+                        <div class="progress">
+                            <div class="bar" [ngStyle]="{ backgroundColor: ratingToColor(getPlayerStats()!.hltvRating2), width: ratingToPercent(getPlayerStats()!.hltvRating2) + '%' }"></div>
+                        </div>
+                        <div class="rating">{{ getPlayerStats()!.hltvRating2.toFixed(2) }}</div>
+                    </div>
+                    <div>HLTV Rating</div>
+                </div>
+            </div>
+
+            <button class="btn" [routerLink]="['', 'matches', user.getLastMatch().match_id]">Check the analysis of the match</button>
+        </div>
+    </div>
+    <div class="grid-item"></div>
+    <div class="grid-item"></div>
+</div>
+}

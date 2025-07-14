@@ -1,0 +1,108 @@
+{
+  "name": "passport-steam",
+  "version": "1.0.18",
+  "description": "Steam (OpenID 2) authentication strategy for PassportJS.",
+  "author": {
+    "name": "Liam Curry",
+    "email": "liam@curry.name",
+    "url": "http://www.liamcurry.com/"
+  },
+  "contributors": [
+    {
+      "name": "Toby Archer",
+      "email": "toby@nerdping.com",
+      "url": "http://github.com/mnzt"
+    },
+    {
+      "name": "Welps",
+      "url": "https://github.com/welps"
+    }
+  ],
+  "ava": {
+    "failFast": true,
+    "verbose": true
+  },
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/liamcurry/passport-steam.git"
+  },
+  "bugs": {
+    "url": "http://github.com/liamcurry/passport-steam/issues"
+  },
+  "main": "./lib/passport-steam",
+  "dependencies": {
+    "@akiver/cs-demo-analyzer": "^1.7.2",
+    "@passport-next/passport-openid": "^1.0.0",
+    "axios": "^1.10.0",
+    "bluebird": "^3.7.2",
+    "cheerio": "^1.1.0",
+    "cors": "^2.8.5",
+    "csgo-protobuf": "^3.0.15",
+    "csgo-sharecode": "^3.1.2",
+    "dotenv": "^17.2.0",
+    "express-mysql-session": "^3.0.3",
+    "fs-extra": "^11.3.0",
+    "globaloffensive": "^3.2.0",
+    "mysql2": "^3.14.2",
+    "node-cache": "^5.1.2",
+    "node-fetch": "^3.3.2",
+    "obs-websocket-js": "^5.0.6",
+    "p-queue": "^8.1.0",
+    "p-timeout": "^6.1.4",
+    "passport-steam": "^1.0.18",
+    "puppeteer": "^24.12.1",
+    "steam": "^1.4.1",
+    "steam-totp": "^2.1.2",
+    "steam-user": "^5.2.3",
+    "steam-web": "0.4.0",
+    "stream-chain": "^3.4.0",
+    "stream-json": "^1.9.1",
+    "unbzip2-stream": "^1.4.3"
+  },
+  "devDependencies": {
+    "@types/bluebird": "^3.5.42",
+    "@types/cors": "^2.8.19",
+    "@types/ejs": "^3.1.5",
+    "@types/express": "^5.0.3",
+    "@types/express-session": "^1.18.2",
+    "@types/fs-extra": "^11.0.4",
+    "@types/globaloffensive": "^2.3.4",
+    "@types/node": "^24.0.13",
+    "@types/node-fetch": "^2.6.12",
+    "@types/passport-steam": "^1.0.6",
+    "@types/steam-totp": "^2.1.2",
+    "@types/steam-user": "^5.0.5",
+    "@types/stream-json": "^1.7.8",
+    "@types/unbzip2-stream": "^1.4.3",
+    "ava": "^0.10.0",
+    "ejs": "^2.7.4",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "passport": "^0.3.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.8.3"
+  },
+  "scripts": {
+    "test": "ava test/*.test.js",
+    "dev": "npx ts-node src/index.ts",
+    "example": "node examples/signon/app.js",
+    "example-router": "node examples/signon/app-router.js"
+  },
+  "engines": {
+    "node": ">= 0.4.0"
+  },
+  "licenses": [
+    {
+      "type": "MIT",
+      "url": "http://www.opensource.org/licenses/MIT"
+    }
+  ],
+  "keywords": [
+    "passport",
+    "steam",
+    "auth",
+    "authn",
+    "authentication",
+    "identity"
+  ]
+}

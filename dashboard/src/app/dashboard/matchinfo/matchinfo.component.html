@@ -1,0 +1,23 @@
+<div class="content">
+    <div class="tabs">
+        <div class="left">
+            <div class="tab" [routerLink]="['scoreboard']" [routerLinkActive]="'active'">Scoreboard</div>
+            <div class="tab" [routerLink]="['replay']" [routerLinkActive]="'active'">Replay</div>
+            <div class="tab" [routerLink]="['rounds']" [routerLinkActive]="'active'">Rounds</div>
+            <div class="tab" [routerLink]="['economy']" [routerLinkActive]="'active'">Economy</div>
+            <div class="tab" [routerLink]="['clutches']" [routerLinkActive]="'active'">Clutches</div>
+            <div class="tab" [routerLink]="['weapons']" [routerLinkActive]="'active'">Weapons</div>
+            <div class="tab" [routerLink]="['duels']" [routerLinkActive]="'active'">Duels</div>
+        </div>
+        <div class="right">
+            @if (user.getLastMatch() != undefined) {
+                <div class="btn" (click)="shareMatch()">
+                    <i-tabler name="share-3" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
+                    Share match
+                </div>
+            }
+        </div>
+    </div>
+
+    <router-outlet></router-outlet>
+</div>

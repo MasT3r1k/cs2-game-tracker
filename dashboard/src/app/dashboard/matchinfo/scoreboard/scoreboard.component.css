@@ -1,0 +1,93 @@
+.scoreboard {
+    display: flex;
+    flex-direction: column;
+}
+
+.scoreboard > div {
+    display: flex;
+    flex-direction: row;
+}
+
+.table-header {
+    color: rgb(161, 170, 179);
+    opacity: 0.7;
+    text-align: left;
+    font-family: Manrope;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+}
+
+.table-row {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    color: rgb(255, 255, 255);
+    text-align: left;
+    padding-left: 0px;
+    height: 40px;
+}
+
+.table-row > div {
+    display: flex;
+    flex-direction: row;
+    -moz-box-align: center;
+    align-items: center;
+}
+
+.scoreboard .player {
+    flex: 0 0 300px;
+}
+
+.scoreboard .hltv {
+    flex: 0 0 150px;
+}
+
+.scoreboard .stat {
+    flex: 0 0 85px;
+}
+
+.tabs {
+    padding: 12px;
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 28px;
+}
+
+.tabs > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.tabs .tab {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    color: rgb(255, 255, 255);
+    padding: 0px 8px;
+    display: flex;
+    height: 32px;
+    -moz-box-align: center;
+    align-items: center;
+    text-align: center;
+    transition: 0.2s ease-in-out;
+    cursor: pointer;
+    text-decoration: none;
+    gap: 0px;
+    background: transparent;
+}
+
+.tabs .tab.active {
+    background: var(--bg-hover);
+}

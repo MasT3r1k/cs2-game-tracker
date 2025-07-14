@@ -1,0 +1,59 @@
+/* You can add global styles to this file, and also import other style files */
+
+:root {
+  --bg-main: #20242a;
+  --bg-secondary: #2b3038;
+  --bg-hover: rgb(49, 56, 64);
+  --bg-object: rgb(37, 42, 49);
+  --bg-modal: rgb(20, 23, 27);
+  --border-color: #2d3145;
+
+
+  --text-primary: #f5f7fa;
+  --text-secondary: #b0b6c4;
+  --text-disabled: #5b6175;
+
+  --radius: 4px;
+
+  --primary: rgb(55, 85, 192);
+  --primary-hover: rgb(49, 74, 170); 
+
+  --accent: #ff4d9d;
+  --notice: #00d0ff;
+
+  --green: rgb(122, 241, 155);
+  --yellow: rgb(245, 232, 120);
+  --red: rgb(247, 52, 75);
+  --warning: #ffc300;
+  --error: #ff4d4d;
+  --info: #6a6aff;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  max-height: 100vh;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 400;
+  font-family: "Manrope", sans-serif;
+  scroll-behavior: smooth;
+}
+
+h3 {
+  margin: 0px;
+  padding: 0px;
+  color: rgb(255, 255, 255);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 32px;
+  margin-bottom: 20px;
+  letter-spacing: -0.4px;
+}

@@ -1,0 +1,44 @@
+import { MatchBombPlant } from "./match_bomb_plant";
+import { MatchClutch } from "./match_clutch";
+import { MatchKill } from "./match_kill";
+import { MatchPlayer } from "./match_player";
+import { MatchRound } from "./match_round";
+import { MatchShot } from "./match_shot";
+import { MatchTeam } from "./match_team";
+
+export interface Match {
+    match_id: number;
+    checksum: string;
+    game: string;
+    demoName: string;
+    source: string;
+    type: string;
+    matchType: string;
+    mapName: string;
+    shareCode: string;
+    tickCount: number;
+    tickrate: number;
+    framerate: string;
+    date: Date;
+    duration: number;
+    serverName: string;
+    clientName: string;
+    networkProtocol: number;
+    buildNumber: number;
+    gameType: number;
+    gameMode: number;
+    isRanked: boolean;
+    maxRounds: number;
+    overtimeCount: number;
+    hasVacLiveBan: boolean;
+    winner: MatchTeam | null;
+    teamA: MatchTeam;
+    teamB: MatchTeam;
+    gameModeStr: string;
+    players: Record<string, MatchPlayer>;
+    kills: MatchKill[];
+    shots: MatchShot[];
+    rounds: MatchRound[];
+    clutches: MatchClutch[];
+    bombsPlanted: MatchBombPlant[];
+}

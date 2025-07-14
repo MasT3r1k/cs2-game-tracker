@@ -1,0 +1,36 @@
+export interface UserAPI {
+    state: number;
+    role: 'admin' | 'user';
+    locale: string;
+    provider: string;
+    id: string;
+    displayName: string;
+    identifier: string;
+    photos: { value: string }[];
+    _json: {
+        steamid: string;
+        communityvisibilitystate: number;
+        profilestate: number;
+        personaname: string;
+        commentpermission: number;
+        profileurl: string;
+        avatar: string;
+        avatarmedium: string;
+        avatarfull: string;
+        avatarhash: string;
+        lastlogoff: number;
+        personastate: number;
+        realname: string;
+        primaryclanid: string;
+        timecreated: number;
+        personastateflags: number;
+        loccountrycode: string;
+    };
+    lastmatch: string;
+}
+
+export interface MatchesAPI {
+    matchIds: string[];
+    limit: number;
+    offset: number;
+}

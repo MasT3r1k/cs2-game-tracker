@@ -1,0 +1,46 @@
+import { TeamSides } from "./match_team";
+
+export interface MatchKill {
+    frame: number;
+    tick: number;
+    roundNumber: number;
+    weaponType: string;
+    weaponName: string;
+    killerName: string;
+    killerSteamId: number;
+    killerSide: TeamSides;
+    killerTeamName: string;
+    killerX: number;
+    killerY: number;
+    killerZ: number;
+    is_killer_airborne: boolean;
+    is_killer_blinded: boolean;
+    isKillerControllingBot: boolean;
+    victimName: string;
+    victimSteamId: number;
+    victimSide: TeamSides;
+    victimTeamName: string;
+    victimX: number;
+    victimY: number;
+    victimZ: number;
+    is_victim_airborne: boolean;
+    is_victim_blinded: boolean;
+    isVictimControllingBot: boolean;
+    isVictimInspectingWeapon: boolean;
+    assisterName: string;
+    assisterSteamId: number;
+    assisterSide: TeamSides;
+    assisterTeamName: string;
+    assisterX: number;
+    assisterY: number;
+    assisterZ: number;
+    isAssisterControllingBot: boolean;
+    isHeadshot: boolean;
+    penetratedObjects: number;
+    isAssistedFlash: boolean;
+    isThroughSmoke: boolean;
+    isNoScope: boolean;
+    isTradeKill: boolean;
+    isTradeDeath: boolean;
+    distance: number;
+}
