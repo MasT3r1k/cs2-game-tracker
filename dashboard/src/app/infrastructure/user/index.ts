@@ -97,7 +97,7 @@ export class User {
     public getAvatarUrl(): string {
         if (!this.user) return '';
         // Předpokládáme, že uživatel má avatar URL
-        return this.user?._json?.avatar;
+        return `https://avatars.steamstatic.com/${this.user?.avatar}.jpg`;
     }
 
     public isLoggedIn() {

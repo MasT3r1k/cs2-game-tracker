@@ -15,7 +15,6 @@ import cors from 'cors';
 import { Strategy as SteamStrategy } from 'passport-steam';
 import promiseTimeout from 'p-timeout';
 import NodeCache from 'node-cache';
-
 import fetch from 'node-fetch';
 import path from 'path';
 import dotenv from 'dotenv';
@@ -120,7 +119,7 @@ client.on('friendsList', () => {
 // ], downloadQueue);
 
 client.on('user', (steamID, user) => {
-  console.log(user);
+  // console.log(user);
   if (user.persona_state != null && [0,1].includes(user.persona_state)) {
     if (user.gameid !== '0') user.persona_state = 2;
     Database(
@@ -255,7 +254,7 @@ passport.use(new SteamStrategy(
         await Database("INSERT INTO users (steam_id, username, avatar, steam_url) VALUES (?, ?, ?, ?)", [
           profile.id,
           profile.displayName,
-          profile._json.avatar,
+          profile._json.avatarhash,
           profile._json.profileurl
         ]);
       }
@@ -296,7 +295,7 @@ app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
   const user = await Database("SELECT * FROM users WHERE steam_id = ? LIMIT 1", [(req.user as any).id]);
   if (!user.length) return res.json({ user: {...req.user, state: 0, role: 'user', locale: 'en'} }); 
 
-  res.send({ user: {...req.user, state: user[0].state, role: user[0].role, locale: user[0].locale} });
+  res.send({ user: {...req.user, avatar: user[0].avatar, state: user[0].state, role: user[0].role, locale: user[0].locale} });
 });
 
 app.get('/logout', (req: Request, res: Response) => {
@@ -666,6 +665,20 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
     match.players[player.steam_id] = parsePlayer({ ...player, team: teamParsed })
   })
 
+  console.log(Object.keys(match.players).join(','));
+
+  const url = `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamAPI}&steamids=${Object.keys(match.players).join(',')}`;
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    return res.status(500).json({ error: 'Nepodařilo se získat data ze Steam API' });
+  }
+
+  const steam_users: any = await response.json();
+  steam_users.response.players.forEach((user: any) => {
+    match.players[user.steamid].avatar = user.avatarhash;
+  })
+
   match.kills = kills.map((k: any) => parseKill(k));          // Kills
   match.shots = shots.map((s: any) => parseShot(s));          // Shots
   match.rounds = rounds.map((r: any) => parseRound(r));       // Rounds
@@ -715,7 +728,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
   let data: any
   try {
     data = await loadLargeJson(file);
-    console.log(data)
+    // console.log(data.players);
   } catch(err) {
     console.error('Failed load match from file: ', file);
     return;
@@ -743,10 +756,14 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
 
     // Add match players
     let values: any[] = [];
-    Object.values(data.players).forEach((player: any) => {
+
+    let playerIds: any = {0:0}; // 0:0 is important for null (for example. assister)
+
+    Object.entries(data.players).forEach(([steamid, player]: any) => {
+      playerIds[player.steamId] = steamid;
       values.push([
         match.matchId,
-        player.steamId,
+        steamid,
         player.userId,
         player.name,
         player.score,
@@ -828,7 +845,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         kill.weaponType,
         kill.weaponName,
         kill.killerName, 
-        kill.killerSteamId, 
+        playerIds[kill.killerSteamId], 
         kill.killerSide,
         kill.killerTeamName,
         kill.killerX,
@@ -838,7 +855,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         kill.is_killer_blinded, 
         kill.isKillerControllingBot, 
         kill.victimName, 
-        kill.victimSteamId, 
+        playerIds[kill.victimSteamId], 
         kill.victimSide, 
         kill.victimTeamName, 
         kill.victimX,
@@ -849,7 +866,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         kill.isVictimControllingBot, 
         kill.isVictimInspectingWeapon, 
         kill.assisterName, 
-        kill.assisterSteamId, 
+        playerIds[kill.assisterSteamId], 
         kill.assisterSide, 
         kill.assisterTeamName, 
         kill.assisterX, 
@@ -892,7 +909,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         s.y, 
         s.z, 
         s.playerName, 
-        s.playerSteamId, 
+        playerIds[s.playerSteamId], 
         s.playerTeamName, 
         s.playerSide, 
         s.isPlayerControllingBot, 
@@ -975,7 +992,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         c.opponentCount, 
         c.side, 
         c.hasWon, 
-        c.clutcherSteamId, 
+        playerIds[c.clutcherSteamId], 
         c.clutcherName, 
         c.clutcherSurvived, 
         c.clutcherKillCount
@@ -1001,7 +1018,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick, 
         b.roundNumber, 
         b.site, 
-        b.planterSteamId, 
+        playerIds[b.planterSteamId], 
         b.planterName, 
         b.isPlayerControllingBot, 
         b.x, 
@@ -1029,7 +1046,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick,
         b.roundNumber,
         b.site,
-        b.defuserSteamId,
+        playerIds[b.defuserSteamId],
         b.defuserName,
         b.isPlayerControllingBot,
         b.x,
@@ -1059,7 +1076,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick,
         b.roundNumber,
         b.site,
-        b.defuserSteamId,
+        playerIds[b.defuserSteamId],
         b.defuserName,
         b.isPlayerControllingBot,
         b.x,
@@ -1087,7 +1104,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick,
         b.roundNumber,
         b.site,
-        b.defuserSteamId,
+        playerIds[b.defuserSteamId],
         b.defuserName,
         b.isPlayerControllingBot,
         b.x,
@@ -1115,7 +1132,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.defuserSteamId,
+        playerIds[b.defuserSteamId],
         b.defuserName,
         b.isPlayerControllingBot,
         b.x,
@@ -1144,11 +1161,11 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick,
         b.roundNumber,
         b.duration,
-        b.flashedSteamId,
+        playerIds[b.flashedSteamId],
         b.flashedName,
         b.flashedSide,
         b.isFlashedControllingBot,
-        b.flasherSteamId,
+        playerIds[b.flasherSteamId],
         b.flasherName,
         b.flasherSide,
         b.isFlasherControllingBot
@@ -1178,7 +1195,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1209,7 +1226,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.uniqueId,
         b.x,
@@ -1236,7 +1253,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.playerSteamId,
+        playerIds[b.playerSteamId],
         b.isPlayerControllingBot,
         b.hostageEntityId,
         b.x,
@@ -1263,7 +1280,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.playerSteamId,
+        playerIds[b.playerSteamId],
         b.isPlayerControllingBot,
         b.hostageEntityId,
         b.x,
@@ -1290,7 +1307,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.playerSteamId,
+        playerIds[b.playerSteamId],
         b.isPlayerControllingBot,
         b.hostageEntityId,
         b.x,
@@ -1347,7 +1364,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1382,7 +1399,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1417,7 +1434,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1452,7 +1469,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1488,7 +1505,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1524,7 +1541,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.x,
         b.y,
         b.z,
-        b.throwerSteamId,
+        playerIds[b.throwerSteamId],
         b.throwerName,
         b.throwerSide,
         b.throwerTeamName,
@@ -1554,7 +1571,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.killerSteamId,
+        playerIds[b.killerSteamId],
         b.weaponName
       ])
     });
@@ -1579,7 +1596,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.roundNumber,
         b.healthDamage,
         b.armorDamage,
-        b.attackerSteamId,
+        playerIds[b.attackerSteamId],
         b.attackerSide,
         b.attackerTeamName,
         b.isAttackerControllingBot,
@@ -1587,7 +1604,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.victimNewHealth,
         b.victimArmor,
         b.victimNewArmor,
-        b.victimSteamId,
+        playerIds[b.victimSteamId],
         b.victimSide,
         b.victimTeamName,
         b.isVictimControllingBot,
@@ -1618,7 +1635,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.roundNumber,
         b.isAlive,
         b.name,
-        b.steamId,
+        playerIds[b.steamId],
         b.x,
         b.y,
         b.z,
@@ -1665,7 +1682,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.frame,
         b.tick,
         b.roundNumber,
-        b.playerSteamId,
+        playerIds[b.playerSteamId],
         b.playerSide,
         b.playerName,
         b.weaponName,
@@ -1691,7 +1708,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         match.matchId,
         b.roundNumber,
         b.name,
-        b.steamId,
+        playerIds[b.steamId],
         b.startMoney,
         b.moneySpent,
         b.equipmentValue,
@@ -1719,7 +1736,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
         b.tick,
         b.roundNumber,
         b.message,
-        b.senderSteamId,
+        playerIds[b.senderSteamId],
         b.senderName,
         b.senderSide,
         b.isSenderAlive
@@ -1740,6 +1757,7 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
     values = [];
     queries = [];
     data = undefined;
+    playerIds = {};
   } catch(err) {
     console.error('Failed import match to database');
   }

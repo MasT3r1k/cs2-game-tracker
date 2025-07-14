@@ -27,7 +27,7 @@
 
             <div class="item user">
                 <div [ngClass]="{avatar: true, online: user.getUser()?.state === 1, playing: user.getUser()?.state === 2}">
-                    <img [src]="user.getAvatarUrl()" [alt]="user.getUser()?._json?.personaname">
+                    <img [src]="user.getAvatarUrl()" alt="">
                 </div>
                 <div class="name">
                     <span>{{ user.getUser()?.displayName }}</span>

@@ -106,6 +106,7 @@ export interface PlayerStats {
   fiveKillCount: number;
   hltvRating: number;
   hltvRating2: number;
+  avatar: string;
 }
 
 export interface KillEvent {

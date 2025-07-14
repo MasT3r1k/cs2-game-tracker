@@ -4,6 +4,7 @@ export interface UserAPI {
     locale: string;
     provider: string;
     id: string;
+    avatar: string;
     displayName: string;
     identifier: string;
     photos: { value: string }[];

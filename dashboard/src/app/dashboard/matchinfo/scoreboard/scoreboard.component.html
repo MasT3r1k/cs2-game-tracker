@@ -34,13 +34,25 @@
         </div>
         @for(player of user.getPlayersOfMatch(user.match_id!, team);track $index) {
             <div class="table-row">
-                <div class="player">{{ player.name }}</div>
+                <div class="player">
+                    <div class="avatar">
+                        <img [src]="user.getAvatarUrl()" alt="">
+                    </div>    
+                    {{ player.name }}
+                </div>
                 <div class="stat kills">{{ player.killCount }}</div>
                 <div class="stat deaths">{{ player.deathCount }}</div>
                 <div class="stat assists">{{ player.assistCount }}</div>
                 <div class="stat damage">{{ player.healthDamage }}</div>
                 <div class="stat adr">{{ player.averageDamagePerRound.toFixed(0) }}</div>
-                <div class="hltv">{{ player.hltvRating2.toFixed(2) }}</div>
+                <div class="hltv">
+                    <div class="hltv-rating">
+                        <div class="progress">
+                            <div class="bar" [ngStyle]="{ backgroundColor: ratingToColor(player.hltvRating2), width: ratingToPercent(player.hltvRating2) + '%' }"></div>
+                        </div>
+                        <div class="rating">{{ player.hltvRating2.toFixed(2) }}</div>
+                    </div>
+                </div>
                 <div class="stat kast">{{ player.kast }}</div>
                 <div class="stat kills">{{ 0 }}</div>
                 <div class="stat kills">{{ player.tradeKillCount }}</div>

@@ -59,4 +59,5 @@ export interface MatchPlayer {
     fiveKillCount: number;
     hltvRating: number;
     hltvRating2: number;
+    avatar: string;
 }
