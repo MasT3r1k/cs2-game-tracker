@@ -4,47 +4,120 @@
 
 <i-tabler name="refresh"></i-tabler>
 
+@if(this.user.getUser()?.streamerMode) {
+    <div class="alert purple">
+        <span>YOU ARE IN STREAMER MODE. HIDING AVATARS AND PLAYER'S NAMES</span>
+        <div class="actions">
+            <div class="btn">Disable</div>
+        </div>
+    </div>
+}
+
 @if (user.match_id && user.matchData.getValue()[user.match_id]) {
-<div class="tabs">
-    <div class="left">
-        <div class="tab">
-            <i-tabler name="skull"></i-tabler>
-            Main
-        </div>
-        <div class="tab">
-            <i-tabler name="focus-2"></i-tabler>
-            Aim
-        </div>
+<div class="stabs">
+    <div [ngClass]="{tab: true, active: tab == 'main'}" (click)="tab = 'main'">
+        <i-tabler name="skull"></i-tabler>
+        <span>Main</span>
+    </div>
+    <div [ngClass]="{tab: true, active: tab == 'aim'}" (click)="tab = 'aim'">
+        <i-tabler name="focus-2"></i-tabler>
+        <span>Aim</span>
     </div>
 </div>
 
-<div class="scoreboard">
-    @for (team of ['A', 'B']; track $index) {
+@for (team of ['A', 'B']; track $index) {
+    <div class="scoreboard">
         <div class="table table-header">
-            <div class="player">{{ user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? 'My Team' : 'Enemy Team' }}</div>
-            <div class="stat kills">K</div>
-            <div class="stat deaths">D</div>
-            <div class="stat assists">A</div>
-            <div class="stat damage">Damage</div>
-            <div class="stat adr">ADR</div>
-            <div class="hltv">HLTV Rating</div>
-            <div class="stat kast">KAST, %</div>
-            <div class="stat kills">Open kills</div>
-            <div class="stat kills">Trade kills</div>
+            <div class="player">
+                <div class="left">
+                    {{ user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? l.s('team.own') : l.s('team.enemy') }}
+                    <span class="match-state" [ngStyle]="{ color: getMatchTypeColor(user.matchData.getValue()[user.match_id], user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter) }">
+                        {{ l.s('match_state.' + getMatchType(user.matchData.getValue()[user.match_id], user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter)) }}
+                    </span>
+                </div>
+            </div>
+            @switch (tab) {
+                @case("main") {
+            <div class="stat kills" (click)="changeSort('kills')">
+                <span>K</span>
+                <i-tabler [name]="getSort('kills')"></i-tabler>
+            </div>
+            <div class="stat deaths" (click)="changeSort('deaths')">
+                <span>D</span>
+                <i-tabler [name]="getSort('deaths')"></i-tabler>
+            </div>
+            <div class="stat assists" (click)="changeSort('assists')">
+                <span>A</span>
+                <i-tabler [name]="getSort('assists')"></i-tabler>
+            </div>
+            <div class="stat headshots" (click)="changeSort('headshots')">
+                <span>HS</span>
+                <i-tabler [name]="getSort('headshots')"></i-tabler>
+            </div>
+            <div class="stat damage" (click)="changeSort('damage')">
+                <span>Damage</span>
+                <i-tabler [name]="getSort('damage')"></i-tabler>
+            </div>
+            <div class="stat adr" (click)="changeSort('adr')">
+                <span>ADR</span>
+                <i-tabler [name]="getSort('adr')"></i-tabler>
+            </div>
+            <div class="stat adr" (click)="changeSort('delta')">
+                <span>ADR Diff..</span>
+                <i-tabler [name]="getSort('delta')"></i-tabler>
+            </div>
+            <div class="hltv" (click)="changeSort('hltv')">
+                <span>HLTV Rating</span>
+                <i-tabler [name]="getSort('hltv')"></i-tabler>
+            </div>
+            <div class="stat kast" (click)="changeSort('kast')">
+                <span>KAST, %</span>
+                <i-tabler [name]="getSort('kast')"></i-tabler>
+            </div>
+            <div class="stat kills" (click)="changeSort('fkills')">
+                <span>First Kills</span>
+                <i-tabler [name]="getSort('fkills')"></i-tabler>
+            </div>
+            <div class="stat deaths" (click)="changeSort('fdeaths')">
+                <span>First Deaths</span>
+                <i-tabler [name]="getSort('fdeaths')"></i-tabler>
+            </div>
+            <div class="stat kills" (click)="changeSort('tkills')">
+                <span>Trade Kills</span>
+                <i-tabler [name]="getSort('tkills')"></i-tabler>
+            </div>
+                }
+            }
         </div>
-        @for(player of user.getPlayersOfMatch(user.match_id!, team);track $index) {
+        @for(player of user.getPlayersOfMatch(user.match_id!, team, sort);track $index) {
             <div class="table-row">
                 <div class="player">
-                    <div class="avatar">
-                        <img [src]="user.getAvatarUrl()" alt="">
-                    </div>    
-                    {{ player.name }}
+                    <div class="left">
+                        <div class="avatar">
+                            <img [src]="user.getAvatarUrl(player.avatar)" alt="">
+                        </div>
+                        <div class="name">
+                            <span>{{ user.getPlayerName(player) }}</span>
+                            <div></div>
+                        </div>
+                    </div>
+                    <div class="right">
+                        <img [src]="`/assets/ranks/${CSRanks[player.rank]}.png`" width="36" alt="rank">
+                    </div>
                 </div>
+                @switch (tab) {
+                    @case("main") {
                 <div class="stat kills">{{ player.killCount }}</div>
                 <div class="stat deaths">{{ player.deathCount }}</div>
                 <div class="stat assists">{{ player.assistCount }}</div>
+                <div class="stat headshots">{{ player.headshotCount }}</div>
                 <div class="stat damage">{{ player.healthDamage }}</div>
-                <div class="stat adr">{{ player.averageDamagePerRound.toFixed(0) }}</div>
+                <div class="stat adr" [ngStyle]="{ color: adrToColor(player.averageDamagePerRound) }">
+                    {{ player.averageDamagePerRound.toFixed(0) }}
+                </div>
+                <div class="stat adr" [ngStyle]="{ color: adrdToColor(player.averageDamagePerRound - player.averageTakenDamagePerRound) }">
+                    {{ parseDelta(player.averageDamagePerRound - player.averageTakenDamagePerRound) }}
+                </div>
                 <div class="hltv">
                     <div class="hltv-rating">
                         <div class="progress">
@@ -53,11 +126,14 @@
                         <div class="rating">{{ player.hltvRating2.toFixed(2) }}</div>
                     </div>
                 </div>
-                <div class="stat kast">{{ player.kast }}</div>
-                <div class="stat kills">{{ 0 }}</div>
+                <div class="stat kast" [ngStyle]="{ color: getKASTColor(player.kast) }">{{ player.kast }}</div>
+                <div class="stat kills">{{ player.firstKillCount }}</div>
+                <div class="stat deaths">{{ player.firstDeathCount }}</div>
                 <div class="stat kills">{{ player.tradeKillCount }}</div>
+                    }
+                }
             </div>
         }
-    }
-</div>
+    </div>
+}
 }

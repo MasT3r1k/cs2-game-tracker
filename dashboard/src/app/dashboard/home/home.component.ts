@@ -1,13 +1,12 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, inject, OnInit } from '@angular/core';
-import { MatchData, PlayerStats } from './types';
+import { PlayerStats } from './types';
 import moment from 'moment';
 import { normalizeMap } from './maps';
 import { NgStyle } from '@angular/common';
 import { CSRanks } from './ranks';
 import { RouterLink } from '@angular/router';
-import { AppConfig } from '../../infrastructure/config';
 import { User } from '../../infrastructure/user';
+import { locale } from '../../infrastructure/i18n';
 
 @Component({
   imports: [NgStyle, RouterLink],
@@ -19,7 +18,7 @@ export class HomeComponent implements OnInit {
   public CSRank = CSRanks;
   public user = inject(User);
 
-  private http = inject(HttpClient);
+  public l = inject(locale);
 
   ngOnInit(): void {}
 

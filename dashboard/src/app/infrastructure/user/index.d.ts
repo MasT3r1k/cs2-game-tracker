@@ -7,6 +7,9 @@ export interface UserAPI {
     avatar: string;
     displayName: string;
     identifier: string;
+    streamerMode: boolean;
+    premiumType: string;
+    premiumUntil: Date;
     photos: { value: string }[];
     _json: {
         steamid: string;
@@ -34,4 +37,13 @@ export interface MatchesAPI {
     matchIds: string[];
     limit: number;
     offset: number;
+}
+
+export enum playerColors {
+    "Grey",
+    "Yellow",
+    "Purple",
+    "Green",
+    "Blue",
+    "Orange"
 }

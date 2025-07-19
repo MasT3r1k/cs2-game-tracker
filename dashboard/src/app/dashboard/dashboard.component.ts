@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { AppConfig } from '../infrastructure/config';
 import { MatchesAPI } from '../infrastructure/user';
 import { NgClass } from '@angular/common';
+import { locale } from '../infrastructure/i18n';
 
 @Component({
     imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass],
@@ -17,6 +18,7 @@ export class DashboardComponent implements OnInit {
   private http = inject(HttpClient);
   public notificationCount = 5;
   public user = inject(User);
+  public l = inject(locale);
 
   ngOnInit(): void {
     this.http.get<MatchesAPI>(AppConfig.API_URL + '/api/matches/', { withCredentials: true })

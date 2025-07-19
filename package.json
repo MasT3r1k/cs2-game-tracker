@@ -3,33 +3,8 @@
   "version": "1.0.18",
   "description": "Steam (OpenID 2) authentication strategy for PassportJS.",
   "author": {
-    "name": "Liam Curry",
-    "email": "liam@curry.name",
-    "url": "http://www.liamcurry.com/"
+    "name": "MasTerik"
   },
-  "contributors": [
-    {
-      "name": "Toby Archer",
-      "email": "toby@nerdping.com",
-      "url": "http://github.com/mnzt"
-    },
-    {
-      "name": "Welps",
-      "url": "https://github.com/welps"
-    }
-  ],
-  "ava": {
-    "failFast": true,
-    "verbose": true
-  },
-  "repository": {
-    "type": "git",
-    "url": "git://github.com/liamcurry/passport-steam.git"
-  },
-  "bugs": {
-    "url": "http://github.com/liamcurry/passport-steam/issues"
-  },
-  "main": "./lib/passport-steam",
   "dependencies": {
     "@akiver/cs-demo-analyzer": "^1.7.2",
     "@passport-next/passport-openid": "^1.0.0",
@@ -57,7 +32,8 @@
     "steam-web": "0.4.0",
     "stream-chain": "^3.4.0",
     "stream-json": "^1.9.1",
-    "unbzip2-stream": "^1.4.3"
+    "unbzip2-stream": "^1.4.3",
+    "zod": "^4.0.5"
   },
   "devDependencies": {
     "@types/bluebird": "^3.5.42",

@@ -45,6 +45,7 @@ export interface MatchPlayer {
     averageKillPerRound: number;
     averageDeathPerRound: number;
     averageDamagePerRound: number;
+    averageTakenDamagePerRound: number;
     utilityDamagePerRound: number;
     firstKillCount: number;
     firstDeathCount: number;

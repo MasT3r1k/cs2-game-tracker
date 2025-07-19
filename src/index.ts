@@ -33,6 +33,8 @@ import { parseShot } from './convertors/parse_shot';
 import { parseRound } from './convertors/parse_round';
 import { parseClutch } from './convertors/parse_clutch';
 import { parseBombplant } from './convertors/parse_bomb_plant';
+import * as z from "zod";
+import { PlayerStats } from '../dashboard/src/app/dashboard/home/types';
 dotenv.config();
 
 const BATCH_SIZE = 1000;
@@ -48,6 +50,23 @@ const logOnOptions = {
   password: process.env.STEAM_PASS || ''
   // twoFactorCode: SteamTotp.generateAuthCode('TVŮJ_SHARED_SECRET'), // pokud máš 2FA
 };
+
+
+
+
+
+
+
+// Get FaceIt user information
+// curl -H "Authorization: Bearer FACEIT KEY" "https://open.faceit.com/data/v4/players?game=cs2&game_player_id=<STEAMID>"
+
+
+
+
+
+
+
+
 
 (async() => {
 client.once('loggedOn', async() => {
@@ -266,7 +285,6 @@ passport.use(new SteamStrategy(
 
 const app = express();
 let csgo: GlobalOffensive;
-const crypto = require('crypto');
 const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut)
 
 // Express konfigurace
@@ -293,9 +311,26 @@ app.get('/', (req: Request, res: Response) => {
 
 app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
   const user = await Database("SELECT * FROM users WHERE steam_id = ? LIMIT 1", [(req.user as any).id]);
-  if (!user.length) return res.json({ user: {...req.user, state: 0, role: 'user', locale: 'en'} }); 
 
-  res.send({ user: {...req.user, avatar: user[0].avatar, state: user[0].state, role: user[0].role, locale: user[0].locale} });
+  const app = {
+    name: "FlexStats.gg"
+  }
+
+  const userData = {
+    ...req.user,
+    avatar: user[0].avatar ?? '',
+    state: user[0].state ?? 0,
+    role: user[0].role ?? 'user',
+    locale: user[0].locale ?? 'en',
+    streamerMode: user[0].streamer_mode == 1 ? true : false,
+    premiumType: user[0].premium_type ?? null,
+    premiumUntil: user[0].premium_until ?? null
+  }
+
+  res.send({
+    app,
+    user: userData
+  });
 });
 
 app.get('/logout', (req: Request, res: Response) => {
@@ -602,6 +637,142 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
   }
 });
 
+app.get('/api/roundData/:matchId', async(req: Request, res: Response) => {
+  const start = new Date().getTime();
+  const matchId = req.params.matchId;
+  if (!matchId) {
+    return res.status(400).json({ error: 'Missing match id', code: 'missing_match_id' });
+  }
+
+  const round = req.query.round;
+  if (!round) {
+    return res.status(400).json({ error: 'Missing round number', code: 'missing_round' });
+  }
+
+  if (isNaN(parseInt(round.toString()))) {
+    return res.status(400).json({ error: 'Invalid round number', code: 'invalid_round' });
+  }
+
+  const matchDB = await Database("SELECT * FROM `steam_bot`.`matches` WHERE `match_id` = ? LIMIT 1", [matchId]);
+  if (!matchDB.length) return res.status(400).json({ error: 'Match not found', code: 'match_not_found' });
+
+  const match: Match = matchDB[0];
+
+  const [kills, shots, rounds, clutches, bombsPlanted, playerTakenDamage, playerPositions] = await Promise.all([
+    Database(
+      "SELECT * FROM `match_kills` WHERE `match_kills`.`match_id` = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM `match_shots` WHERE `match_shots`.`match_id` = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM `match_rounds` WHERE `match_rounds`.`match_id` = ? AND number = ? LIMIT 1",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT * FROM `match_clutches` WHERE `match_clutches`.`match_id` = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT DISTINCT victimSteamId AS steam_id, SUM(healthDamage) AS damage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    )
+  ]);
+
+  let teams: any[] = [];
+  ['A', 'B'].forEach((team) => teams.push({
+    name: rounds[0][`team${team}Name`],
+    score: rounds[0][`team${team}Score`],
+    side: rounds[0][`team${team}Side`],
+    equipValue: rounds[0][`team${team}EquipmentValue`],
+    moneySpent: rounds[0][`team${team}MoneySpent`],
+    moneyStart: rounds[0][`team${team}StartMoney`],
+    economyType: rounds[0][`team${team}EconomyType`],
+    isWinner: rounds[0].winnerSide == rounds[0][`team${team}Side`]
+  }))
+
+  let players: any = [];
+
+  let pp: any = {};
+  playerPositions.forEach((_: any) => {
+    if (_.tick - rounds[0].freezeTimeEndTick < 0 || !_.isAlive) return;
+
+    if (!pp[_.steamId]) {
+      // pp[_.steamId] = {};
+      pp[_.steamId] = [];
+      players.push({
+        steamId: _.steamId,
+        side: _.side
+      })
+    }
+
+    let inv: any[] = [];
+
+    function safePush(jsonStr: any) {
+        try {
+            const parsed = JSON.parse(jsonStr);
+            if (Array.isArray(parsed)) {
+                inv.push(...parsed);
+            }
+        } catch (e) {
+            console.warn("Invalid JSON or not an array:", jsonStr);
+        }
+    }
+
+    safePush(_.equipments);
+    safePush(_.grenades);
+    safePush(_.pistols);
+    safePush(_.smgs);
+    safePush(_.rifles);
+    safePush(_.heavy);
+
+    const data = {
+      hp: _.health,
+      armor: _.armor,
+      X: (_.x),
+      Y: (_.y),
+      Z: (_.z),
+      yaw: (_.yaw),
+      flashDuration: _.flashDurationRemaining,
+      money: _.money,
+      hasHelmet: _.hasHelmet,
+      hasBomb: _.hasBomb,
+      hasDefuseKit: _.hasDefuseKit,
+      isBlind: _.flashDurationRemaining > 0,
+      isDucking: _.isDucking,
+      isDefusing: _.isDefusing,
+      isPlanting: _.isPlanting,
+      activeWeaponName: _.activeWeaponName,
+      inventory: inv
+    };
+
+
+    pp[_.steamId][_.tick - rounds[0].freezeTimeEndTick] = data;
+  })
+
+  res.json({
+    round: parseInt(round.toString()),
+    FreezetimeEndTick: rounds[0].freezeTimeEndTick,
+    endTick: rounds[0].endTick,
+    endTimeTick: rounds[0].endOfficiallyTick,
+    endReason: rounds[0].endReason,
+    teams,
+    players,
+    playerPositions: pp
+  });
+
+})
+
 app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   const start = new Date().getTime();
   const matchId = req.params.matchId;
@@ -618,7 +789,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [teams, players, kills, shots, rounds, clutches, bombsPlanted] = await Promise.all([
+  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, playerTakenDamage, playerPositions] = await Promise.all([
     Database(
       "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `steam_bot`.`match_teams` WHERE match_teams.m_team_id IN (?,?)",
       [match.teamA, match.teamB]
@@ -646,6 +817,14 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
     Database(
       "SELECT * FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ?",
       [matchId]
+    ),
+    Database(
+      "SELECT DISTINCT victimSteamId AS steam_id, SUM(healthDamage) AS damage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = 1",
+      [matchId]
     )
   ]);
 
@@ -659,31 +838,29 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   match.winner = teamsMap.get(match.winner) ?? null;
 
   // Players
+
+
   match.players = {};
   players.forEach((player: any) => {
     const teamParsed = teamsMap.get(player.team);
     match.players[player.steam_id] = parsePlayer({ ...player, team: teamParsed })
   })
 
-  console.log(Object.keys(match.players).join(','));
-
-  const url = `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamAPI}&steamids=${Object.keys(match.players).join(',')}`;
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    return res.status(500).json({ error: 'Nepodařilo se získat data ze Steam API' });
-  }
-
-  const steam_users: any = await response.json();
-  steam_users.response.players.forEach((user: any) => {
-    match.players[user.steamid].avatar = user.avatarhash;
+  const steam_users: any = await loadUsers(Object.keys(match.players));
+  steam_users.forEach((user: any) => {
+    match.players[user.steam_id].avatar = user.avatar;
   })
+
+  playerTakenDamage.forEach((ptd: any) => {
+    match.players[ptd.steam_id].averageTakenDamagePerRound = ptd.damage / rounds.length;
+  });
 
   match.kills = kills.map((k: any) => parseKill(k));          // Kills
   match.shots = shots.map((s: any) => parseShot(s));          // Shots
   match.rounds = rounds.map((r: any) => parseRound(r));       // Rounds
   match.clutches = clutches.map((c: any) => parseClutch(c));  // Clutches
   match.bombsPlanted = bombsPlanted.map((b: any) => parseBombplant(b)); // Bombs planted
+  match.playerPositions = playerPositions;
 
 
   cache.set(`matches:${matchId}`, match);
@@ -723,6 +900,63 @@ async function loadLargeJson(filePath: string): Promise<Record<string, any>> {
   });
 }
 
+async function loadUsers(userIds: string[]): Promise<any[]> {
+  if (userIds.length === 0) return [];
+
+  // 1. Načti uživatele z DB
+  const placeholders = userIds.map(() => '?').join(',');
+  const users: any[] = await Database(
+    `SELECT steam_id, username, avatar, steam_url, last_updated FROM users WHERE steam_id IN (${placeholders})`,
+    userIds
+  );
+
+  const now = Date.now();
+
+  // 2. Indexuj nalezené uživatele
+  const userMap = new Map(users.map(u => [u.steam_id, u]));
+
+  // 3. Najdi ID, která chybí nebo mají expirované info
+  const missingOrOutdated = userIds.filter(id => {
+    const u = userMap.get(id);
+    return !u || (now - new Date(u.last_updated).getTime() > 24 * 60 * 60 * 1000);
+  });
+  
+
+
+  if (missingOrOutdated.length > 0) {
+    const apiUrl = `http://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${steamAPI}&steamids=${missingOrOutdated.join(',')}`;
+    const response: any = await fetch(apiUrl);
+    const data = await response.json();
+
+    const players = data.response.players ?? [];
+
+    for (const player of players) {
+      const steam_id = player.steamid;
+      const user = {
+        steam_id,
+        username: player.personaname,
+        avatar: player.avatarhash,
+        steam_url: player.profileurl,
+        last_updated: new Date()
+      };
+
+      await Database(`
+        INSERT INTO users (steam_id, username, avatar, steam_url, last_updated)
+        VALUES (?, ?, ?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          username = VALUES(username),
+          avatar = VALUES(avatar),
+          steam_url = VALUES(steam_url),
+          last_updated = VALUES(last_updated)
+      `, [user.steam_id, user.username, user.avatar, user.steam_url, user.last_updated]);
+
+      userMap.set(user.steam_id, user);
+    }
+  }
+
+  // 4. Vrať výsledky v pořadí `userIds`
+  return userIds.map(id => userMap.get(id));
+}
 
 async function importMatchFromFile(match: { matchId: string, type: string, sharecode: string }, file: string): Promise<void> {
   let data: any
@@ -1563,6 +1797,30 @@ async function importMatchFromFile(match: { matchId: string, type: string, share
       ));
     }
 
+    // Add chicken positions
+    values = []
+    Object.values(data.chickenPositions).forEach((b: any) => {
+      values.push([
+        match.matchId,
+        b.frame,
+        b.tick,
+        b.roundNumber,
+        b.x,
+        b.y,
+        b.z
+      ])
+    });
+
+    for (let i = 0; i < values.length; i += BATCH_SIZE) {
+      const batch = values.slice(i, i + BATCH_SIZE);
+      const placeholders = batch.map(() => `(${Array(batch[0].length).fill('?').join(',')})`).join(',');
+      const flatValues = batch.flat();
+      queries.push(Database(
+        `INSERT IGNORE INTO match_chicken_positions (match_id, frame, tick, roundNumber, x, y, z) VALUES ${placeholders}`,
+        flatValues
+      ));
+    }
+
     // Add chickenDeaths
     values = []
     Object.values(data.chickenDeaths).forEach((b: any) => {
@@ -1850,7 +2108,7 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
           format: ExportFormat.JSON,
           source: DemoSource.Valve,
           analyzePositions: true,
-          minify: true,
+          minify: false,
           onStderr: console.error
         });
       }

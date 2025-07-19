@@ -4,7 +4,7 @@ export interface MatchData {
   demoFilePath: string;
   demoFileName: string;
   source: string;
-  matchType: string;
+  matchType: 'wingman' | 'premier' | 'competitive';
   mapName: string;
   shareCode: string;
   tickCount: number;
@@ -92,6 +92,7 @@ export interface PlayerStats {
   averageKillPerRound: number;
   averageDeathPerRound: number;
   averageDamagePerRound: number;
+  averageTakenDamagePerRound: number;
   utilityDamagePerRound: number;
   firstKillCount: number;
   firstDeathCount: number;
@@ -234,4 +235,16 @@ export interface PlayerBuy {
   weaponType: string;
   weaponUniqueId: string;
   hasRefunded: boolean;
+}
+
+export type MatchPlayersSort = [
+  'kills' | 'deaths' | 'assists' | 'headshots' | 'damage' | 'adr' | 'delta' | 'hltv' | 'kast' | 'fkills' | 'fdeaths' | 'tkills' | null,
+  'desc' | 'asc'
+];
+
+export enum Teams {
+  Unassigned,
+  Spectators,
+  Terrorists,
+  CounterTerrorists
 }

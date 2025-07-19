@@ -47,7 +47,6 @@
 
 .tabs .btn {
     padding: 6.5px 13.5px;
-    background-color: var(--primary);
     border-radius: var(--radius);
     line-height: 14px;
     margin-right: 1.5rem!important;
@@ -57,8 +56,14 @@
     flex-direction: row;
     align-items: center;
     transition: all .3s;
+    background-color: #2b3038;
 }
 
-.tabs .btn:hover {
-    background-color: var(--primary-hover);
+.btn:hover { background-color: #252a31; }
+
+.btn.primary {
+    background-color: var(--primary)!important;
+}
+.tabs .btn.primary:hover {
+    background-color: var(--primary-hover)!important;
 }

@@ -15,10 +15,15 @@
         <div class="right">
             <div class="item navbar-btn">
                 <i-tabler name="square-arrow-up" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
-                Automatické nahravání
+                {{ l.s('actions.auto_upload') }}
             </div>
 
-            <div class="item notification-btn">
+            <div class="item actionbtn">
+                <i-tabler name="bolt-filled" style="font-weight: normal;height: 20px;width: 18px;stroke-width: 1px;"></i-tabler>
+                <div class="count" style="background-color: transparent;color: rgb(52, 163, 242);">{{ notificationCount }}</div>
+            </div>
+
+            <div class="item actionbtn notification-btn">
                 <i-tabler [name]="notificationCount ? 'bell-ringing-filled' : 'bell-filled'" style="font-weight: normal;height: 15px;width: 15px;stroke-width: 1px;"></i-tabler>
                 @if (notificationCount) {
                     <div class="count">{{ notificationCount }}</div>
@@ -42,27 +47,22 @@
         <div class="sidebar">
             <div class="item" [routerLink]="['', 'dashboard']" [routerLinkActiveOptions]="{ exact: true }" [routerLinkActive]="'active'">
                 <i-tabler name="home-filled" style="stroke-width: 0;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Dashboard
+                {{ l.s('sidebar.dashboard') }}
             </div>
 
             <div class="item" [routerLink]="['', 'stats']" [routerLinkActive]="'active'">
                 <i-tabler name="chart-area-line-filled" style="stroke-width: 0;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                My stats
-            </div>
-
-            <div class="item" [routerLink]="['', 'manual']" [routerLinkActive]="'active'">
-                <i-tabler name="upload" style="width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Manual summary
+                {{ l.s('sidebar.my_stats') }}
             </div>
 
             <div class="item" [routerLink]="['', 'matches']" [routerLinkActive]="'active'">
                 <i-tabler name="calendar-month-filled" style="stroke-width: 0;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Match history
+                {{ l.s('sidebar.match_history') }}
             </div>
 
             <div class="item" [routerLink]="['', 'aim']" [routerLinkActive]="'active'">
                 <i-tabler name="focus-2" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Aim
+                {{ l.s('sidebar.aim') }}
             </div>
         </div>
         <div class="content">

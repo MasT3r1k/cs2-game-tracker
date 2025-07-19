@@ -41,4 +41,5 @@ export interface Match {
     rounds: MatchRound[];
     clutches: MatchClutch[];
     bombsPlanted: MatchBombPlant[];
+    playerPositions: any[];
 }

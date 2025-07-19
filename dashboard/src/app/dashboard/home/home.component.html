@@ -1,4 +1,4 @@
-<h3>Your last match</h3>
+<h3>{{ l.s('home.last_match') }}</h3>
 
 @if (user.getLastMatch() != undefined) {
 <div class="grid">
@@ -8,7 +8,7 @@
             <div class="match-info">
                 <div class="match-type">{{ user.getLastMatch().matchType }}</div>
                 <div>
-                    <div class="state" style="color: var(--yellow)">{{ getMatchState() }}</div>
+                    <div class="state" style="color: var(--yellow)">{{ l.s('match_state.' + getMatchState()) }}</div>
                     <div class="score">
                         <span>{{ user.getLastMatch().teamA.score }}</span>:<span>{{ user.getLastMatch().teamB.score }}</span>
                     </div>
@@ -23,11 +23,11 @@
             <div class="match-stats">
                 <div>
                     <div>{{ getPlayerStats()!.killDeathRatio.toFixed(1) }}</div>
-                    <div>K/D</div>
+                    <div>{{ l.s('stats.k/d') }}</div>
                 </div>
                 <div>
                     <div>{{ (getPlayerStats()!.healthDamage / user.getLastMatch().rounds.length).toFixed(0) }}</div>
-                    <div>ADR</div>
+                    <div>{{ l.s('stats.adr') }}</div>
                 </div>
                 <div>
                     <div class="hltv-rating">
@@ -36,11 +36,13 @@
                         </div>
                         <div class="rating">{{ getPlayerStats()!.hltvRating2.toFixed(2) }}</div>
                     </div>
-                    <div>HLTV Rating</div>
+                    <div>{{ l.s('stats.hltv') }}</div>
                 </div>
             </div>
 
-            <button class="btn" [routerLink]="['', 'matches', user.getLastMatch().match_id]">Check the analysis of the match</button>
+            <button class="btn" [routerLink]="['', 'matches', user.getLastMatch().match_id]">
+                {{ l.s('actions.check_match') }}
+            </button>
         </div>
     </div>
     <div class="grid-item"></div>

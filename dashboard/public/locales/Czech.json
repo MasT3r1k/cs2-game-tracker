@@ -1,0 +1,35 @@
+{
+    "sidebar": {
+        "dashboard": "Domov",
+        "my_stats": "Moje statistiky",
+        "match_history": "Historie zápasů",
+        "aim": "Aim"
+    },
+    "actions": {
+        "auto_upload": "Automatické nahrávání",
+        "check_match": "Zobrazit podrobnosti o zápasu",
+        "share_match": "Sdílet zápas",
+        "settings_match": "Upravit nastavení"
+    },
+    "stats": {
+        "k/d": "K/D",
+        "adr": "ADR",
+        "hltv": "HLTV hodnocení"
+    },
+    "home": {
+        "last_match": "Váš poslední zápas"
+    },
+    "match_state": {
+        "Victory": "Vítězství",
+        "Draw": "Remíza",
+        "Defeat": "Prohra"
+    },
+    "player": {
+        "dead": "Mrtvý"
+    },
+    "team": {
+        "own": "Můj tým",
+        "enemy": "Nepřátelský tým"
+    },
+    "teams": ["Neoznačené", "Sledující", "Teroristé", "Policisté"]
+}

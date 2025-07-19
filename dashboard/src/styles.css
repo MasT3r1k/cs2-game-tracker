@@ -91,3 +91,31 @@ h3 {
     letter-spacing: -0.02em;
     color: rgb(161, 170, 179);
 }
+
+.alert {
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.alert.purple {
+    background-color: #9147ff;
+}
+
+.alert span {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.alert .actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-left: 1rem;
+}
+
+.alert .actions .btn {
+    margin-left: 8px;
+}

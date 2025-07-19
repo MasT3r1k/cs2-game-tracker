@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 import { Login } from './infrastructure/login';
 import { User } from './infrastructure/user';
 import { provideHttpClient } from '@angular/common/http';
+import { locale } from './infrastructure/i18n';
 
 export function initAuth(user: User): () => void {
   return () => user.loadUser(); // např. HTTP požadavek + setAuthState()
@@ -23,5 +24,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(),
     Login,
     User,
+    locale
   ]  
 };

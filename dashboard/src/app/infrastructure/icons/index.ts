@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 
 import { TablerIconsModule } from 'angular-tabler-icons';
-import { IconActivity, IconBellFilled, IconBellRingingFilled, IconCalendarMonthFilled, IconChartAreaLineFilled, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconFocus2, IconHomeFilled, IconRefresh, IconShare3, IconSkull, IconSquareArrowUp, IconUpload } from 'angular-tabler-icons/icons';
+import { IconActivity, IconBellFilled, IconBellRingingFilled, IconBoltFilled, IconCalendarMonthFilled, IconCaretDownFilled, IconCaretUpFilled, IconChartAreaLineFilled, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconFocus2, IconHomeFilled, IconPlayerPauseFilled, IconPlayerPlayFilled, IconRefresh, IconSettingsFilled, IconShare3, IconSkull, IconSquareArrowUp, IconUpload } from 'angular-tabler-icons/icons';
 
 // Select some icons (use an object, not an array)
 const icons = {
@@ -20,7 +20,13 @@ const icons = {
   IconUpload,
   IconRefresh,
   IconShare3,
-  IconSkull
+  IconSkull,
+  IconCaretDownFilled,
+  IconCaretUpFilled,
+  IconBoltFilled,
+  IconPlayerPlayFilled,
+  IconPlayerPauseFilled,
+  IconSettingsFilled
 };
 
 @NgModule({

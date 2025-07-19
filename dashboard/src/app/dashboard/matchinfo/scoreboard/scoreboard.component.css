@@ -1,6 +1,7 @@
 .scoreboard {
     display: flex;
     flex-direction: column;
+    margin-bottom: 32px;
 }
 
 .scoreboard > div {
@@ -18,6 +19,19 @@
     line-height: 16px;
     letter-spacing: -0.02em;
     overflow: hidden;
+    height: 16px;
+    vertical-align: bottom;
+    margin-bottom: 8px;
+}
+
+.table-header > .stat,
+.table-header > .hltv {
+    cursor: pointer;
+}
+
+.table-header > div {
+    display: flex;
+    flex-direction: row;
 }
 
 .table-row {
@@ -39,27 +53,68 @@
 }
 
 .scoreboard .player {
-    flex: 0 0 300px;
+    flex: 0 0 250px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    grid-row-gap: 8px;
+    padding-right: 24px;
+}
+
+.scoreboard .player > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.scoreboard .player .name {
+    transition: opacity 0.2s ease-in-out;
+    padding-left: 4px;
+    display: grid;
+    -moz-box-align: center;
+    align-items: center;
+    gap: 8px;
+    grid-template-columns: 1fr 32px;
+    width: 130px;
+}
+
+.scoreboard .player .name span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
 }
 
 .scoreboard .hltv {
-    flex: 0 0 150px;
+    flex: 0 0 175px;
 }
 
 .scoreboard .stat {
-    flex: 0 0 85px;
+    flex: 0 0 100px;
 }
 
-.tabs {
+.scoreboard .stat i-tabler,
+.scoreboard .hltv i-tabler {
+    width: 10px;
+    height: 16px;
+    margin-left: 4px;
+}
+
+.tabs, .stabs {
     padding: 12px;
     width: 100%;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
     position: relative;
     z-index: 2;
     margin-bottom: 28px;
+}
+
+.tabs {
+    justify-content: space-between;
+
 }
 
 .tabs > div {
@@ -88,6 +143,61 @@
     background: transparent;
 }
 
+.stabs .tab {
+    display: flex;
+    flex-direction: row;
+    -moz-box-align: center;
+    align-items: center;
+    -moz-box-pack: justify;
+    justify-content: space-between;
+    height: 28px;
+    margin-inline: 6px;
+    padding: 6px;
+    background-color: rgb(37, 42, 49);
+    border-radius: var(--radius);
+    transition: 0.25s ease-in-out;
+    opacity: 1;
+    cursor: pointer;
+}
+
+.stabs .tab span {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: rgb(255, 255, 255);
+}
+
+.stabs .tab:hover {
+    background-color: rgb(49, 56, 64);
+}
+
+.stabs .tab.active {
+    background-color: rgb(55, 65, 70);
+}
+
 .tabs .tab.active {
     background: var(--bg-hover);
+}
+
+.scoreboard .avatar {
+    margin-right: .75rem;
+}
+
+.scoreboard .avatar img {
+    border-radius: var(--radius);
+    height: 32px;
+    width: 32px;
+}
+
+.match-state {
+    margin-left: 12px;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.tab i-tabler {
+    width: 16px;
+    height: 16px;
+    margin-right: 8px;
 }

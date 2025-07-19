@@ -111,16 +111,22 @@
     background-color: var(--primary-hover);
 }
 
-.navbar .right .notification-btn {
-    background-color: var(--bg-hover);
+.navbar .right .actionbtn {
     border-radius: var(--radius);
     padding: 0 8px;
     height: 32px;
     cursor: pointer;
 }
 
+.navbar .right .notification-btn {
+    background-color: var(--bg-hover);
+}
+
 .navbar .right .notification-btn .count {
     background: rgba(255, 255, 255, 0.15);
+}
+
+.navbar .right .actionbtn .count {
     border-radius: var(--radius);
     padding: 0px 4px;
     font-style: normal;

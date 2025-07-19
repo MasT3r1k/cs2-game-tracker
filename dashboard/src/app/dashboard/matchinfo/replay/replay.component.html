@@ -1,1 +1,4 @@
-<p>replay works!</p>
+
+@if (user.match_id && user.matchData.getValue()[user.match_id]) {
+    <app-radar-viewer [game]="user.matchData.getValue()[user.match_id]"></app-radar-viewer>
+}
