@@ -16,6 +16,9 @@ import { locale } from '../../infrastructure/i18n';
 import { BehaviorSubject, distinctUntilChanged, Subscription } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from '../../infrastructure/config';
+import { weaponList } from '../../infrastructure/weapons';
+import { getSvgSize } from '../../infrastructure/utils/getSvgSize';
+import { hexToRgb } from '../../infrastructure/utils/hexToRgb';
 
 export type Map = {
   id: string;
@@ -34,21 +37,6 @@ export type Map = {
 interface Vector2 {
   x: number;
   y: number;
-}
-
-export function degreesToRadians(degrees: number) {
-  return degrees * (Math.PI / 180);
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? {
-        r: parseInt(result[1], 16),
-        g: parseInt(result[2], 16),
-        b: parseInt(result[3], 16),
-      }
-    : { r: 255, g: 255, b: 255 };
 }
 
 @Component({
@@ -96,18 +84,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
   public async preloadWeaponIcons(): Promise<void> {
     if (this.weaponIcons.size > 0) return;
-    const weaponList = {
-      'AK-47': 'ak47',
-      'Glock-18': 'glock',
-      'USP-S': 'usps',
-      'AWP': 'awp',
-      'Desert Eagle': 'deagle',
-      'P250': 'p250',
-      'Decoy Grenade': 'decoy',
-      'Knife': 'knife',
-      'HE Grenade': 'he-grenade',
-    };
-
+  
     const loadImage = (src: string): Promise<HTMLImageElement> =>
       new Promise((resolve, reject) => {
         const img = new Image();
@@ -120,7 +97,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     for (const [name, fileName] of Object.entries(weaponList)) {
       const src = `/assets/weapons/${fileName}-icon.svg`;
-      const size = await this.getSvgSize(src);
+      const size = await getSvgSize(src);
       const promise = loadImage(src).then(img => {
         this.weaponIcons.set(name, {img, width: size?.width! / 2, height: size?.height! / 2});
       });
@@ -162,28 +139,6 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return this.l.s('teams.' + this.getTeamSide(team));
   }
 
-  async getSvgSize(url: string): Promise<{ width: number, height: number } | null> {
-    const response = await fetch(url);
-    const text = await response.text();
-    const parser = new DOMParser();
-    const svgDoc = parser.parseFromString(text, "image/svg+xml");
-    const svg = svgDoc.querySelector("svg");
-
-    if (svg) {
-      const viewBox = svg.getAttribute("viewBox");
-      if (viewBox) {
-        const [, , width, height] = viewBox.split(" ").map(Number);
-        return { width, height };
-      } else {
-        const width = parseFloat(svg.getAttribute("width") || "0");
-        const height = parseFloat(svg.getAttribute("height") || "0");
-        return { width, height };
-      }
-    }
-
-    return null;
-  }
-
   public updateTimeline(event: any): void {
     let el = event.target;
     while (!el.classList.contains('play-timeline')) {
@@ -215,16 +170,16 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
       if (delta >= this.tickInterval) {
         this.lastFrameTime = now;
-        if (this.tick < this.game.rounds[this.roundNumber.getValue() -1].endOfficiallyTick - 1) {
+        if (this.tick < this.game.rounds[this.roundNumber.getValue() - 1].endOfficiallyTick - 1) {
           this.tick += 1;
         }
 
-        if (this.tick >= this.game.rounds[this.roundNumber.getValue() -1].endOfficiallyTick - 1) {
-          this.roundNumber.next(this.roundNumber.getValue() + 1);
-          this.tick = this.round_data[this.roundNumber.getValue()].FreezetimeEndTick;
+        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endOfficiallyTick - 1) {
+          this.gotoRound(this.roundNumber.getValue() + 1);
+
         }
 
-        if (this.tick >= this.game.rounds[this.roundNumber.getValue() -1].endTick) { // Start loading new round
+        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endTick) { // Start loading new round
           this.loadRoundInfo(this.roundNumber.getValue() + 1);
         }
 
@@ -235,6 +190,13 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     };
 
     requestAnimationFrame(this.renderLoop);
+  }
+
+  public gotoRound(round: number): void {
+    this.loadRoundInfo(round, false, () => {
+      this.roundNumber.next(round);
+      this.tick = this.game.rounds[this.roundNumber.getValue() - 1].freezeTimeEndTick;
+    });
   }
 
   public getPlayProgress(tick: number = this.tick): number {
@@ -248,11 +210,11 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return percent ?? 0;
   }
 
-  public loadRoundInfo(round: number, force: boolean = false): void {
+  public loadRoundInfo(round: number, force: boolean = false, callback: Function = () => {}): void {
     if (this.game.maxRounds < round) return;
-    if (this.roundLoading.includes(round)) return;
+    if (this.roundLoading.includes(round)) {return;}
     if (!force) {
-      if (this.round_data[round]) return;
+      if (this.round_data[round]) {callback(true);return;}
     }
     this.roundLoading.push(round);
 
@@ -260,6 +222,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     .subscribe((roundData: any) => {
       delete this.roundLoading[this.roundLoading.indexOf(round)];
       this.round_data[roundData.round] = roundData;
+      callback(true);
     }, (err) => {
       delete this.roundLoading[this.roundLoading.indexOf(round)];
     });
@@ -289,9 +252,10 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       this.roundNumber
       .pipe(distinctUntilChanged())
       .subscribe((round) => {
-        this.loadRoundInfo(round);
-        this.startRendering();
-        this.is_playing = true;
+        this.loadRoundInfo(round, false, () => {
+          this.startRendering();
+          this.is_playing = true;
+        });
       })
     )
   }
@@ -443,13 +407,6 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     if (!this.round_data[this.roundNumber.getValue()]) return;
 
     const players = this.round_data[this.roundNumber.getValue()].players;
-    // const pp: any = Object.entries(this.round_data[this.roundNumber.getValue()].playerPositions
-    // const playersThisFrame = pp.filter(
-    //   (player: any) => player[1][this.round_data[this.roundNumber.getValue()].FreezetimeEndTick - this.tick]
-    // )
-    // .sort((a: any, b: any) => parseInt(a[0]) - parseInt(a[0]))
-    // .sort((a: any, b: any) => a[1][this.round_data[this.roundNumber.getValue()].FreezetimeEndTick - this.tick] ? 1 : 0 - b[1][this.round_data[this.roundNumber.getValue()].FreezetimeEndTick - this.tick] ? 1 : 0);
-
     players.forEach((player: any) => {
       const pp = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId][this.tick - this.round_data[this.roundNumber.getValue()].FreezetimeEndTick];
       const death_pp = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId][this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId].length - 1];

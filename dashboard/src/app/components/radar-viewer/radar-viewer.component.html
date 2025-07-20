@@ -35,7 +35,7 @@
         <div class="rounds">
             @for (round of getRounds(); track $index) {
                 @if (round.number > 0) {
-                    <div [ngClass]="{round: true, active: roundNumber.getValue() == round.number}" (click)="roundNumber.next(round.number)">
+                    <div [ngClass]="{round: true, active: roundNumber.getValue() == round.number}" (click)="gotoRound(round.number)">
                         {{ round.number }}
                     </div>
                 } @else {
