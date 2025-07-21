@@ -25,7 +25,8 @@
         "Defeat": "Prohra"
     },
     "player": {
-        "dead": "Mrtvý"
+        "dead": "Mrtvý",
+        "you": "Vy"
     },
     "team": {
         "own": "Můj tým",
