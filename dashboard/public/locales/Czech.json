@@ -9,7 +9,8 @@
         "auto_upload": "Automatické nahrávání",
         "check_match": "Zobrazit podrobnosti o zápasu",
         "share_match": "Sdílet zápas",
-        "settings_match": "Upravit nastavení"
+        "settings_match": "Upravit nastavení",
+        "add_match": "Přidat zápas"
     },
     "stats": {
         "k/d": "K/D",
@@ -18,6 +19,9 @@
     },
     "home": {
         "last_match": "Váš poslední zápas"
+    },
+    "match_history": {
+        "title": "Vaše zápasy"
     },
     "match_state": {
         "Victory": "Vítězství",
@@ -31,6 +35,11 @@
     "team": {
         "own": "Můj tým",
         "enemy": "Nepřátelský tým"
+    },
+    "modals": {
+        "edit_match": {
+            "title": "Nastavení zobrazení zápasů"
+        }
     },
     "teams": ["Neoznačené", "Sledující", "Teroristé", "Policisté"]
 }

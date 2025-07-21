@@ -127,12 +127,17 @@
                                     </span>
                                     }
                                 </div>
+                                <div class="player-money">
+                                    {{ player.money }}$
+                                </div>
                             </div>
                             <div class="player-equipment">
                                 @if (player.isAlive) {
                                     <img src="/assets/weapons/" alt="">
                                 } @else {
-                                    <div class="dead">{{ l.s('player.dead').toUpperCase() }}</div>
+                                    <div class="dead">
+                                        {{ l.s('player.dead').toUpperCase() }}
+                                    </div>
                                 }
                             </div>
                         </div>

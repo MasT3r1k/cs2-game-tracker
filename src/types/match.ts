@@ -25,6 +25,10 @@ export interface Match {
     clientName: string;
     networkProtocol: number;
     buildNumber: number;
+    map_scale: number;
+    origin_x: number;
+    origin_y: number;
+    radar_size: number;
     gameType: number;
     gameMode: number;
     isRanked: boolean;

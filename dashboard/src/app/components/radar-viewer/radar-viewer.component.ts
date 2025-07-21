@@ -584,13 +584,13 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     const canvas = this.canvasRef.nativeElement;
     const canvasSize = canvas.width;
 
-    const baseRadarSize = 1024;
-    const baseScale = 4.9;
+    const baseRadarSize = this.game.radar_size;
+    const baseScale = this.game.map_scale;
 
     const adjustedScale = baseScale * (baseRadarSize / canvasSize);
 
-    const originX = -2087;
-    const originY = 3870;
+    const originX = this.game.origin_x;
+    const originY = this.game.origin_y;
 
     const x = (pos.x - originX) / adjustedScale;
     const y = (originY - pos.y) / adjustedScale;

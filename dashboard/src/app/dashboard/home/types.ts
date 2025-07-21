@@ -20,6 +20,10 @@ export interface MatchData {
   gameMode: number;
   isRanked: boolean;
   maxRounds: number;
+  map_scale: number;
+  origin_x: number;
+  origin_y: number;
+  radar_size: number;
   overtimeCount: number;
   hasVacLiveBan: boolean;
   teamA: TeamInfo;

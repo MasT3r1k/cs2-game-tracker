@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { locale } from '../../infrastructure/i18n';
 
 @Component({
   imports: [],
@@ -6,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './matches.component.css'
 })
 export class MatchesComponent {
-
+  public l = inject(locale);
 }
