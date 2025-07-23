@@ -136,6 +136,27 @@
     height: 100%;
     width: 2px;
     position: absolute;
+    z-index: 15;
+}
+
+.play-timeline .action.action.action-bomb {z-index: 12}
+.play-timeline .action.bomb-timer {z-index: 10;}
+
+
+
+.play-timeline .action.action-bomb::before {
+    content: attr(site);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: bold;
+    transform: translate(-50%, -50%);
+    background-color: var(--red);
+    text-align: center;
 }
 
 .match-kills {

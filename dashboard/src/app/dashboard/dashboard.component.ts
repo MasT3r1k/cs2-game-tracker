@@ -7,6 +7,7 @@ import { AppConfig } from '../infrastructure/config';
 import { MatchesAPI } from '../infrastructure/user';
 import { NgClass } from '@angular/common';
 import { locale } from '../infrastructure/i18n';
+import { Modal } from '../infrastructure/modal';
 
 @Component({
     imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass],
@@ -16,6 +17,7 @@ import { locale } from '../infrastructure/i18n';
 export class DashboardComponent implements OnInit {
 
   private http = inject(HttpClient);
+  public modal = inject(Modal);
   public notificationCount = 5;
   public user = inject(User);
   public l = inject(locale);

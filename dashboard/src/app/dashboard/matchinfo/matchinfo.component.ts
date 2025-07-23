@@ -3,6 +3,7 @@ import { IconsModule } from '../../infrastructure/icons';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { User } from '../../infrastructure/user';
 import { locale } from '../../infrastructure/i18n';
+import { Modal } from '../../infrastructure/modal';
 
 @Component({
   imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet],
@@ -13,6 +14,7 @@ export class MatchinfoComponent implements OnInit {
 
   public user = inject(User);
   public l = inject(locale);
+  public modal = inject(Modal);
   private activatedRoute = inject(ActivatedRoute);
 
   ngOnInit(): void {

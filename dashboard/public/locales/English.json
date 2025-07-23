@@ -1,0 +1,54 @@
+{
+    "sidebar": {
+        "dashboard": "Home",
+        "my_stats": "My stats",
+        "match_history": "Match history",
+        "aim": "Aim"
+    },
+    "actions": {
+        "auto_upload": "Auto upload",
+        "check_match": "Show the details of the match",
+        "share_match": "Share match",
+        "settings_match": "Edit settings",
+        "add_match": "Add match"
+    },
+    "stats": {
+        "k/d": "K/D",
+        "adr": "ADR",
+        "hltv": "HLTV rating"
+    },
+    "home": {
+        "last_match": "Your last match"
+    },
+    "match_history": {
+        "title": "Your matches"
+    },
+    "match_state": {
+        "Victory": "Victory",
+        "Draw": "Draw",
+        "Defeat": "Defeat"
+    },
+    "player": {
+        "dead": "Dead",
+        "you": "You"
+    },
+    "team": {
+        "own": "My team",
+        "enemy": "Enemy team"
+    },
+    "modals": {
+        "autoupload": {
+            "title": "Automatic uploading of matches",
+            "description": "We analyze your match immediately after you finish it.",
+            "states": {
+                "enabled": "ᴇɴᴀʙʟᴇᴅ",
+                "disabled": "ᴅɪsᴀʙʟᴇᴅ",
+                "comingsoon": "ᴄᴏᴍɪɴɢ sᴏᴏɴ"
+            }
+        },
+        "edit_match": {
+            "title": "Match display settings"
+        }
+    },
+    "teams": ["Unknown", "Spectators", "Terrorists", "Counter Terrorists"]
+}

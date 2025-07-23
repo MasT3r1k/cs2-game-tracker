@@ -19,6 +19,7 @@ import { AppConfig } from '../../infrastructure/config';
 import { weaponList } from '../../infrastructure/weapons';
 import { getSvgSize } from '../../infrastructure/utils/getSvgSize';
 import { hexToRgb } from '../../infrastructure/utils/hexToRgb';
+import { Modal } from '../../infrastructure/modal';
 
 export type Map = {
   id: string;
@@ -57,12 +58,14 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   public l = inject(locale);
   public user = inject(User);
   public roundNumber = new BehaviorSubject(1);
+  private modal = inject(Modal);
   private http = inject(HttpClient);
 
   // --- Nové ---
   public circleKoeficient = 138.23007675795088;
   tick = 0;
   is_playing = false;
+  is_playing_cache = false;
   speed = 1;
   mapZoom = 0.9;
   offsetX = 0;
@@ -179,7 +182,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
         }
 
-        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endTick) { // Start loading new round
+        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endTick) { // preload next round
           this.loadRoundInfo(this.roundNumber.getValue() + 1);
         }
 
@@ -196,6 +199,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     this.loadRoundInfo(round, false, () => {
       this.roundNumber.next(round);
       this.tick = this.game.rounds[this.roundNumber.getValue() - 1].freezeTimeEndTick;
+      this.registerActions();
     });
   }
 
@@ -228,6 +232,35 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     });
   }
 
+  public changeSpeed(): void {
+    switch(this.speed) {
+      case 1:
+        this.speed = 2;
+        break;
+      case 2:
+        this.speed = 0.5;
+        break;
+      case 0.5:
+        this.speed = 1;
+        break;
+      default: 
+        this.speed = 1;
+    }
+  }
+
+  ngOnInit(): void {
+    this.listeners.push(
+      this.modal.modal.subscribe((modal) => {
+        if (modal != null) {
+          this.is_playing_cache = !!this.is_playing;
+          this.is_playing = false;
+          return;
+        }
+        this.is_playing = this.is_playing_cache;
+      })
+    )
+  }
+
   async ngAfterViewInit(): Promise<void> {
     // Preload assets
     await this.preloadWeaponIcons();
@@ -240,13 +273,8 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     this.radarImage.onload = () => {
       this.radarImageLoaded = true;
       this.drawRadar();
-      // this.startRendering();
     };
-    this.actions = this.game.kills.filter((kill) => kill.roundNumber == this.roundNumber.getValue()).map((kill) => ({
-      position: this.getPlayProgress(kill.tick),
-      teamColor: this.getTeamColorFromSide(kill.killerSide),
-      ...kill
-    }))
+
     this.attachEvents(this.canvasRef.nativeElement);
     this.listeners.push(
       this.roundNumber
@@ -254,6 +282,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       .subscribe((round) => {
         this.loadRoundInfo(round, false, () => {
           this.startRendering();
+          this.registerActions()
           this.is_playing = true;
         });
       })
@@ -266,6 +295,43 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       return;
     }
     this.ngAfterViewInit();
+  }
+
+  public registerActions(): void {
+    if (!this.round_data[this.roundNumber.getValue()]) return;
+
+    this.actions = [];
+    this.actions.push(
+      ...this.game.kills.filter((kill) => kill.roundNumber == this.roundNumber.getValue()).map((kill) => ({
+        type: 'kill',
+        position: this.getPlayProgress(kill.tick),
+        teamColor: this.getTeamColorFromSide(kill.killerSide),
+        ...kill
+        })
+      )
+    );
+
+    let bombEnd: [string, number] = ['unknown', 100];
+    if (this.round_data[this.roundNumber.getValue()].bombsDefused.length) {
+      bombEnd[0] = 'defuse';
+      bombEnd[1] = this.getPlayProgress(this.round_data[this.roundNumber.getValue()].bombsDefused[0].tick);
+    }
+
+    if (this.round_data[this.roundNumber.getValue()].bombsExploded.length) {
+      bombEnd[0] = 'explode';
+      bombEnd[1] = this.getPlayProgress(this.round_data[this.roundNumber.getValue()].bombsExploded[0].tick);
+    }
+
+
+    this.actions.push(
+      ...this.round_data[this.roundNumber.getValue()].bombsPlanted.map((bomb: any) => ({
+        type: 'bomb',
+        position: this.getPlayProgress(bomb.tick),
+        end_type: bombEnd[0],
+        end_time: bombEnd[1] - this.getPlayProgress(bomb.tick),
+        ...bomb
+      }))
+    )
   }
 
   public getTime(tick: number = this.tick): string {
@@ -284,6 +350,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     this.is_playing = false;
     cancelAnimationFrame(this.renderLoop)
     this.detachEvents(this.canvasRef.nativeElement);
+    this.listeners.forEach((listen) => listen.unsubscribe());
   }
 
   public getPlayersByTick(tick: number, team: string): any[] {

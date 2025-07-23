@@ -6,7 +6,7 @@
             </div>
         </div>
         <div class="right">
-            <div class="item navbar-btn">
+            <div class="item navbar-btn" (click)="modal.openModal('match_autoupload')">
                 <i-tabler name="square-arrow-up" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
                 {{ l.s('actions.auto_upload') }}
             </div>
@@ -64,14 +64,106 @@
     </div>
 </div>
 
-<div class="modals">
-    <div class="modal">
-        <div class="modal-header">
-            {{ l.s('modals.edit_match.title') }}
-        </div>
+@if (modal.getModal() != null) {
+    <div class="modals" (click)="modal.openModal(null)">
+        @switch(modal.getModal()) {
+            @case("match_autoupload") {
+        <div class="modal" style="width: 780px;min-height: 500px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.openModal(null)">
+                <i-tabler name="x"></i-tabler>
+            </div>
+            <div class="modal-header">
+                <span>{{ l.s('modals.autoupload.title') }}</span>
+                <p>{{ l.s('modals.autoupload.description') }}</p>
+            </div>
 
-        <div class="modal-body">
-            
+            <div class="modal-body" style="margin-top: 20px;display: flex;flex-direction: row;gap:24px">
+                <div class="left" style="width: 50%;gap: 20px;display: flex;flex-direction: column;">
+                    <div style="display: flex;column-gap: 12px;row-gap:20px;flex-direction: row;align-items: center;">
+                        <img height="20" width="20" src="/assets/logos/steam-black.png" alt="Steam">
+                        <span style="font-size: 16px;
+  font-weight: 600;
+  line-height: 22.4px;
+  letter-spacing: -0.02em;
+  color: rgb(255, 255, 255);">Matchmaking</span>
+                        <span style="font-size: 14px;
+  font-weight: 500;
+  line-height: 16.8px;
+  letter-spacing: -0.02em;
+  color: rgb(247, 52, 75);">{{ l.s('modals.autoupload.states.disabled') }}</span>
+                    </div>
+
+                    <div>
+                        <form action="" style="display: flex;flex-direction: column;gap:20px">
+                            <div style="font-size: 16px;
+  font-weight: 500;
+  line-height: 22.4px;
+  letter-spacing: -0.02em;
+  color: rgb(161, 170, 178);">{{ l.s('modals.autoupload.matchmaking.description') }}</div>
+
+                            <div>
+                                <label for="match-token">
+                                    {{ l.s('modals.autoupload.matchmaking.match_token') }}
+                                </label>
+                                <input type="text" id="match-token" [placeholder]="l.s('modals.autoupload.matchmaking.match_token')">
+                                <div class="input-error">Invalid Match Token</div>
+                            </div>
+
+                            <div>
+                                <label for="auth-code">
+                                    {{ l.s('modals.autoupload.matchmaking.auth_code') }}
+                                </label>
+                                <input type="text" id="auth-code" [placeholder]="l.s('modals.autoupload.matchmaking.auth_code')">
+                                <div class="input-error">Invalid Authentication Code</div>
+                            </div>
+                        </form>
+
+                    </div>
+
+                    <div class="btn">{{ l.s('actions.activate') }}</div>
+                </div>
+                <div class="right" style="width: 50%;gap: 20px;display: flex;flex-direction: column;">
+                    <div style="display: flex;column-gap: 12px;row-gap:20px;flex-direction: row;align-items: center;">
+                        <svg width="20" height="20" fill="none"><circle cx="10" cy="10" r="10" fill="#E78A50"></circle><path d="M15.333 14.52V4.996a.1.1 0 00-.183-.055l-3.131 4.685-8.835.078c-.11.001-.138.153-.036.193l12.049 4.716a.1.1 0 00.136-.093z" fill="#fff"></path></svg>
+                        <span style="font-size: 16px;
+  font-weight: 600;
+  line-height: 22.4px;
+  letter-spacing: -0.02em;
+  color: rgb(255, 255, 255);">FACEIT</span>
+                        <span style="font-size: 14px;
+  font-weight: 500;
+  line-height: 16.8px;
+  letter-spacing: -0.02em;
+  color: rgb(247, 52, 75);">{{ l.s('modals.autoupload.states.comingsoon') }}</span>
+                    </div>
+
+                    <div>
+                    <div style="font-size: 16px;
+  font-weight: 500;
+  line-height: 22.4px;
+  letter-spacing: -0.02em;
+color: rgb(161, 170, 178);">
+                    {{ l.s('modals.autoupload.faceit.not_available') }}
+                    </div>
+
+
+                    </div>
+                </div>
+            </div>
         </div>
+            }
+            @case("match_settings") {
+        <div class="modal" style="width: 716px;height: 450px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.openModal(null)">
+                <i-tabler name="x"></i-tabler>
+            </div>
+            <div class="modal-header">{{ l.s('modals.edit_match.title') }}</div>
+
+            <div class="modal-body">
+                
+            </div>
+        </div>
+            }
+        }
     </div>
-</div>
+}

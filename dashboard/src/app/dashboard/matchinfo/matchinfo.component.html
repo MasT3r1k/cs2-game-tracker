@@ -12,11 +12,10 @@
         </div>
         <div class="right">
             @if (user.getLastMatch() != undefined) {
-                <div class="btn">
+                <div class="btn" (click)="modal.openModal('match_settings')">
                     {{ l.s('actions.settings_match') }}
                 </div>
-            }
-            @if (user.getLastMatch() != undefined) {
+
                 <div class="btn primary" (click)="shareMatch()">
                     <i-tabler name="share-3" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
                     {{ l.s('actions.share_match') }}

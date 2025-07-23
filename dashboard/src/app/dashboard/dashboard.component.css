@@ -96,18 +96,25 @@
     align-items: center;
 }
 
-.navbar .navbar-btn {
+.navbar .navbar-btn, .btn {
     padding: 6.5px 13.5px;
     background-color: var(--primary);
     border-radius: var(--radius);
     line-height: 14px;
-    margin-right: 1.5rem!important;
     cursor: pointer;
     height: 32px;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     transition: all .3s;
 }
 
-.navbar .navbar-btn:hover {
+.navbar .navbar-btn {
+    margin-right: 1.5rem!important;
+}
+
+.navbar .navbar-btn:hover, .btn:hover {
     background-color: var(--primary-hover);
 }
 
@@ -230,4 +237,114 @@
 
 .content {
     width: 100%;
+}
+
+
+.modals {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100vh;
+    width: 100vw;
+    z-index: 500;
+
+    background-color: rgba(0,0,0,.72);
+}
+
+.modals .modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    background: rgb(20, 23, 27);
+    position: relative;
+    padding: 0px 2rem;
+    border-radius: var(--radius);
+    pointer-events: all;
+}
+
+.modals .modal .modal-close {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    cursor: pointer;
+}
+
+.modals .modal .modal-header {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    text-align: center;
+    color: rgb(255, 255, 255);
+    padding-bottom: 20px;
+    padding-top: 32px;
+    border-bottom: 1px solid #313840;
+}
+
+.modals .modal .modal-header p {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22.4px;
+    letter-spacing: -0.02em;
+    color: rgb(161, 170, 178);
+    margin: 0;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.8px;
+    letter-spacing: -0.02em;
+    color: rgb(161, 170, 178);
+}
+
+input {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid rgb(247, 52, 75);
+    padding: 0px 8px;
+    display: flex;
+    -moz-box-align: center;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+    background: rgb(37, 42, 49);
+    border: medium;
+    outline: none;
+    user-select: all;
+    font-family: Manrope;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 16;
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: rgb(161, 170, 178);
+    text-transform: uppercase;
+    transition: 0.2s ease-in-out;
+}
+
+input::placeholder {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16.8px;
+  letter-spacing: -0.02em;
+  color: rgb(161, 170, 178);
+  text-transform: none;
+  opacity: 0.5;
+}
+
+.input-error {
+    color: rgb(247, 52, 75);
+    transition: 0.32s;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.8px;
+    letter-spacing: -0.02em;
+    padding-top: 4px;
 }

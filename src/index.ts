@@ -35,6 +35,7 @@ dotenv.config();
 import round_data from './api/roundData';
 import { importMatchFromFile } from './functions/import_match_from_file';
 import { loadUsers } from './functions/load_users';
+import { getSteamAPIKey } from './functions/get_steam_api';
 
 // import SteamTotp from 'steam-totp'; // pokud používáš 2FA
 
@@ -238,9 +239,6 @@ if (!usedRefreshToken) {
 
 })();
 
-
-const steamAPI = process.env.STEAM_API || '';
-
 passport.serializeUser((user: Express.User, done) => {
   done(null, user);
 });
@@ -253,7 +251,7 @@ passport.use(new SteamStrategy(
   {
     returnURL: 'http://localhost:3000/auth/steam/return',
     realm: 'http://localhost:3000/',
-    apiKey: steamAPI
+    apiKey: getSteamAPIKey()
   },
   (identifier: string, profile: any, done) => {
     process.nextTick(async() => {
@@ -349,7 +347,7 @@ app.get('/api/stats/:id', ensureAuthenticated, async (req: Request, res: Respons
   // ✅ Získej data z API
   try {
     const response = await fetch(
-      `https://api.steampowered.com/ISteamUserStats/GetUserStatsForGame/v0002/?appid=730&key=${steamAPI}&steamid=${steamid}`
+      `https://api.steampowered.com/ISteamUserStats/GetUserStatsForGame/v0002/?appid=730&key=${getSteamAPIKey()}&steamid=${steamid}`
     );
 
     if (!response.ok) {

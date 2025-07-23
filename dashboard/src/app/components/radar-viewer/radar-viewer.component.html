@@ -40,13 +40,9 @@
                     </div>
                 } @else {
                     <div class="round">
-                        <span style="top: 0px;left: 5px;">
-                            {{ round.teamAScore }}
-                        </span>
+                        <span style="top: 0px;left: 5px;">{{ round.teamAScore }}</span>
                         <i-tabler name="refresh" style="width: 14px;height: 14px;margin-top: 5px;"></i-tabler>
-                        <span style="bottom: 0px;right: 5px;">
-                            {{ round.teamBScore }}
-                        </span>
+                        <span style="bottom: 0px;right: 5px;">{{ round.teamBScore }}</span>
                     </div>
                 }
             }
@@ -55,11 +51,19 @@
             <div class="player-control" (click)="is_playing = !is_playing">
                 <i-tabler style="stroke-width: 0;" [name]="is_playing ? 'player-pause-filled' : 'player-play-filled'"></i-tabler>
             </div>
-            <div class="player-control">x{{ speed }}</div>
+            <div class="player-control" (click)="changeSpeed()">x{{ speed }}</div>
             <div class="play-timeline" (click)="updateTimeline($event)">
                 <div class="played" [ngStyle]="{ width: getPlayProgress() + '%' }"></div>
                 @for (action of actions; track $index) {
-                    <div class="action" [ngStyle]="{ left: action.position + '%', backgroundColor: action.teamColor }"></div>
+                    @switch(action.type) {
+                        @case("kill") {
+                            <div class="action" [ngStyle]="{ left: action.position + '%', backgroundColor: action.teamColor }"></div>
+                        }
+                        @case("bomb") {
+                            <div class="action action-bomb" [ngStyle]="{ left: action.position + '%', backgroundColor: 'var(--red)' }" [attr.site]="action.site"></div>
+                            <div class="action bomb-timer" [ngStyle]="{ left: action.position + '%', backgroundColor: 'rgba(220, 48, 79, 0.3)', width: action.end_time + '%' }"></div>
+                        }
+                    }
                 }
             </div>
         </div>

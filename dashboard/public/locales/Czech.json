@@ -10,7 +10,8 @@
         "check_match": "Zobrazit podrobnosti o zápasu",
         "share_match": "Sdílet zápas",
         "settings_match": "Upravit nastavení",
-        "add_match": "Přidat zápas"
+        "add_match": "Přidat zápas",
+        "activate": "Aktivovat"
     },
     "stats": {
         "k/d": "K/D",
@@ -37,6 +38,23 @@
         "enemy": "Nepřátelský tým"
     },
     "modals": {
+        "autoupload": {
+            "title": "Automatické nahrávání zápasů",
+            "description": "Analyzujeme Váš zápas okamžitě potom, co ho dohrajete.",
+            "states": {
+                "enabled": "ᴘᴏᴠᴏʟᴇɴᴏ",
+                "disabled": "ᴢᴀᴋᴀᴢᴀɴᴏ",
+                "comingsoon": "ᴊɪᴢ ʙʀᴢʏ"
+            },
+            "matchmaking": {
+                "description": "Zadejte svůj ověřovací kód a nedávno dokončený token zápasu na stránce podpory služby Steam.",
+                "match_token": "Kód posledního zápasu",
+                "auth_code": "Autorizační kód"
+            },
+            "faceit": {
+                "not_available": "Tato funkce není momentálně k dispozici. Zkuste to prosím později."
+            }
+        },
         "edit_match": {
             "title": "Nastavení zobrazení zápasů"
         }

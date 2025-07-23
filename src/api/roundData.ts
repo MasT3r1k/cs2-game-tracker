@@ -25,7 +25,7 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [kills, shots, rounds, clutches, bombsPlanted, playerTakenDamage, playerPositions] = await Promise.all([
+  const [kills, shots, rounds, clutches, bombsPlanted, bombsDefused, bombsExploded, playerTakenDamage, playerPositions] = await Promise.all([
     Database(
       "SELECT * FROM `match_kills` WHERE `match_kills`.`match_id` = ?",
       [matchId]
@@ -43,8 +43,16 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
       [matchId]
     ),
     Database(
-      "SELECT * FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ?",
-      [matchId]
+      "SELECT frame, tick, site, planterSteamId, planterName, isPlayerControllingBot, x, y, z FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT frame, tick, site, defuserSteamId, defuserName, isPlayerControllingBot, x, y, z FROM `match_bombs_defused` WHERE `match_bombs_defused`.`match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT frame, tick, site, defuserSteamId, defuserName, isPlayerControllingBot, x, y, z FROM `match_bombs_exploded` WHERE `match_bombs_exploded`.`match_id` = ? AND roundNumber = ?",
+      [matchId, round]
     ),
     Database(
       "SELECT DISTINCT victimSteamId AS steam_id, SUM(healthDamage) AS damage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
@@ -135,6 +143,9 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     endReason: rounds[0].endReason,
     teams,
     players,
+    bombsPlanted,
+    bombsDefused,
+    bombsExploded,
     playerPositions: pp
   });
 
