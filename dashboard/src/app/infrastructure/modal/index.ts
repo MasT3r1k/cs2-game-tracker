@@ -10,11 +10,7 @@ export class Modal {
     }
 
     public openModal(modal: string | null): void {
-        if (modal == null) {
-            document.body.style.overflow = "unset";
-        } else {
-            document.body.style.overflow = "hidden";
-        }
+        document.body.style.overflow = modal ? "hidden" : "unset";
         this.modal.next(modal);
     }
 }
