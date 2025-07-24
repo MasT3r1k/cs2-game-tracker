@@ -7,6 +7,7 @@ import { User } from './infrastructure/user';
 import { provideHttpClient } from '@angular/common/http';
 import { locale } from './infrastructure/i18n';
 import { Modal } from './infrastructure/modal';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export function initAuth(user: User): () => void {
   return () => user.loadUser(); // např. HTTP požadavek + setAuthState()
@@ -27,5 +28,7 @@ export const appConfig: ApplicationConfig = {
     Login,
     User,
     locale,
+    FormsModule,
+    ReactiveFormsModule
   ]  
 };

@@ -43,12 +43,12 @@
             "description": "Analyzujeme Váš zápas okamžitě potom, co ho dohrajete.",
             "states": {
                 "enabled": "ᴘᴏᴠᴏʟᴇɴᴏ",
-                "disabled": "ᴢᴀᴋᴀᴢᴀɴᴏ",
+                "disabled": "ᴅᴇᴀᴋᴛɪᴠᴏᴠᴀɴᴇ",
                 "comingsoon": "ᴊɪᴢ ʙʀᴢʏ"
             },
             "matchmaking": {
                 "description": "Zadejte svůj ověřovací kód a nedávno dokončený token zápasu na stránce podpory služby Steam.",
-                "match_token": "Kód posledního zápasu",
+                "match_token": "Poslední dokončený token zápasu",
                 "auth_code": "Autorizační kód"
             },
             "faceit": {
