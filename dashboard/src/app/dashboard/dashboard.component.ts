@@ -96,10 +96,7 @@ export class DashboardComponent implements OnInit {
     if (this.match_token.length >= 14) nextCursor++;
     if (this.match_token.length >= 19) nextCursor++;
     if (this.match_token.length >= 24) nextCursor++;
-
-    setTimeout(() => {
-      input.setSelectionRange(nextCursor, nextCursor);
-    });
+    input.setSelectionRange(nextCursor, nextCursor);
   }
 
   ngOnInit(): void {
