@@ -89,38 +89,28 @@
                         </div>
 
                         <div class="content-description">
-                            <a target="_blank" href="https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&amp;issueid=128">
+                            <a target="_blank" href="https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&issueid=128">
                                 {{ l.s('modals.autoupload.matchmaking.description') }}
                             </a>
                         </div>
                     </div>
 
                     <div>
-                        <div class="form-group">
-                            <label for="match-token">
-                                {{ l.s('modals.autoupload.matchmaking.match_token') }}
-                            </label>
-                            <input
-                            type="text"
-                            id="match-token"
-                            [placeholder]="l.s('modals.autoupload.matchmaking.match_token')"
-                            (focusin)="focusInMatchToken($event)"
-                            (focusout)="focusOutMatchToken($event)"
-                            (keydown)="eventMatchToken($event)"
-                            (paste)="eventPasteMatchToken($event)"
-                            autocomplete="off"
-                            value="">
-                            <div class="input-error">Invalid Match Token</div>
-                        </div>
+                        <cinput
+                        [label]="'modals.autoupload.matchmaking.match_token'"
+                        [error]="match_token_error"
+                        [options]="{ parts: [4,5,5,5,5,5], splitter: '-' }"
+                        id="match_token"
+                        [validate]="match_token_validate"
+                        ></cinput>
 
-                        <div class="form-group">
-                            <label for="auth-code">
-                                {{ l.s('modals.autoupload.matchmaking.auth_code') }}
-                            </label>
-                            <input type="text" id="auth-code" [placeholder]="l.s('modals.autoupload.matchmaking.auth_code')">
-                            <div class="input-error">Invalid Authentication Code</div>
-                        </div>
-
+                        <cinput
+                        [label]="'modals.autoupload.matchmaking.auth_code'"
+                        [error]="auth_code_error"
+                        [options]="{ parts: [4,5,4], splitter: '-' }"
+                        id="auth_code"
+                        [validate]="auth_code_validate"
+                        ></cinput>
                     </div>
 
                     <div class="btn">{{ l.s('actions.activate') }}</div>
@@ -142,10 +132,10 @@
 
                     </div>
 
-                    <div>
-
+                    <div class="btn" disabled>
+                        {{ l.s('actions.not_available') }}
                     </div>
-                    <div></div>
+
                 </div>
             </div>
         </div>

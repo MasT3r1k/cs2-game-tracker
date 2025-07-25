@@ -118,6 +118,14 @@
     background-color: var(--primary-hover);
 }
 
+.btn.disabled,
+.btn:disabled,
+.btn:has(:disabled),
+.btn[disabled] {
+    cursor: not-allowed;
+    background-color: var(--bg-main);
+}
+
 .navbar .right .actionbtn {
     border-radius: var(--radius);
     padding: 0 8px;

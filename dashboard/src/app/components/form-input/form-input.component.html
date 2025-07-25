@@ -1,0 +1,19 @@
+<div class="form-group">
+    <label for="match-token">{{ l.s(label) }}</label>
+
+    <input
+    type="text"
+    [id]="id"
+    [placeholder]="l.s(label)"
+    (focusin)="focusInEvent($event)"
+    (focusout)="focusOutEvent($event)"
+    (keydown)="keydownEvent($event)"
+    (paste)="pasteEvent($event)"
+    autocomplete="off"
+    [ngClass]="{ error: checkError()}"
+    value="">
+
+    @if (checkError()) {
+        <div class="input-error">{{ l.s(error) }}</div>
+    }
+</div>

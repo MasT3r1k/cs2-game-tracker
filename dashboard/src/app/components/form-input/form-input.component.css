@@ -1,0 +1,61 @@
+.form-group {
+    margin-bottom: 1rem;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.8px;
+    letter-spacing: -0.02em;
+    color: rgb(161, 170, 178);
+    margin-bottom: 8px;
+}
+
+input {
+    position: relative;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid transparent;
+    padding: 0px 8px;
+    display: flex;
+    -moz-box-align: center;
+    align-items: center;
+    width: 100%;
+    height: 32px;
+    background: rgb(37, 42, 49);
+    outline: none;
+    user-select: all;
+    font-family: Manrope;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 16px;
+    letter-spacing: -0.02em;
+    text-align: left;
+    color: rgb(161, 170, 178);
+    text-transform: uppercase;
+    transition: 0.2s ease-in-out;
+}
+
+input.error {
+    border-color: rgb(247, 52, 75);
+}
+
+input::placeholder {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 16.8px;
+  letter-spacing: -0.02em;
+  color: rgb(161, 170, 178);
+  text-transform: none;
+  opacity: 0.5;
+}
+
+.input-error {
+    color: rgb(247, 52, 75);
+    transition: 0.32s;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 16.8px;
+    letter-spacing: -0.02em;
+    padding-top: 4px;
+}

@@ -11,7 +11,13 @@
         "share_match": "Sdílet zápas",
         "settings_match": "Upravit nastavení",
         "add_match": "Přidat zápas",
-        "activate": "Aktivovat"
+        "activate": "Aktivovat",
+        "not_available": "Není dostupné"
+    },
+    "forms": {
+        "required": "Povinné",
+        "invalid_match_token": "Neplatný token zápasu",
+        "invalid_auth_code": "Neplatný autorizační kód"
     },
     "stats": {
         "k/d": "K/D",
