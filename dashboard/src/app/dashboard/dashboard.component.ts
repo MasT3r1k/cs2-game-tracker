@@ -25,13 +25,14 @@ export class DashboardComponent implements OnInit {
   public l = inject(locale);
 
   public match_token = '';
+  private match_token_length = 29;
 
   public focusInMatchToken(event: FocusEvent): void {
     if (this.match_token == "") {
       // Formatting match token in input
       const cleanToken = this.match_token.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-      const paddedToken = cleanToken.padEnd(24, '_');
-      const formatted = `${paddedToken.slice(0, 4)}-${paddedToken.slice(4, 9)}-${paddedToken.slice(9, 14)}-${paddedToken.slice(14, 19)}-${paddedToken.slice(19, 24)}`;
+      const paddedToken = cleanToken.padEnd(this.match_token_length, '_');
+      const formatted = `${paddedToken.slice(0,4)}-${paddedToken.slice(4,9)}-${paddedToken.slice(9,14)}-${paddedToken.slice(14,19)}-${paddedToken.slice(19,24)}-${paddedToken.slice(24,29)}`;
 
       // Zápis do inputu
       const input = event.target as HTMLInputElement;
@@ -59,8 +60,39 @@ export class DashboardComponent implements OnInit {
     }
   }
 
-  public eventMatchToken(event: KeyboardEvent): void {
+  public eventPasteMatchToken(event: ClipboardEvent): void {
+    console.log(event);
+
     event.preventDefault();
+
+    const input = event.target as HTMLInputElement;
+
+    // Získání vloženého textu
+    const pastedText = event.clipboardData?.getData('text') || '';
+    
+    // Vyčištění a validace
+    const cleanToken = pastedText.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.match_token_length);
+    this.match_token = cleanToken;
+
+    // Doplnění podtržítek a formátování
+    const paddedToken = cleanToken.padEnd(this.match_token_length, '_');
+    const formatted = `${paddedToken.slice(0,4)}-${paddedToken.slice(4,9)}-${paddedToken.slice(9,14)}-${paddedToken.slice(14,19)}-${paddedToken.slice(19,24)}-${paddedToken.slice(24,29)}`;
+    input.value = formatted;
+
+    // Nastavení kurzoru za poslední znak (zohledněno pomlčky)
+    let cursorPos = cleanToken.length;
+    if (cursorPos >= 4) cursorPos++;
+    if (cursorPos >= 9) cursorPos++;
+    if (cursorPos >= 14) cursorPos++;
+    if (cursorPos >= 19) cursorPos++;
+    if (cursorPos >= 24) cursorPos++;
+    input.setSelectionRange(cursorPos, cursorPos);
+  }
+
+  public eventMatchToken(event: KeyboardEvent): void {
+    if (!(event.ctrlKey && event.code == "KeyV")) {
+      event.preventDefault();
+    }
 
     // Disabled keys
     const ignoredKeys = ["Alt", "Shift", "Control", "Tab", "Meta", "CapsLock", "Escape"];
@@ -76,14 +108,14 @@ export class DashboardComponent implements OnInit {
       // Only letter A-Z and numbers 0-9
       const key = event.key.toUpperCase();
       if (!/^[A-Z0-9]$/.test(key)) return;
-      if (this.match_token.length >= 24) return;
+      if (this.match_token.length >= 29) return;
       this.match_token += key;
     }
 
     // Formatting match token in input
-    const cleanToken = this.match_token.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-    const paddedToken = cleanToken.padEnd(24, '_');
-    const formatted = `${paddedToken.slice(0, 4)}-${paddedToken.slice(4, 9)}-${paddedToken.slice(9, 14)}-${paddedToken.slice(14, 19)}-${paddedToken.slice(19, 24)}`;
+    const cleanToken = this.match_token.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.match_token_length);
+    const paddedToken = cleanToken.padEnd(this.match_token_length, '_');
+    const formatted = `${paddedToken.slice(0,4)}-${paddedToken.slice(4,9)}-${paddedToken.slice(9,14)}-${paddedToken.slice(14,19)}-${paddedToken.slice(19,24)}-${paddedToken.slice(24,29)}`;
 
     // Zápis do inputu
     const input = event.target as HTMLInputElement;

@@ -100,7 +100,16 @@
                             <label for="match-token">
                                 {{ l.s('modals.autoupload.matchmaking.match_token') }}
                             </label>
-                            <input type="text" id="match-token" [placeholder]="l.s('modals.autoupload.matchmaking.match_token')" (focusin)="focusInMatchToken($event)" (focusout)="focusOutMatchToken($event)" (keydown)="eventMatchToken($event)" value="">
+                            <input
+                            type="text"
+                            id="match-token"
+                            [placeholder]="l.s('modals.autoupload.matchmaking.match_token')"
+                            (focusin)="focusInMatchToken($event)"
+                            (focusout)="focusOutMatchToken($event)"
+                            (keydown)="eventMatchToken($event)"
+                            (paste)="eventPasteMatchToken($event)"
+                            autocomplete="off"
+                            value="">
                             <div class="input-error">Invalid Match Token</div>
                         </div>
 
