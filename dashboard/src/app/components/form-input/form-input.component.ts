@@ -1,163 +1,155 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
-import { locale } from '../../infrastructure/i18n';
+import {
+  Component,
+  inject,
+  Input,
+  OnInit,
+  OnChanges,
+  SimpleChanges,
+  signal
+} from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NgClass } from '@angular/common';
+import { locale } from '../../infrastructure/i18n';
 
 @Component({
   selector: 'cinput',
+  standalone: true,
   imports: [NgClass],
   templateUrl: './form-input.component.html',
   styleUrl: './form-input.component.css'
 })
-export class FormInputComponent implements OnInit {
+export class FormInputComponent implements OnInit, OnChanges {
   public l = inject(locale);
 
   @Input() id = '';
   @Input() label = '';
-  @Input() error = '';
   @Input() value = new BehaviorSubject('');
   @Input() options?: { parts: number[], splitter: string };
-  @Input() validate: Function = () => {};
+  @Input() validate: (val: string) => void = () => {};
+  
+  private _error = signal('');
+  @Input() set error(val: string) {
+    this._error.set(val);
+  }
+  get error(): string {
+    return this._error();
+  }
 
-  private value_length = 0;
+  private valueLength = 0;
 
   ngOnInit(): void {
-    const parts = this.options?.parts;
-    parts?.forEach((part, index) => {
-      this.value_length += part;
-      if (index < parts.length - 1) { this.value_length++ }
-    })
+    this.calculateValueLength();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['options']) {
+      this.calculateValueLength();
+    }
+  }
+
+  private calculateValueLength(): void {
+    const parts = this.options?.parts ?? [];
+    this.valueLength = parts.reduce((sum, part) => sum + part, 0) + Math.max(0, parts.length - 1);
+  }
+
+  private get maxRawLength(): number {
+    return (this.options?.parts ?? []).reduce((sum, p) => sum + p, 0);
   }
 
   public checkError(): boolean {
-    return this.error !== '';
+    return this._error() !== '';
   }
 
   public focusInEvent(event: FocusEvent): void {
-    if (this.value.getValue() == "") {
-      // Formatting match token in input
-      const cleanToken = this.value.getValue().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 24);
-      const paddedToken = cleanToken.padEnd(this.value_length, '_');
-      const parts = this.options?.parts;
-      let i = 0;
-      let formatted = '';
-      parts?.forEach((part, index) => {
-        formatted += paddedToken.slice(i,i + part);
-        i += part;
-        if (index < parts.length - 1) { formatted += this.options?.splitter ?? "-" };
-      })
-
-      // Zápis do inputu
-      const input = event.target as HTMLInputElement;
-      input.value = formatted;
-
-      // Výpočet pozice kurzoru
-      let nextCursor = this.value.getValue().length;
-      i = 0;
-      parts?.forEach((part, index) => {
-        i += part;
-        if (this.value.getValue().length >= i) nextCursor++;
-      });
-
-      setTimeout(() => {
-        input.setSelectionRange(nextCursor, nextCursor);
-      });
+    if (this.value.getValue() === '') {
+      const formatted = this.formatToken('', true);
+      this.writeToInput(event, formatted);
+      this.setCursorPosition(event, this.value.getValue().length);
     }
   }
 
   public focusOutEvent(event: FocusEvent): void {
-    if (this.value.getValue() == "") {
-      // Zápis do inputu
-      const input = event.target as HTMLInputElement;
-      input.value = "";
+    if (this.value.getValue() === '') {
+      this.writeToInput(event, '');
     }
-
-    this.validate(this.value.getValue())
+    this.validate(this.value.getValue());
   }
 
   public keydownEvent(event: KeyboardEvent): void {
-if (!(event.ctrlKey && event.code == "KeyV")) {
+    const key = event.key.toUpperCase();
+
+    if (!(event.ctrlKey && event.code === 'KeyV')) {
       event.preventDefault();
     }
 
-    // Disabled keys
-    const ignoredKeys = ["Alt", "Shift", "Control", "Tab", "Meta", "CapsLock", "Escape"];
-    if (ignoredKeys.includes(event.key)) return;
-
-    // If active Control or Meta key ignore them
-    if (event.ctrlKey && event.key !== "Backspace" || event.metaKey) return;
-
-    // Add backspace function
-    if (event.key === "Backspace") {
-      this.value.next(event.ctrlKey ? "" : this.value.getValue().slice(0, -1));
-    } else {
-      // Only letter A-Z and numbers 0-9
-      const key = event.key.toUpperCase();
-      if (!/^[A-Z0-9]$/.test(key)) return;
-      if (this.value.getValue().length >= 29) return;
-      this.value.next(`${this.value.getValue()}${key}`);
+    const ignoredKeys = ['Alt', 'Shift', 'Control', 'Tab', 'Meta', 'CapsLock', 'Escape'];
+    if (ignoredKeys.includes(event.key) || (event.ctrlKey && key !== 'BACKSPACE') || event.metaKey) {
+      return;
     }
 
-    // Formatting match token in input
-    const cleanToken = this.value.getValue().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.value_length);
-    const paddedToken = cleanToken.padEnd(this.value_length, '_');
-    const parts = this.options?.parts;
-    let i = 0;
-    let formatted = '';
-    parts?.forEach((part, index) => {
-      formatted += paddedToken.slice(i,i + part);
-      i += part;
-      if (index < parts.length - 1) { formatted += this.options?.splitter ?? "-" };
-    })
+    if (key === 'BACKSPACE') {
+      this.value.next(event.ctrlKey ? '' : this.value.getValue().slice(0, -1));
+    } else if (/^[A-Z0-9]$/.test(key)) {
+      const current = this.value.getValue().replace(/[^A-Z0-9]/g, '');
+      if (current.length < this.maxRawLength) {
+        this.value.next(current + key);
+      }
+    }
 
-    // Zápis do inputu
-    const input = event.target as HTMLInputElement;
-    input.value = formatted;
-
-    // Výpočet pozice kurzoru
-    let nextCursor = this.value.getValue().length;
-    i = 0;
-    parts?.forEach((part, index) => {
-      i += part;
-      if (this.value.getValue().length >= i) nextCursor++;
-    });
-    input.setSelectionRange(nextCursor, nextCursor);
-    this.validate(this.value.getValue())
+    const formatted = this.formatToken(this.value.getValue());
+    this.writeToInput(event, formatted);
+    this.setCursorPosition(event, this.value.getValue().length);
+    this.validate(this.value.getValue());
   }
-  
+
   public pasteEvent(event: ClipboardEvent): void {
     event.preventDefault();
 
-    const input = event.target as HTMLInputElement;
+    const pasted = event.clipboardData?.getData('text') ?? '';
+    const clean = pasted.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.valueLength);
+    this.value.next(clean);
 
-    // Získání vloženého textu
-    const pastedText = event.clipboardData?.getData('text') || '';
-    
-    // Vyčištění a validace
-    const cleanToken = pastedText.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.value_length);
-    this.value.next(cleanToken);
+    const formatted = this.formatToken(clean);
+    this.writeToInput(event, formatted);
+    this.setCursorPosition(event, clean.length);
+    this.validate(this.value.getValue());
+  }
 
-    // Doplnění podtržítek a formátování
-    const paddedToken = cleanToken.padEnd(this.value_length, '_');
-    const parts = this.options?.parts;
+  // === Helpers ===
+
+  private formatToken(rawValue: string, pad = true): string {
+    const clean = rawValue.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, this.valueLength);
+    const padded = pad ? clean.padEnd(this.valueLength, '_') : clean;
+    const parts = this.options?.parts ?? [];
+    const splitter = this.options?.splitter ?? '-';
+
     let i = 0;
-    let formatted = '';
-    parts?.forEach((part, index) => {
-      formatted += paddedToken.slice(i,i + part);
-      i += part;
-      if (index < parts.length - 1) { formatted += this.options?.splitter ?? "-" };
-    })
-    input.value = formatted;
+    return parts
+      .map((len) => {
+        const segment = padded.slice(i, i + len);
+        i += len;
+        return segment;
+      })
+      .join(splitter);
+  }
 
-    // Nastavení kurzoru za poslední znak (zohledněno pomlčky)
-    let cursorPos = cleanToken.length;
-    i = 0;
-    parts?.forEach((part, index) => {
+  private writeToInput(event: Event | FocusEvent | ClipboardEvent, value: string): void {
+    const input = event.target as HTMLInputElement;
+    input.value = value;
+  }
+
+  private setCursorPosition(event: Event, logicalIndex: number): void {
+    const input = event.target as HTMLInputElement;
+    const parts = this.options?.parts ?? [];
+    const splitter = this.options?.splitter ?? '-';
+
+    let cursor = logicalIndex;
+    let i = 0;
+    parts.forEach((part, index) => {
       i += part;
-      if (this.value.getValue().length >= i) cursorPos++;
+      if (logicalIndex >= i && index < parts.length - 1) cursor += splitter.length;
     });
-    input.setSelectionRange(cursorPos, cursorPos);
-    this.validate(this.value.getValue())
 
+    input.setSelectionRange(cursor, cursor);
   }
 }
