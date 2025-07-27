@@ -28,17 +28,49 @@ export class DashboardComponent implements OnInit {
   public match_token_error = '';
   public auth_code_error = '';
 
-  public match_token_validate(value: string): void {
-    if (value == "") {
-      this.match_token_error = 'forms.required';
+  public match_token_validate(value: string, setError?: (err: string) => void): void {
+    console.log(value);
+    if (!value) {
+      if (setError) setError('forms.required');
       return;
     }
-    const match_token = `${value.slice(0,4)}-${value.slice(4,9)}-${value.slice(9,14)}-${value.slice(14,19)}-${value.slice(19,24)}-${value.slice(24,29)}`
-    console.log(match_token);
+
+    if (value == "____-_____-_____-_____-_____-_____") { // Empty
+      if (setError) setError('forms.required');
+      return;
+    }
+
+    if (value.length !== 34
+      || !/^[0-9a-zA-Z-]+$/.test(value)
+      || value.split('-').length !== 6
+      || !value.toLowerCase().startsWith('csgo')) {
+      if (setError) setError('forms.invalid_match_token');
+      return;
+    }
+
+    if (setError) setError('');
   }
 
-  public auth_code_validate(value: string): void {
+  public auth_code_validate(value: string, setError?: (err: string) => void): void {
     console.log(value);
+    if (!value) {
+      if (setError) setError('forms.required');
+      return;
+    }
+
+    if (value == "____-_____-____") { // Empty
+      if (setError) setError('forms.required');
+      return;
+    }
+
+    if (value.length !== 15
+      || !/^[0-9a-zA-Z-]+$/.test(value)
+      || value.split('-').length !== 3) {
+      if (setError) setError('forms.invalid_auth_code');
+      return;
+    }
+
+    if (setError) setError('');
   }
 
   ngOnInit(): void {

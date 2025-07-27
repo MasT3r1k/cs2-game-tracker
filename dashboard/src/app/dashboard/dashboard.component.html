@@ -98,7 +98,7 @@
                     <div>
                         <cinput
                         [label]="'modals.autoupload.matchmaking.match_token'"
-                        [error]="match_token_error"
+                        [(error)]="match_token_error"
                         [options]="{ parts: [4,5,5,5,5,5], splitter: '-' }"
                         id="match_token"
                         [validate]="match_token_validate"
@@ -106,7 +106,7 @@
 
                         <cinput
                         [label]="'modals.autoupload.matchmaking.auth_code'"
-                        [error]="auth_code_error"
+                        [(error)]="auth_code_error"
                         [options]="{ parts: [4,5,4], splitter: '-' }"
                         id="auth_code"
                         [validate]="auth_code_validate"
