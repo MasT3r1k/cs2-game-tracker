@@ -7,7 +7,7 @@ export class Login {
 
     public openLogin(): void {
         const width = 500;
-        const height = 600;
+        const height = 800;
         const left = (window.innerWidth - width) / 2;
         const top = (window.innerHeight - height) / 2;
 
