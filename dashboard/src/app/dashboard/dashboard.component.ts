@@ -5,7 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from '../infrastructure/config';
 import { MatchesAPI } from '../infrastructure/user';
-import { NgClass } from '@angular/common';
+import { NgClass, NgOptimizedImage } from '@angular/common';
 import { locale } from '../infrastructure/i18n';
 import { Modal } from '../infrastructure/modal';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -13,7 +13,7 @@ import { FormInputComponent } from '../components/form-input/form-input.componen
 
 @Component({
   standalone: true,
-  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, FormsModule, ReactiveFormsModule, FormInputComponent],
+  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, FormsModule, ReactiveFormsModule, FormInputComponent, NgOptimizedImage],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
