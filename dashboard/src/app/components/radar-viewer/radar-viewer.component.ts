@@ -507,6 +507,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     ctx.drawImage(this.radarImage, 0, 0, canvas.width, canvas.height);
     this.drawEffects(ctx);
+    this.drawBomb(ctx);
     this.drawPlayers(ctx);
     this.drawGrenades(ctx);
 
@@ -569,6 +570,42 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
           ctx.beginPath();
           ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
           ctx.fill();
+        }
+
+        // Progress planting / defusing
+        if (pp.isPlanting || pp.isDefusing) {
+          let startTick = this.tick;
+          const playerPosArray = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId];
+          const offset = this.round_data[this.roundNumber.getValue()].freezeTimeEndTick;
+          const key = pp.isPlanting ? 'isPlanting' : 'isDefusing';
+          
+          while (startTick > offset && playerPosArray[startTick - offset] && playerPosArray[startTick - offset][key]) {
+            startTick--;
+          }
+          startTick++; // První tick akce
+          
+          const timeElapsed = this.tick - startTick;
+          const totalTicks = (pp.isPlanting ? 3.125 : (pp.hasDefuseKit ? 5 : 10)) * this.game.tickrate;
+          const progress = Math.min(1, timeElapsed / totalTicks);
+          const color = pp.isPlanting ? '#ff3232' : '#3282ff'; // Červená pro plant, modrá pro defuse
+          
+          ctx.save();
+          ctx.translate(radarPos.x, radarPos.y);
+          ctx.rotate(-Math.PI / 2); // Začátek odshora (12 hodin)
+          ctx.lineWidth = 2.5;
+          
+          // Pozadí kroužku
+          ctx.beginPath();
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+          ctx.arc(0, 0, playerRadius + 10, 0, 2 * Math.PI);
+          ctx.stroke();
+
+          // Progress
+          ctx.beginPath();
+          ctx.strokeStyle = color;
+          ctx.arc(0, 0, playerRadius + 10, 0, 2 * Math.PI * progress);
+          ctx.stroke();
+          ctx.restore();
         }
 
         // Vykreslení střel
@@ -828,5 +865,57 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         }
       }
     });
+  }
+
+  private drawBomb(ctx: CanvasRenderingContext2D): void {
+    const currentRoundInfo = this.round_data[this.roundNumber.getValue()];
+    if (!currentRoundInfo || !currentRoundInfo.bombsPlanted || currentRoundInfo.bombsPlanted.length === 0) return;
+
+    const planted = currentRoundInfo.bombsPlanted[0];
+    const plantedTick = Number(planted.tick);
+
+    if (this.tick >= plantedTick) {
+      let endTick = Number(currentRoundInfo.endOfficiallyTick);
+      
+      if (currentRoundInfo.bombsDefused && currentRoundInfo.bombsDefused.length > 0) {
+        endTick = Number(currentRoundInfo.bombsDefused[0].tick);
+      } else if (currentRoundInfo.bombsExploded && currentRoundInfo.bombsExploded.length > 0) {
+        endTick = Number(currentRoundInfo.bombsExploded[0].tick);
+      }
+
+      if (this.tick <= endTick) {
+        const pos = this.worldToRadar({ x: planted.x, y: planted.y });
+        
+        // Zrychlující se blikání (pípání)
+        const timeSincePlant = this.tick - plantedTick;
+        // Předpokládáme bomb timer 40 sekund = 40 * tickrate
+        const bombTimerTicks = 40 * this.game.tickrate;
+        const remainingTicks = Math.max(0, bombTimerTicks - timeSincePlant);
+        
+        const blinkRate = Math.max(4, (remainingTicks / bombTimerTicks) * 30); 
+        
+        if (Math.floor(timeSincePlant / blinkRate) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 50, 50, 0.6)';
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 16, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+
+        const weaponIcon = this.weaponIcons.get('Bomb');
+        if (weaponIcon && weaponIcon.img && weaponIcon.img.complete) {
+          const maxSize = 24;
+          const scale = Math.min(maxSize / weaponIcon.width, maxSize / weaponIcon.height);
+          const drawWidth = Math.round(weaponIcon.width * scale);
+          const drawHeight = Math.round(weaponIcon.height * scale);
+          
+          ctx.drawImage(weaponIcon.img, pos.x - drawWidth / 2, pos.y - drawHeight / 2, drawWidth, drawHeight);
+        } else {
+          ctx.fillStyle = '#ff0000';
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 8, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+    }
   }
 }

@@ -11,5 +11,6 @@ export const weaponList = {
     'Smoke Grenade': 'smoke-grenade',
     'Incendiary Grenade': 'incendiary-grenade',
     'Flashbang': 'flashbang',
-    'Molotov': 'molotov'
+    'Molotov': 'molotov',
+    'Bomb': 'bomb'
 };
