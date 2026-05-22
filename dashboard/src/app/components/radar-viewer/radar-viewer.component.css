@@ -397,11 +397,58 @@
     font-weight: 500;
 }
 
-.team .player .equipment {
+.team .player .player-equipment {
+    position: relative;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: flex-end;
+    height: 100%;
+}
+
+.team .player .equipment-normal {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    transition: opacity 0.2s;
+}
+
+.team .player .equipment-hover {
+    position: absolute;
+    right: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 15px;
+    opacity: 0;
+    transition: opacity 0.2s;
+    pointer-events: none;
+}
+
+.team .player:hover .equipment-normal {
+    opacity: 0;
+}
+
+.team .player:hover .equipment-hover {
+    opacity: 1;
+}
+
+.equipment-hover .player-kda {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.equipment-hover .kda-numbers {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.equipment-hover .kda-text {
+    font-size: 10px;
+    opacity: 0.5;
+    letter-spacing: 2px;
 }
 
 .team .player .dead {

@@ -163,6 +163,22 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return this.game.kills.some(k => k.roundNumber === roundNum && k.victimSteamId.toString() === steamId.toString());
   }
 
+  public getPlayerKDA(steamId: string): string {
+    let kills = 0;
+    let deaths = 0;
+    let assists = 0;
+
+    for (const kill of this.game.kills) {
+      if (kill.tick > this.tick) continue;
+      
+      if (kill.killerSteamId.toString() === steamId) kills++;
+      if (kill.victimSteamId.toString() === steamId) deaths++;
+      if (kill.assisterSteamId.toString() === steamId) assists++;
+    }
+
+    return `${kills} / ${deaths} / ${assists}`;
+  }
+
   public getTeamName(team: string): string {
     return this.l.s('teams.' + this.getTeamSide(team));
   }
@@ -875,25 +891,41 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     // 4. Molotov/Incendiary (Inferno)
     const infernos = currentRoundInfo.infernoPositions || [];
-    infernos.forEach((inferno: any) => {
-      if (Number(inferno.tick) === this.tick) {
-        const pos = this.worldToRadar({ x: inferno.x, y: inferno.y });
-        
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const fireRadius = 32;
-        const fireGradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, fireRadius);
-        fireGradient.addColorStop(0, 'rgba(255, 220, 100, 0.9)'); // Žlutý střed
-        fireGradient.addColorStop(0.4, 'rgba(255, 120, 20, 0.6)'); // Oranžová
-        fireGradient.addColorStop(1, 'rgba(255, 30, 0, 0)'); // Červený konec do ztracena
-        
-        ctx.fillStyle = fireGradient;
-        ctx.beginPath();
-        ctx.arc(pos.x, pos.y, fireRadius, 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.restore();
-      }
+    const currentInfernos = infernos.filter((i: any) => Number(i.tick) === this.tick);
+    
+    ctx.save();
+    // 1. vrstva: Tmavý kouřový okraj (pomáhá definovat přesný tvar)
+    ctx.globalCompositeOperation = 'source-over';
+    currentInfernos.forEach((inferno: any) => {
+      const pos = this.worldToRadar({ x: inferno.x, y: inferno.y });
+      const smokeRadius = 18;
+      const smokeGradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, smokeRadius);
+      smokeGradient.addColorStop(0, 'rgba(30, 15, 5, 0.8)');
+      smokeGradient.addColorStop(0.6, 'rgba(20, 10, 5, 0.6)');
+      smokeGradient.addColorStop(1, 'rgba(10, 5, 0, 0)');
+      
+      ctx.fillStyle = smokeGradient;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, smokeRadius, 0, 2 * Math.PI);
+      ctx.fill();
     });
+
+    // 2. vrstva: Jasné žhavé jádro
+    ctx.globalCompositeOperation = 'screen';
+    currentInfernos.forEach((inferno: any) => {
+      const pos = this.worldToRadar({ x: inferno.x, y: inferno.y });
+      const fireRadius = 13;
+      const fireGradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, fireRadius);
+      fireGradient.addColorStop(0, 'rgba(255, 240, 150, 0.95)'); // Velmi jasný střed
+      fireGradient.addColorStop(0.5, 'rgba(255, 140, 20, 0.8)'); // Jasná oranžová
+      fireGradient.addColorStop(1, 'rgba(255, 40, 0, 0)'); // Konec plamene
+      
+      ctx.fillStyle = fireGradient;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, fireRadius, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+    ctx.restore();
   }
 
   private drawGrenades(ctx: CanvasRenderingContext2D): void {
