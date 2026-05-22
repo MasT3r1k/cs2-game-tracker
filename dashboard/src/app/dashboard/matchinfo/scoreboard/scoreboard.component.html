@@ -121,7 +121,7 @@
                 <div class="hltv">
                     <div class="hltv-rating">
                         <div class="progress">
-                            <div class="bar" [ngStyle]="{ backgroundColor: ratingToColor(player.hltvRating2), width: ratingToPercent(player.hltvRating2) + '%' }"></div>
+                            <div class="bar" [style.width.%]="ratingToPercent(player.hltvRating2)" [ngStyle]="{ backgroundColor: ratingToColor(player.hltvRating2) }"></div>
                         </div>
                         <div class="rating">{{ player.hltvRating2.toFixed(2) }}</div>
                     </div>

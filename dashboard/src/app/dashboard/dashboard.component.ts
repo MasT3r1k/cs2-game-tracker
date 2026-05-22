@@ -10,6 +10,10 @@ import { locale } from '../infrastructure/i18n';
 import { Modal } from '../infrastructure/modal';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormInputComponent } from '../components/form-input/form-input.component';
+import { BehaviorSubject } from 'rxjs';
+import { formatNumber } from '../infrastructure/utils/format_number';
+import { matchTokenCheck } from '../infrastructure/utils/check_match_token';
+import { authCodeCheck } from '../infrastructure/utils/check_auth_code';
 
 @Component({
   standalone: true,
@@ -18,32 +22,23 @@ import { FormInputComponent } from '../components/form-input/form-input.componen
   styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent implements OnInit {
-
   private http = inject(HttpClient);
   public modal = inject(Modal);
   public notificationCount = 5;
   public user = inject(User);
   public l = inject(locale);
 
-  public match_token_error = '';
-  public auth_code_error = '';
+  public match_token = '';
+  public auth_code = '';
 
   public match_token_validate(value: string, setError?: (err: string) => void): void {
-    console.log(value);
-    if (!value) {
+    // Check if the value is empty
+    if (!value || value == "____-_____-_____-_____-_____-_____") {
       if (setError) setError('forms.required');
       return;
     }
 
-    if (value == "____-_____-_____-_____-_____-_____") { // Empty
-      if (setError) setError('forms.required');
-      return;
-    }
-
-    if (value.length !== 34
-      || !/^[0-9a-zA-Z-]+$/.test(value)
-      || value.split('-').length !== 6
-      || !value.toLowerCase().startsWith('csgo')) {
+    if (matchTokenCheck(value) == false) {
       if (setError) setError('forms.invalid_match_token');
       return;
     }
@@ -52,25 +47,45 @@ export class DashboardComponent implements OnInit {
   }
 
   public auth_code_validate(value: string, setError?: (err: string) => void): void {
-    console.log(value);
-    if (!value) {
+    // Check if the value is empty
+    if (!value || value == "____-_____-____") {
       if (setError) setError('forms.required');
       return;
     }
 
-    if (value == "____-_____-____") { // Empty
-      if (setError) setError('forms.required');
-      return;
-    }
-
-    if (value.length !== 15
-      || !/^[0-9a-zA-Z-]+$/.test(value)
-      || value.split('-').length !== 3) {
+    if (authCodeCheck(value) == false) {
       if (setError) setError('forms.invalid_auth_code');
       return;
     }
 
     if (setError) setError('');
+  }
+
+  public getMatchmakingFormValues(): { auth_code: string, match_token: string } {
+    const auth_code_element = document.querySelector("input#auth_code") as HTMLInputElement;
+    const match_token_element = document.querySelector("input#match_token") as HTMLInputElement
+    if (!auth_code_element || !match_token_element) {
+      console.error('Form elements not found');
+      return { auth_code: '', match_token: '' };
+    }
+    const auth_code = auth_code_element.value.trim();
+    const match_token = match_token_element.value.trim();
+    return { auth_code, match_token };
+  }
+
+  public validateMatchmakingForm(): boolean {
+    const {auth_code, match_token} = this.getMatchmakingFormValues();
+
+    if (!auth_code || !match_token) {
+      return false
+    }
+
+    let isValid = true;
+
+    if (!authCodeCheck(auth_code))     { isValid = false }
+    if (!matchTokenCheck(match_token)) { isValid = false }
+
+    return isValid;
   }
 
   ngOnInit(): void {
@@ -87,6 +102,37 @@ export class DashboardComponent implements OnInit {
       window.opener.postMessage({ type: 'LOGIN_SUCCESS', token }, window.origin);
       window.close(); // Zavře popup
     }
+  }
+
+  public getLimit(type: string): string {
+    const limits = this.user.getUser()?.rank.limits;
+    if (!limits || !limits[type]) {
+      return this.l.s('autoupload.limits.not_available');
+    }
+
+    if (limits[type].limit_count === -1) {
+      return this.l.s('autoupload.limits.infinite');
+    }
+
+    return this.l.s('autoupload.limits.limit')
+      .replaceAll('%limit%', formatNumber(limits[type].limit_count))
+      .replaceAll('%limit_time%', limits[type].limit_period_time.toString())
+      .replaceAll('%limit_type%', this.l.s('autoupload.limits.types.' + limits[type].limit_period_type));
+  }
+
+  public activateMatchmakingAnalyze(): void {
+    const {auth_code, match_token} = this.getMatchmakingFormValues();
+
+    this.http.post(
+      AppConfig.API_URL + '/api/activate_analyze/matchmaking',
+      {
+        matchToken: match_token,
+        authCode: auth_code
+      }, {
+        withCredentials: true
+      })
+
+    console.log('Activating Matchmaking Analyze with:', { auth_code, match_token, is_valid: this.validateMatchmakingForm() });
   }
 
 }

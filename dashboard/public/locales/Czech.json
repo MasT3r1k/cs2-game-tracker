@@ -12,7 +12,8 @@
         "settings_match": "Upravit nastavení",
         "add_match": "Přidat zápas",
         "activate": "Aktivovat",
-        "not_available": "Není dostupné"
+        "not_available": "Není dostupné",
+        "upgrade_account": "Vylepšit"
     },
     "forms": {
         "required": "Povinné",
@@ -43,6 +44,22 @@
         "own": "Můj tým",
         "enemy": "Nepřátelský tým"
     },
+    "autoupload": {
+        "limits": {
+            "types": {
+                "seconds": "sekund",
+                "minutes": "minut",
+                "hours": "hodin",
+                "days": "den",
+                "weeks": "týden",
+                "months": "měsíc",
+                "years": "rok"
+            },
+            "not_available": "Nejsou dostupné informace o omezení",
+            "infinite": "Máte neomezeno dostupných analýz",
+            "limit": "Omezení analýz %limit% zápasů za %limit_time% %limit_type%"
+        }
+    },
     "modals": {
         "autoupload": {
             "title": "Automatické nahrávání zápasů",
@@ -63,6 +80,9 @@
         },
         "edit_match": {
             "title": "Nastavení zobrazení zápasů"
+        },
+        "account_upgrade": {
+            "title": "Vyberte si vylepšení Vašeho účtu"
         }
     },
     "teams": ["Neoznačené", "Sledující", "Teroristé", "Policisté"]

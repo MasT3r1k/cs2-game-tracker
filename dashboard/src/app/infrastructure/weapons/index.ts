@@ -8,4 +8,8 @@ export const weaponList = {
     'Decoy Grenade': 'decoy',
     'Knife': 'knife',
     'HE Grenade': 'he-grenade',
+    'Smoke Grenade': 'smoke-grenade',
+    'Incendiary Grenade': 'incendiary-grenade',
+    'Flashbang': 'flashbang',
+    'Molotov': 'molotov'
 };

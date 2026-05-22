@@ -31,6 +31,13 @@ export interface UserAPI {
         loccountrycode: string;
     };
     lastmatch: string;
+    rank: {
+        limits: Record<string, {
+            limit_count: number;
+            limit_period_time: number;
+            limit_period_type: 'seconds'|'minutes'|'hours'|'days'|'weeks'|'months'|'years';
+        }>;
+    }
 }
 
 export interface MatchesAPI {

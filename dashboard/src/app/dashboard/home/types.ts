@@ -217,6 +217,31 @@ export interface Round {
   teamBStartMoney: number;
 }
 
+export interface GrenadePosition {
+  tick: number;
+  grenadeName: string;
+  projectileId: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface GrenadeExplosion {
+  tick: number;
+  projectileId: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
+export interface InfernoPosition {
+  tick: number;
+  uniqueId: number;
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface PlayerEconomy {
   roundNumber: number;
   name: string;

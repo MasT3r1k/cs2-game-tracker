@@ -105,9 +105,8 @@ h3 {
     justify-content: center;
 }
 
-.alert.purple {
-    background-color: #9147ff;
-}
+.alert.primary { background-color: var(--primary); }
+.alert.purple { background-color: #9147ff; }
 
 .alert span {
     font-size: 14px;

@@ -118,6 +118,7 @@ export class User {
         this.http.get<MatchData>(`${AppConfig.API_URL}/api/match/${match_id}`, { withCredentials: true })
         .subscribe((data) => {
             const _matchData = this.matchData.getValue();
+            console.log(data)
             _matchData[data.match_id] = data;
             this.matchData.next(_matchData);
         });

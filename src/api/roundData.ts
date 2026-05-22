@@ -25,7 +25,10 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [kills, shots, rounds, clutches, bombsPlanted, bombsDefused, bombsExploded, playerTakenDamage, playerPositions] = await Promise.all([
+  const [
+    kills, shots, rounds, clutches, bombsPlanted, bombsDefused, bombsExploded, playerTakenDamage, playerPositions,
+    grenadePositions, smokesStart, heExplode, flashExplode, infernoPositions
+  ] = await Promise.all([
     Database(
       "SELECT * FROM `match_kills` WHERE `match_kills`.`match_id` = ?",
       [matchId]
@@ -61,19 +64,39 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     Database(
       "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = ?",
       [matchId, round]
+    ),
+    Database(
+      "SELECT tick, grenadeName, projectileId, x, y, z FROM match_grenade_positions WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, x, y, z FROM match_smokes_start WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, x, y, z FROM match_he_grenades_explode WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, x, y, z FROM match_flashbangs_explode WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, uniqueId, x, y, z FROM match_inferno_positions WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
     )
   ]);
 
   let teams: any[] = [];
   ['A', 'B'].forEach((team) => teams.push({
-    name: rounds[0][`team${team}Name`],
-    score: rounds[0][`team${team}Score`],
-    side: rounds[0][`team${team}Side`],
-    equipValue: rounds[0][`team${team}EquipmentValue`],
-    moneySpent: rounds[0][`team${team}MoneySpent`],
-    moneyStart: rounds[0][`team${team}StartMoney`],
-    economyType: rounds[0][`team${team}EconomyType`],
-    isWinner: rounds[0].winnerSide == rounds[0][`team${team}Side`]
+    name: rounds[0]?.[`team${team}Name`] ?? '',
+    score: rounds[0]?.[`team${team}Score`] ?? 0,
+    side: rounds[0]?.[`team${team}Side`] ?? 0,
+    equipValue: rounds[0]?.[`team${team}EquipmentValue`] ?? 0,
+    moneySpent: rounds[0]?.[`team${team}MoneySpent`] ?? 0,
+    moneyStart: rounds[0]?.[`team${team}StartMoney`] ?? 0,
+    economyType: rounds[0]?.[`team${team}EconomyType`] ?? '',
+    isWinner: rounds[0]?.winnerSide == rounds[0]?.[`team${team}Side`]
   }))
 
   let players: any = [];
@@ -137,16 +160,21 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
 
   res.json({
     round: parseInt(round.toString()),
-    FreezetimeEndTick: rounds[0].freezeTimeEndTick,
-    endTick: rounds[0].endTick,
-    endTimeTick: rounds[0].endOfficiallyTick,
-    endReason: rounds[0].endReason,
+    freezeTimeEndTick: rounds[0]?.freezeTimeEndTick,
+    endTick: rounds[0]?.endTick,
+    endOfficiallyTick: rounds[0]?.endOfficiallyTick,
+    endReason: rounds[0]?.endReason,
     teams,
     players,
     bombsPlanted,
     bombsDefused,
     bombsExploded,
-    playerPositions: pp
+    playerPositions: pp,
+    grenadePositions,
+    smokesStart,
+    heExplode,
+    flashExplode,
+    infernoPositions
   });
 
 })

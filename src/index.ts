@@ -33,9 +33,11 @@ dotenv.config();
 
 // Routes
 import round_data from './api/roundData';
+import activate_analyze from './api/activateAnalyze';
 import { importMatchFromFile } from './functions/import_match_from_file';
 import { loadUsers } from './functions/load_users';
 import { getSteamAPIKey } from './functions/get_steam_api';
+import { getRank } from './functions/get_rank_limits';
 
 // import SteamTotp from 'steam-totp'; // pokud používáš 2FA
 
@@ -256,7 +258,6 @@ passport.use(new SteamStrategy(
   (identifier: string, profile: any, done) => {
     process.nextTick(async() => {
       const user = await Database("SELECT user_id FROM users WHERE steam_id = ? LIMIT 1", [profile.id]);
-      console.log(user);
       if (!user.length) {
         await Database("INSERT INTO users (steam_id, username, avatar, steam_url) VALUES (?, ?, ?, ?)", [
           profile.id,
@@ -273,7 +274,7 @@ passport.use(new SteamStrategy(
 
 const app = express();
 let csgo: GlobalOffensive;
-const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut)
+export const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut)
 
 // Express konfigurace
 app.set('views', path.join(__dirname, 'views'));
@@ -298,7 +299,7 @@ app.get('/', (req: Request, res: Response) => {
 });
 
 app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
-  const user = await Database("SELECT * FROM users WHERE steam_id = ? LIMIT 1", [(req.user as any).id]);
+  const user = await Database("SELECT users.*, ranks.rank_type FROM users LEFT JOIN ranks ON ranks.rank_id = users.rank_id WHERE steam_id = ? LIMIT 1", [(req.user as any).id]);
 
   const app = {
     name: "FlexStats.gg"
@@ -311,6 +312,7 @@ app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
     role: user[0].role ?? 'user',
     locale: user[0].locale ?? 'en',
     streamerMode: user[0].streamer_mode == 1 ? true : false,
+    rank: user[0].rank_type ? (await getRank(user[0].rank_type)) : null,
     premiumType: user[0].premium_type ?? null,
     premiumUntil: user[0].premium_until ?? null
   }
@@ -626,6 +628,7 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
 });
 
 app.use('/api', round_data);
+app.use('/api', activate_analyze);
 
 app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   const start = new Date().getTime();
@@ -645,11 +648,11 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
 
   const [teams, players, kills, shots, rounds, clutches, bombsPlanted, playerTakenDamage, playerPositions] = await Promise.all([
     Database(
-      "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `steam_bot`.`match_teams` WHERE match_teams.m_team_id IN (?,?)",
+      "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `match_teams` WHERE match_teams.m_team_id IN (?,?)",
       [match.teamA, match.teamB]
     ),
     Database(
-      "SELECT * FROM `steam_bot`.`match_players` WHERE `match_players`.`match_id` = ?",
+      "SELECT * FROM `match_players` WHERE `match_players`.`match_id` = ?",
       [matchId]
     ),
     Database(
@@ -832,7 +835,7 @@ app.listen(3000, () => {
 });
 
 // Middleware ověřující přihlášení
-function ensureAuthenticated(req: Request, res: Response, next: NextFunction) {
+export function ensureAuthenticated(req: Request, res: Response, next: NextFunction) {
   if (req.isAuthenticated()) return next();
   res.redirect('/');
 }

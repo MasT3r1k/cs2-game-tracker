@@ -1,5 +1,7 @@
 .form-group {
     margin-bottom: 1rem;
+    display: grid;
+    gap: 4px;
 }
 
 label {
@@ -8,7 +10,6 @@ label {
     line-height: 16.8px;
     letter-spacing: -0.02em;
     color: rgb(161, 170, 178);
-    margin-bottom: 8px;
 }
 
 input {
@@ -57,5 +58,4 @@ input::placeholder {
     font-weight: 500;
     line-height: 16.8px;
     letter-spacing: -0.02em;
-    padding-top: 4px;
 }

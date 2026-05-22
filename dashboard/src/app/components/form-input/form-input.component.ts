@@ -24,8 +24,8 @@ export class FormInputComponent implements OnInit, OnChanges {
 
   @Input() id = '';
   @Input() label = '';
-  @Input() value = new BehaviorSubject('');
-  @Input() error: string = '';
+  @Output() value = '';
+  error: string = '';
   @Output() errorChange = new EventEmitter<string>();
   @Input() options?: { parts: number[], splitter: string };
   @Input() validate: (val: string, setError?: (err: string) => void) => void = () => {};
@@ -56,22 +56,22 @@ export class FormInputComponent implements OnInit, OnChanges {
   }
 
   public focusInEvent(event: FocusEvent): void {
-    if (this.value.getValue() === '') {
+    if (this.value === '') {
       const formatted = this.formatToken('', true);
       this.writeToInput(event, formatted);
-      this.setCursorPosition(event, this.value.getValue().length);
+      this.setCursorPosition(event, this.value.length);
     }
   }
 
   public focusOutEvent(event: FocusEvent): void {
-    if (this.value.getValue() === '') {
+    if (this.value === '') {
       this.writeToInput(event, '');
     }
     // validace s možností nastavit error v rodiči nebo zde
     if (this.validate.length > 1) {
-      this.validate(this.formatToken(this.value.getValue()), (err: string) => this.setError(err));
+      this.validate(this.formatToken(this.value), (err: string) => this.setError(err));
     } else {
-      this.validate(this.formatToken(this.value.getValue()));
+      this.validate(this.formatToken(this.value));
     }
   }
 
@@ -88,17 +88,17 @@ export class FormInputComponent implements OnInit, OnChanges {
     }
 
     if (key === 'Backspace' || key === 'Delete') {
-      this.value.next(event.ctrlKey ? '' : this.value.getValue().slice(0, -1));
+      this.value = event.ctrlKey ? '' : this.value.slice(0, -1);
     } else if (/^[a-zA-Z0-9]$/.test(key)) {
-      const current = this.value.getValue().replace(/[^a-zA-Z0-9]/g, '');
+      const current = this.value.replace(/[^a-zA-Z0-9]/g, '');
       if (current.length < this.maxRawLength) {
-        this.value.next(current + key);
+        this.value = current + key;
       }
     }
 
-    const formatted = this.formatToken(this.value.getValue());
+    const formatted = this.formatToken(this.value);
     this.writeToInput(event, formatted);
-    this.setCursorPosition(event, this.value.getValue().length);
+    this.setCursorPosition(event, this.value.length);
     if (this.validate.length > 1) {
       this.validate(formatted, (err: string) => this.setError(err));
     } else {
@@ -111,7 +111,7 @@ export class FormInputComponent implements OnInit, OnChanges {
 
     const pasted = event.clipboardData?.getData('text') ?? '';
     const clean = pasted.replace(/[^a-zA-Z0-9]/g, '').slice(0, this.valueLength);
-    this.value.next(clean);
+    this.value = clean;
 
     const formatted = this.formatToken(clean);
     this.writeToInput(event, formatted);
@@ -143,7 +143,7 @@ export class FormInputComponent implements OnInit, OnChanges {
 
   private writeToInput(event: Event | FocusEvent | ClipboardEvent, value: string): void {
     const input = event.target as HTMLInputElement;
-    input.value = value.toUpperCase();
+    input.value = value;
   }
 
   private setCursorPosition(event: Event, logicalIndex: number): void {

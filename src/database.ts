@@ -8,7 +8,7 @@ let db: mysql.Pool = mysql.createPool({
     host: process.env["DATABASE_HOST"] ?? "localhost",
     port: parseInt(process.env["DATABASE_PORT"] as string) ?? 3306,
     user: process.env["DATABASE_USER"] ?? "root",
-    password: process.env["DATABASE_PASS"] ?? "root",
+    password: process.env["DATABASE_PASS"] ?? "",
     database: process.env["DATABASE_DB"] ?? "steam_bot",
     supportBigNumbers: true,
     bigNumberStrings: true,

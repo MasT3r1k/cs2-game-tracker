@@ -35,6 +35,17 @@ export type Map = {
   thumbnailFilePath: string | undefined;
 };
 
+const MAP_DATA: Record<string, { scale: number, origin_x: number, origin_y: number }> = {
+  de_inferno: { scale: 4.9, origin_x: -2087, origin_y: 3870 },
+  de_mirage: { scale: 5.0, origin_x: -3230, origin_y: 1713 },
+  de_dust2: { scale: 4.4, origin_x: -2400, origin_y: 3383 },
+  de_overpass: { scale: 5.2, origin_x: -4831, origin_y: 1781 },
+  de_nuke: { scale: 7.0, origin_x: -3453, origin_y: 2887 },
+  de_vertigo: { scale: 4.0, origin_x: -3168, origin_y: 1762 },
+  de_ancient: { scale: 5.0, origin_x: -2953, origin_y: 2164 },
+  de_anubis: { scale: 5.22, origin_x: -2796, origin_y: 3328 },
+};
+
 interface Vector2 {
   x: number;
   y: number;
@@ -81,6 +92,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   public weaponIcons = new Map<string, {img: HTMLImageElement, width: number, height: number}>();
   private deathIcon: HTMLImageElement = new Image();
   private renderLoop: any;
+  private animationFrameId: number = 0;
   private listeners: Subscription[] = [];
   private round_data: any[] = [];
   private roundLoading: number[] = [];
@@ -142,13 +154,19 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return this.l.s('teams.' + this.getTeamSide(team));
   }
 
-  public updateTimeline(event: any): void {
-    let el = event.target;
+  public updateTimeline(event: MouseEvent): void {
+    let el = event.target as HTMLElement;
     while (!el.classList.contains('play-timeline')) {
+      if (!el.parentElement) return;
       el = el.parentElement;
     }
     const round = this.game.rounds[this.roundNumber.getValue() - 1];
-    this.tick = parseInt((event.layerX / el.clientWidth * (round.endOfficiallyTick - round.freezeTimeEndTick) + round.freezeTimeEndTick).toFixed(0));
+    const rect = el.getBoundingClientRect();
+    const clickX = event.clientX - rect.left;
+    const progress = Math.max(0, Math.min(1, clickX / rect.width));
+    const endOfficiallyTick = Number(round.endOfficiallyTick);
+    const freezeTimeEndTick = Number(round.freezeTimeEndTick);
+    this.tick = parseInt((progress * (endOfficiallyTick - freezeTimeEndTick) + freezeTimeEndTick).toFixed(0));
     this.drawRadar();
     this.startRendering();
   }
@@ -162,43 +180,63 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   }
 
   private startRendering() {
+    if (this.animationFrameId) {
+      cancelAnimationFrame(this.animationFrameId);
+    }
+
     this.renderLoop = (now: number) => {
       this.tickInterval = 1000 / this.game.tickrate / this.speed;
       if (!this.is_playing || this.tick > this.game.rounds[this.roundNumber.getValue() - 1].endOfficiallyTick) {
-        requestAnimationFrame(this.renderLoop);
+        this.lastFrameTime = now;
+        this.animationFrameId = requestAnimationFrame(this.renderLoop);
         return;
       }
 
-      const delta = now - this.lastFrameTime;
+      let delta = now - this.lastFrameTime;
+      if (delta > 200) {
+        this.lastFrameTime = now;
+        delta = 0;
+      }
 
       if (delta >= this.tickInterval) {
-        this.lastFrameTime = now;
-        if (this.tick < this.game.rounds[this.roundNumber.getValue() - 1].endOfficiallyTick - 1) {
-          this.tick += 1;
+        const ticksToAdvance = Math.floor(delta / this.tickInterval);
+        this.lastFrameTime = now - (delta % this.tickInterval);
+        
+        const currentRound = this.game.rounds[this.roundNumber.getValue() - 1];
+        const endOfficiallyTick = Number(currentRound.endOfficiallyTick);
+        const endTick = Number(currentRound.endTick);
+
+        if (this.tick < endOfficiallyTick - 1) {
+          this.tick += ticksToAdvance;
+          if (this.tick > endOfficiallyTick - 1) {
+            this.tick = endOfficiallyTick - 1;
+          }
         }
 
-        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endOfficiallyTick - 1) {
+        if (this.tick >= endOfficiallyTick - 1) {
           this.gotoRound(this.roundNumber.getValue() + 1);
-
         }
 
-        if (this.tick >= this.game.rounds[this.roundNumber.getValue() - 1].endTick) { // preload next round
-          this.loadRoundInfo(this.roundNumber.getValue() + 1);
+        if (this.tick >= endTick) { // preload next round
+          if (this.roundNumber.getValue() < this.game.rounds.length) {
+            this.loadRoundInfo(this.roundNumber.getValue() + 1);
+          }
         }
 
         this.drawRadar();
       }
 
-      requestAnimationFrame(this.renderLoop);
+      this.animationFrameId = requestAnimationFrame(this.renderLoop);
     };
 
-    requestAnimationFrame(this.renderLoop);
+    this.animationFrameId = requestAnimationFrame(this.renderLoop);
   }
 
   public gotoRound(round: number): void {
+    if (round < 1 || round > this.game.rounds.length) return;
     this.loadRoundInfo(round, false, () => {
       this.roundNumber.next(round);
-      this.tick = this.game.rounds[this.roundNumber.getValue() - 1].freezeTimeEndTick;
+      this.tick = Number(this.game.rounds[this.roundNumber.getValue() - 1].freezeTimeEndTick);
       this.registerActions();
     });
   }
@@ -206,8 +244,8 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   public getPlayProgress(tick: number = this.tick): number {
     const round = this.game.rounds[this.roundNumber.getValue() - 1];
 
-    const current = tick - round.freezeTimeEndTick;
-    const total = round.endOfficiallyTick - round.freezeTimeEndTick;
+    const current = tick - Number(round.freezeTimeEndTick);
+    const total = Number(round.endOfficiallyTick) - Number(round.freezeTimeEndTick);
 
     const progress = Math.min(Math.max(current / total, 0), 1); // oříznutí na 0–1
     const percent = Math.floor(progress * 100);
@@ -238,6 +276,9 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         this.speed = 2;
         break;
       case 2:
+        this.speed = 5;
+        break;
+      case 5:
         this.speed = 0.5;
         break;
       case 0.5:
@@ -268,7 +309,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     this.ctx = this.canvasRef.nativeElement.getContext('2d', { willReadFrequently: true })!;
     const round = this.game.rounds[this.roundNumber.getValue() - 1];
-    this.tick = round.freezeTimeEndTick;
+    this.tick = Number(round.freezeTimeEndTick);
     this.radarImage.src = `/assets/radars/${this.game.mapName}.png`;
     this.radarImage.onload = () => {
       this.radarImageLoaded = true;
@@ -338,7 +379,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     const round = this.game.rounds[this.roundNumber.getValue() - 1];
 
     const totalRoundTime = this.roundTime;
-    const elapsedSeconds = Math.max(0, tick - round.freezeTimeEndTick) / this.game.tickrate;
+    const elapsedSeconds = Math.max(0, tick - Number(round.freezeTimeEndTick)) / this.game.tickrate;
     let remainingSeconds = Math.max(0, totalRoundTime - elapsedSeconds);
     const minutes = Math.floor(remainingSeconds / 60);
     const seconds = Math.floor(remainingSeconds % 60).toString().padStart(2, '0');
@@ -348,7 +389,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
   ngOnDestroy(): void {
     this.is_playing = false;
-    cancelAnimationFrame(this.renderLoop)
+    if (this.animationFrameId) cancelAnimationFrame(this.animationFrameId);
     this.detachEvents(this.canvasRef.nativeElement);
     this.listeners.forEach((listen) => listen.unsubscribe());
   }
@@ -364,7 +405,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     const filtered: any[] = [];
 
     players.forEach((player) => {
-      const roundTickInfo = roundInfo.playerPositions[player.steamId][tick - roundInfo.FreezetimeEndTick];
+      const roundTickInfo = roundInfo.playerPositions[player.steamId][tick - roundInfo.freezeTimeEndTick];
       const roundLastInfo = roundInfo.playerPositions[player.steamId][roundInfo.playerPositions[player.steamId].length - 1];
       filtered.push({
         steamId: player.steamId,
@@ -465,7 +506,9 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     ctx.scale(this.mapZoom, this.mapZoom);
 
     ctx.drawImage(this.radarImage, 0, 0, canvas.width, canvas.height);
+    this.drawEffects(ctx);
     this.drawPlayers(ctx);
+    this.drawGrenades(ctx);
 
     ctx.restore();
   }
@@ -475,7 +518,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     const players = this.round_data[this.roundNumber.getValue()].players;
     players.forEach((player: any) => {
-      const pp = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId][this.tick - this.round_data[this.roundNumber.getValue()].FreezetimeEndTick];
+      const pp = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId][this.tick - this.round_data[this.roundNumber.getValue()].freezeTimeEndTick];
       const death_pp = this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId][this.round_data[this.roundNumber.getValue()].playerPositions[player.steamId].length - 1];
       const isAlive = pp ? true : false;
       const radarPos = this.worldToRadar({
@@ -520,6 +563,13 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         ctx.beginPath();
         ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
         ctx.fill();
+
+        if (pp.isBlind) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.beginPath();
+          ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
+          ctx.fill();
+        }
 
         // Vykreslení střel
         const playerShots = this.game.shots.filter(shot => shot.playerSteamId.toString() === player.steamId && shot.tick == this.tick);
@@ -651,17 +701,132 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     const canvas = this.canvasRef.nativeElement;
     const canvasSize = canvas.width;
 
-    const baseRadarSize = this.game.radar_size;
-    const baseScale = this.game.map_scale;
+    const mapName = this.game.mapName || '';
+    const fallbackMap = MAP_DATA[mapName] || { scale: this.mapScale, origin_x: this.mapOrigin.x, origin_y: this.mapOrigin.y };
+
+    const baseRadarSize = this.game.radar_size != null ? Number(this.game.radar_size) : 1024;
+    const baseScale = this.game.map_scale != null ? Number(this.game.map_scale) : fallbackMap.scale;
 
     const adjustedScale = baseScale * (baseRadarSize / canvasSize);
 
-    const originX = this.game.origin_x;
-    const originY = this.game.origin_y;
+    const originX = this.game.origin_x != null ? Number(this.game.origin_x) : fallbackMap.origin_x;
+    const originY = this.game.origin_y != null ? Number(this.game.origin_y) : fallbackMap.origin_y;
 
-    const x = (pos.x - originX) / adjustedScale;
-    const y = (originY - pos.y) / adjustedScale;
+    const x = (Number(pos.x) - originX) / adjustedScale;
+    const y = (originY - Number(pos.y)) / adjustedScale;
 
     return { x, y };
+  }
+
+  private drawEffects(ctx: CanvasRenderingContext2D): void {
+    const currentRoundInfo = this.round_data[this.roundNumber.getValue()];
+    if (!currentRoundInfo) return;
+
+    // 1. Smokes (šedé kruhy) - Smoke trvá cca 18 sekund (cca 1150 ticků při 64 tickrate)
+    const smokes = currentRoundInfo.smokesStart || [];
+    smokes.forEach((smoke: any) => {
+      const startTick = Number(smoke.tick);
+      const endTick = startTick + (18 * this.game.tickrate);
+      if (this.tick >= startTick && this.tick <= endTick) {
+        const pos = this.worldToRadar({ x: smoke.x, y: smoke.y });
+        
+        ctx.save();
+        ctx.fillStyle = 'rgba(128, 128, 128, 0.7)'; // Šedý poloprůhledný kruh
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 45, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+
+    // 2. HE Grenades (krátký výbuch) - Zobrazíme výbuch na cca 0.5s
+    const heExplosions = currentRoundInfo.heExplode || [];
+    heExplosions.forEach((he: any) => {
+      const startTick = Number(he.tick);
+      const endTick = startTick + (0.5 * this.game.tickrate);
+      if (this.tick >= startTick && this.tick <= endTick) {
+        const pos = this.worldToRadar({ x: he.x, y: he.y });
+        
+        ctx.save();
+        const progress = (this.tick - startTick) / (endTick - startTick);
+        const radius = 20 + (progress * 30);
+        ctx.fillStyle = `rgba(255, 100, 0, ${1 - progress})`; // Oranžový vytrácející se kruh
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+
+    // 3. Flashbangs (krátký záblesk) - Zobrazíme na cca 0.3s
+    const flashes = currentRoundInfo.flashExplode || [];
+    flashes.forEach((flash: any) => {
+      const startTick = Number(flash.tick);
+      const endTick = startTick + (0.3 * this.game.tickrate);
+      if (this.tick >= startTick && this.tick <= endTick) {
+        const pos = this.worldToRadar({ x: flash.x, y: flash.y });
+        
+        ctx.save();
+        const progress = (this.tick - startTick) / (endTick - startTick);
+        const radius = 10 + (progress * 60);
+        ctx.fillStyle = `rgba(255, 255, 255, ${1 - progress})`;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+
+    // 4. Molotov/Incendiary (Inferno)
+    const infernos = currentRoundInfo.infernoPositions || [];
+    infernos.forEach((inferno: any) => {
+      if (Number(inferno.tick) === this.tick) {
+        const pos = this.worldToRadar({ x: inferno.x, y: inferno.y });
+        
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 69, 0, 0.4)'; // Oranžovo-červený oheň
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 20, 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+
+  private drawGrenades(ctx: CanvasRenderingContext2D): void {
+    const currentRoundInfo = this.round_data[this.roundNumber.getValue()];
+    if (!currentRoundInfo || !currentRoundInfo.grenadePositions) return;
+
+    const grenades = currentRoundInfo.grenadePositions.filter((g: any) => Number(g.tick) === this.tick);
+
+    grenades.forEach((g: any) => {
+      const pos = this.worldToRadar({ x: g.x, y: g.y });
+      
+      let iconName = '';
+      if (g.grenadeName.includes('Smoke')) iconName = 'Smoke Grenade';
+      else if (g.grenadeName.includes('Flash')) iconName = 'Flashbang';
+      else if (g.grenadeName.includes('HE')) iconName = 'HE Grenade';
+      else if (g.grenadeName.includes('Molotov')) iconName = 'Molotov';
+      else if (g.grenadeName.includes('Incendiary')) iconName = 'Incendiary Grenade';
+      else if (g.grenadeName.includes('Decoy')) iconName = 'Decoy Grenade';
+
+      if (iconName) {
+        const weaponIcon = this.weaponIcons.get(iconName);
+        if (weaponIcon && weaponIcon.img && weaponIcon.img.complete) {
+          const maxSize = 16;
+          const scale = Math.min(maxSize / weaponIcon.width, maxSize / weaponIcon.height);
+          const drawWidth = Math.round(weaponIcon.width * scale);
+          const drawHeight = Math.round(weaponIcon.height * scale);
+          
+          ctx.drawImage(weaponIcon.img, pos.x - drawWidth / 2, pos.y - drawHeight / 2, drawWidth, drawHeight);
+        } else {
+          // Fallback pokud není ikona načtena
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(pos.x, pos.y, 4, 0, 2 * Math.PI);
+          ctx.fill();
+        }
+      }
+    });
   }
 }

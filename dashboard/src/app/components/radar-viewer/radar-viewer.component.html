@@ -36,6 +36,7 @@
             @for (round of getRounds(); track $index) {
                 @if (round.number > 0) {
                     <div [ngClass]="{round: true, active: roundNumber.getValue() == round.number}" (click)="gotoRound(round.number)">
+                        <div style="position: absolute;top:2px;left:2px;width:5px;height:5px;border-radius: 50%;" [style.backgroundColor]="getTeamColorFromSide(round.winnerSide)"></div>
                         {{ round.number }}
                     </div>
                 } @else {
@@ -53,15 +54,15 @@
             </div>
             <div class="player-control" (click)="changeSpeed()">x{{ speed }}</div>
             <div class="play-timeline" (click)="updateTimeline($event)">
-                <div class="played" [ngStyle]="{ width: getPlayProgress() + '%' }"></div>
+                <div class="played" [style.width.%]="getPlayProgress()"></div>
                 @for (action of actions; track $index) {
                     @switch(action.type) {
                         @case("kill") {
-                            <div class="action" [ngStyle]="{ left: action.position + '%', backgroundColor: action.teamColor }"></div>
+                            <div class="action" [style.left.%]="action.position" [ngStyle]="{ backgroundColor: action.teamColor }"></div>
                         }
                         @case("bomb") {
-                            <div class="action action-bomb" [ngStyle]="{ left: action.position + '%', backgroundColor: 'var(--red)' }" [attr.site]="action.site"></div>
-                            <div class="action bomb-timer" [ngStyle]="{ left: action.position + '%', backgroundColor: 'rgba(220, 48, 79, 0.3)', width: action.end_time + '%' }"></div>
+                            <div class="action action-bomb" [style.left.%]="action.position" [ngStyle]="{ backgroundColor: 'var(--red)' }" [attr.site]="action.site"></div>
+                            <div class="action bomb-timer" [style.left.%]="action.position" [style.width.%]="action.end_time" [ngStyle]="{ backgroundColor: 'rgba(220, 48, 79, 0.3)' }"></div>
                         }
                     }
                 }
