@@ -10,28 +10,43 @@
         <div class="team-card">
             <div class="team-name">Team A (Your team)</div>
             <div class="stats-bar">
-                <div class="segment pistol" [style.width.%]="teamAStats.pistol"></div>
-                <div class="segment force" [style.width.%]="teamAStats.force"></div>
-                <div class="segment full" [style.width.%]="teamAStats.full"></div>
-                <div class="segment mixed" [style.width.%]="teamAStats.mixed"></div>
+                @if (teamAStats.pistol > 0) { <div class="segment pistol" [style.width.%]="teamAStats.pistol"></div> }
+                @if (teamAStats.force > 0) { <div class="segment force" [style.width.%]="teamAStats.force"></div> }
+                @if (teamAStats.half > 0) { <div class="segment halfbuy" [style.width.%]="teamAStats.half"></div> }
+                @if (teamAStats.full > 0) { <div class="segment fullbuy" [style.width.%]="teamAStats.full"></div> }
+                @if (teamAStats.mixed > 0) { <div class="segment mixedbuy" [style.width.%]="teamAStats.mixed"></div> }
             </div>
             <div class="stats-labels">
-                <div class="label" [style.width.%]="teamAStats.pistol">
+                @if (teamAStats.pistol > 0) {
+                <div class="label pistol" [style.width.%]="teamAStats.pistol">
                     <span class="percent">{{teamAStats.pistol}}%</span>
                     <span class="name">Pistol</span>
                 </div>
-                <div class="label" [style.width.%]="teamAStats.force">
+                }
+                @if (teamAStats.force > 0) {
+                <div class="label force" [style.width.%]="teamAStats.force">
                     <span class="percent">{{teamAStats.force}}%</span>
                     <span class="name">Force</span>
                 </div>
-                <div class="label" [style.width.%]="teamAStats.full">
+                }
+                @if (teamAStats.half > 0) {
+                <div class="label halfbuy" [style.width.%]="teamAStats.half">
+                    <span class="percent">{{teamAStats.half}}%</span>
+                    <span class="name">Half Buy</span>
+                </div>
+                }
+                @if (teamAStats.full > 0) {
+                <div class="label fullbuy" [style.width.%]="teamAStats.full">
                     <span class="percent">{{teamAStats.full}}%</span>
                     <span class="name">Full</span>
                 </div>
-                <div class="label" [style.width.%]="teamAStats.mixed">
+                }
+                @if (teamAStats.mixed > 0) {
+                <div class="label mixedbuy" [style.width.%]="teamAStats.mixed">
                     <span class="percent">{{teamAStats.mixed}}%</span>
                     <span class="name">Mixed Buy</span>
                 </div>
+                }
             </div>
         </div>
 
@@ -39,28 +54,43 @@
         <div class="team-card">
             <div class="team-name">Team B</div>
             <div class="stats-bar">
-                <div class="segment pistol" [style.width.%]="teamBStats.pistol"></div>
-                <div class="segment force" [style.width.%]="teamBStats.force"></div>
-                <div class="segment full" [style.width.%]="teamBStats.full"></div>
-                <div class="segment mixed" [style.width.%]="teamBStats.mixed"></div>
+                @if (teamBStats.pistol > 0) { <div class="segment pistol" [style.width.%]="teamBStats.pistol"></div> }
+                @if (teamBStats.force > 0) { <div class="segment force" [style.width.%]="teamBStats.force"></div> }
+                @if (teamBStats.half > 0) { <div class="segment halfbuy" [style.width.%]="teamBStats.half"></div> }
+                @if (teamBStats.full > 0) { <div class="segment fullbuy" [style.width.%]="teamBStats.full"></div> }
+                @if (teamBStats.mixed > 0) { <div class="segment mixedbuy" [style.width.%]="teamBStats.mixed"></div> }
             </div>
             <div class="stats-labels">
-                <div class="label" [style.width.%]="teamBStats.pistol">
+                @if (teamBStats.pistol > 0) {
+                <div class="label pistol" [style.width.%]="teamBStats.pistol">
                     <span class="percent">{{teamBStats.pistol}}%</span>
                     <span class="name">Pistol</span>
                 </div>
-                <div class="label" [style.width.%]="teamBStats.force">
+                }
+                @if (teamBStats.force > 0) {
+                <div class="label force" [style.width.%]="teamBStats.force">
                     <span class="percent">{{teamBStats.force}}%</span>
                     <span class="name">Force</span>
                 </div>
-                <div class="label" [style.width.%]="teamBStats.full">
+                }
+                @if (teamBStats.half > 0) {
+                <div class="label halfbuy" [style.width.%]="teamBStats.half">
+                    <span class="percent">{{teamBStats.half}}%</span>
+                    <span class="name">Half Buy</span>
+                </div>
+                }
+                @if (teamBStats.full > 0) {
+                <div class="label fullbuy" [style.width.%]="teamBStats.full">
                     <span class="percent">{{teamBStats.full}}%</span>
                     <span class="name">Full</span>
                 </div>
-                <div class="label" [style.width.%]="teamBStats.mixed">
+                }
+                @if (teamBStats.mixed > 0) {
+                <div class="label mixedbuy" [style.width.%]="teamBStats.mixed">
                     <span class="percent">{{teamBStats.mixed}}%</span>
                     <span class="name">Mixed Buy</span>
                 </div>
+                }
             </div>
         </div>
     </div>
@@ -90,7 +120,7 @@
                 <div class="center-col">
                     @if (round.winnerSide === round.teamBSide) {
                         <div class="skull-left">
-                            <i-tabler name="skull"></i-tabler>
+                            <svg width="16" height="16" [style.fill]="getWinnerColor(round.winnerSide)" class="sc-3c2cd1e1-3 jCKlwn"><path d="M1.095 9.2C1.272 9.168-.21.085 7.69.003V0h.621v.002c7.9.082 6.417 9.165 6.594 9.199.177.033 1.084.552.243 1.161-.697.504-.558 1.071-1.012 1.917-.453.845-1.419.288-2.366.608-.946.322-.236 1.458-.808 2.253-.547.761-2.772.868-2.962.86-.19.008-2.415-.099-2.962-.86-.572-.795.138-1.931-.808-2.253-.947-.32-1.913.237-2.366-.608-.454-.846-.315-1.412-1.012-1.917-.84-.609.066-1.128.243-1.161zm7.729.305c.218 1.39 2.983.857 3.522.474.583-.416.583-2.39-.315-2.526-.897-.135-3.342 1.195-3.207 2.052zm-.97 3.157a.714.714 0 00.146-.35c.026.14.07.267.145.35.163.178.662-.057.673-.778.012-.722-.816-1.477-.816-1.477s-.831.755-.82 1.477c.01.721.51.956.673.778zm-4.34-2.683c.538.383 3.304.916 3.522-.474.135-.857-2.31-2.187-3.208-2.052-.897.135-.897 2.11-.314 2.526z"></path></svg>
                         </div>
                     } @else {
                         <div class="skull-left empty"></div>
@@ -100,7 +130,7 @@
                     
                     @if (round.winnerSide === round.teamASide) {
                         <div class="skull-right">
-                            <i-tabler name="skull"></i-tabler>
+                            <svg width="16" height="16" [style.fill]="getWinnerColor(round.winnerSide)" class="sc-3c2cd1e1-3 jCKlwn"><path d="M1.095 9.2C1.272 9.168-.21.085 7.69.003V0h.621v.002c7.9.082 6.417 9.165 6.594 9.199.177.033 1.084.552.243 1.161-.697.504-.558 1.071-1.012 1.917-.453.845-1.419.288-2.366.608-.946.322-.236 1.458-.808 2.253-.547.761-2.772.868-2.962.86-.19.008-2.415-.099-2.962-.86-.572-.795.138-1.931-.808-2.253-.947-.32-1.913.237-2.366-.608-.454-.846-.315-1.412-1.012-1.917-.84-.609.066-1.128.243-1.161zm7.729.305c.218 1.39 2.983.857 3.522.474.583-.416.583-2.39-.315-2.526-.897-.135-3.342 1.195-3.207 2.052zm-.97 3.157a.714.714 0 00.146-.35c.026.14.07.267.145.35.163.178.662-.057.673-.778.012-.722-.816-1.477-.816-1.477s-.831.755-.82 1.477c.01.721.51.956.673.778zm-4.34-2.683c.538.383 3.304.916 3.522-.474.135-.857-2.31-2.187-3.208-2.052-.897.135-.897 2.11-.314 2.526z"></path></svg>
                         </div>
                     } @else {
                         <div class="skull-right empty"></div>
@@ -118,9 +148,11 @@
 
             @if (round.number === user.matchData.getValue()[user.match_id].maxRounds / 2) {
                 <div class="halftime">
-                    <span>{{round.number}}</span>
-                    <div class="halftime-icon">v</div>
-                    <span>{{round.number}}</span>
+                    <span></span>
+                    <div class="halftime-icon">
+                        <i-tabler name="refresh"></i-tabler>
+                    </div>
+                    <span></span>
                 </div>
             }
         }

@@ -23,6 +23,14 @@
         <i-tabler name="focus-2"></i-tabler>
         <span>Aim</span>
     </div>
+    <div [ngClass]="{tab: true, active: tab == 'grenades'}" (click)="tab = 'grenades'">
+        <i-tabler name="flask"></i-tabler>
+        <span>Grenades</span>
+    </div>
+    <div [ngClass]="{tab: true, active: tab == 'fun'}" (click)="tab = 'fun'">
+        <i-tabler name="ghost"></i-tabler>
+        <span>Fun</span>
+    </div>
 </div>
 
 @for (team of ['A', 'B']; track $index) {
@@ -87,6 +95,78 @@
                 <i-tabler [name]="getSort('tkills')"></i-tabler>
             </div>
                 }
+                @case("aim") {
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Time to kill</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Damage time</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Accuracy, %</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">HS% (Rifle)</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">HS% (Pistol)</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">First bullet acc</span>
+            </div>
+                }
+                @case("grenades") {
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Flash assists</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Impactful flash assists</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Enemies flashed</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Total flash duration</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Grenade damage</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Smokes used</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Enemies damaged with fire</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Enemies damaged with HE</span>
+            </div>
+                }
+                @case("fun") {
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Chicken kills</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Knife kills</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Zeus kills</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Doors opened</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Doors closed</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Doors closed (behind)</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Inspect time</span>
+            </div>
+            <div class="stat kills">
+                <span style="font-size: 9px; white-space: nowrap;">Inspect key pressed</span>
+            </div>
+                }
             }
         </div>
         @for(player of user.getPlayersOfMatch(user.match_id!, team, sort);track $index) {
@@ -130,6 +210,34 @@
                 <div class="stat kills">{{ player.firstKillCount }}</div>
                 <div class="stat deaths">{{ player.firstDeathCount }}</div>
                 <div class="stat kills">{{ player.tradeKillCount }}</div>
+                    }
+                    @case("aim") {
+                <div class="stat kills" [ngStyle]="{ color: getAimColor(getAimTime(player)) }">{{ getAimTime(player) }}</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">{{ getAccuracy(player) }}</div>
+                <div class="stat kills">{{ getRifleHs(player) }}</div>
+                <div class="stat kills">{{ getPistolHs(player) }}</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                    }
+                    @case("grenades") {
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" [ngStyle]="{ color: player.utilityDamage > 50 ? 'rgb(122, 241, 155)' : 'rgb(247, 52, 75)' }">{{ player.utilityDamage }}</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                    }
+                    @case("fun") {
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills">{{ getKnifeKills(player) }}</div>
+                <div class="stat kills">{{ getTaserKills(player) }}</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills" style="color: gray">N/A</div>
+                <div class="stat kills">{{ player.inspectWeaponCount }}</div>
                     }
                 }
             </div>
