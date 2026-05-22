@@ -915,6 +915,16 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
           ctx.arc(pos.x, pos.y, 8, 0, 2 * Math.PI);
           ctx.fill();
         }
+
+        // Zobrazení odpočtu do výbuchu
+        const remainingSeconds = (remainingTicks / this.game.tickrate).toFixed(1);
+        ctx.font = 'bold 12px "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 3;
+        ctx.strokeText(`${remainingSeconds}s`, pos.x, pos.y + 24);
+        ctx.fillStyle = remainingTicks / this.game.tickrate <= 10 ? '#ff3333' : '#ffffff';
+        ctx.fillText(`${remainingSeconds}s`, pos.x, pos.y + 24);
       }
     }
   }
