@@ -6,7 +6,8 @@ import {
   ElementRef,
   OnChanges,
   SimpleChanges,
-  inject
+  inject,
+  HostListener
 } from '@angular/core';
 import { User } from '../../infrastructure/user';
 import { KillEvent, MatchData, Round, Teams } from '../../dashboard/home/types';
@@ -150,6 +151,18 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return score;
   }
 
+  public getRoundKills(roundNum: number): any[] {
+    const steamId = this.user.getUser()?.id;
+    if (!steamId) return [];
+    return this.game.kills.filter(k => k.roundNumber === roundNum && k.killerSteamId.toString() === steamId.toString());
+  }
+
+  public getRoundDeath(roundNum: number): boolean {
+    const steamId = this.user.getUser()?.id;
+    if (!steamId) return false;
+    return this.game.kills.some(k => k.roundNumber === roundNum && k.victimSteamId.toString() === steamId.toString());
+  }
+
   public getTeamName(team: string): string {
     return this.l.s('teams.' + this.getTeamSide(team));
   }
@@ -230,6 +243,25 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     };
 
     this.animationFrameId = requestAnimationFrame(this.renderLoop);
+  }
+
+  @HostListener('window:keydown.space', ['$event'])
+  handleSpacebar(event: KeyboardEvent) {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) {
+      return;
+    }
+    event.preventDefault();
+    this.togglePlayback();
+  }
+
+  public togglePlayback(): void {
+    this.is_playing = !this.is_playing;
+    if (this.is_playing) {
+      this.lastFrameTime = performance.now();
+      if (!this.animationFrameId) {
+        this.animationFrameId = requestAnimationFrame(this.renderLoop);
+      }
+    }
   }
 
   public gotoRound(round: number): void {
@@ -535,7 +567,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       const playerRadius = 10;
 
 
-      // Nakreslení šipky u hráče (čtverec)
+        // Nakreslení šipky u hráče (čtverec)
       if (isAlive) {
         const yawRad = pp.yaw * (Math.PI / 180);
         const squareSize = 10;
@@ -551,7 +583,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         ctx.fillRect(-squareSize / 2, -squareSize / 2, squareSize, squareSize);
         ctx.restore();
 
-        // Nakreslení průhlednýho kruhu kolem hráče
+        // Nakreslení průhlednýho kruhu kolem hráče (transparent border)
         ctx.save();
         ctx.globalCompositeOperation = 'destination-out';
         ctx.beginPath();
@@ -559,11 +591,21 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         ctx.fill();
         ctx.restore();
 
-        // Nakreslení kruhu hráče
-        ctx.fillStyle = teamColor;
+        // Nakreslení tmavého pozadí kruhu hráče
+        ctx.fillStyle = 'rgba(50, 58, 69, 0.9)'; // Barva pozadí pod výsečí HP
         ctx.beginPath();
         ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
         ctx.fill();
+
+        // Nakreslení HP výseče (pie chart)
+        const hp = pp.hp || 0;
+        if (hp > 0) {
+          ctx.fillStyle = teamColor;
+          ctx.beginPath();
+          ctx.moveTo(radarPos.x, radarPos.y);
+          ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * (hp / 100)));
+          ctx.fill();
+        }
 
         if (pp.isBlind) {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
@@ -759,19 +801,36 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     const currentRoundInfo = this.round_data[this.roundNumber.getValue()];
     if (!currentRoundInfo) return;
 
-    // 1. Smokes (šedé kruhy) - Smoke trvá cca 18 sekund (cca 1150 ticků při 64 tickrate)
+    // 1. Smokes (krásný gradient s odpočtem po okraji)
     const smokes = currentRoundInfo.smokesStart || [];
     smokes.forEach((smoke: any) => {
       const startTick = Number(smoke.tick);
-      const endTick = startTick + (18 * this.game.tickrate);
+      const endTick = startTick + (21.25 * this.game.tickrate); // CS2 smoke trvá 21.25s
       if (this.tick >= startTick && this.tick <= endTick) {
         const pos = this.worldToRadar({ x: smoke.x, y: smoke.y });
+        const radius = 45;
+        const remainingTicks = endTick - this.tick;
+        const totalTicks = endTick - startTick;
+        const progress = Math.max(0, Math.min(1, remainingTicks / totalTicks));
         
         ctx.save();
-        ctx.fillStyle = 'rgba(128, 128, 128, 0.7)'; // Šedý poloprůhledný kruh
+        // Vnitřní mlha smoke granátu
+        const gradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, radius);
+        gradient.addColorStop(0, 'rgba(180, 200, 220, 0.95)');
+        gradient.addColorStop(0.7, 'rgba(140, 160, 180, 0.6)');
+        gradient.addColorStop(1, 'rgba(100, 120, 140, 0)');
+        
+        ctx.fillStyle = gradient;
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, 45, 0, 2 * Math.PI);
+        ctx.arc(pos.x, pos.y, radius, 0, 2 * Math.PI);
         ctx.fill();
+
+        // Timer ring (kroužek na okraji)
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = 2.5;
+        ctx.arc(pos.x, pos.y, radius - 2, -Math.PI / 2, -Math.PI / 2 + (2 * Math.PI * progress));
+        ctx.stroke();
         ctx.restore();
       }
     });
@@ -821,9 +880,16 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         const pos = this.worldToRadar({ x: inferno.x, y: inferno.y });
         
         ctx.save();
-        ctx.fillStyle = 'rgba(255, 69, 0, 0.4)'; // Oranžovo-červený oheň
+        ctx.globalCompositeOperation = 'lighter';
+        const fireRadius = 32;
+        const fireGradient = ctx.createRadialGradient(pos.x, pos.y, 0, pos.x, pos.y, fireRadius);
+        fireGradient.addColorStop(0, 'rgba(255, 220, 100, 0.9)'); // Žlutý střed
+        fireGradient.addColorStop(0.4, 'rgba(255, 120, 20, 0.6)'); // Oranžová
+        fireGradient.addColorStop(1, 'rgba(255, 30, 0, 0)'); // Červený konec do ztracena
+        
+        ctx.fillStyle = fireGradient;
         ctx.beginPath();
-        ctx.arc(pos.x, pos.y, 20, 0, 2 * Math.PI);
+        ctx.arc(pos.x, pos.y, fireRadius, 0, 2 * Math.PI);
         ctx.fill();
         ctx.restore();
       }

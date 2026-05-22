@@ -38,6 +38,17 @@
                     <div [ngClass]="{round: true, active: roundNumber.getValue() == round.number}" (click)="gotoRound(round.number)">
                         <div style="position: absolute;top:2px;left:2px;width:5px;height:5px;border-radius: 50%;" [style.backgroundColor]="getTeamColorFromSide(round.winnerSide)"></div>
                         {{ round.number }}
+                        
+                        <div class="round-stats">
+                            <div class="kills">
+                                @for(kill of getRoundKills(round.number); track $index) {
+                                    <div class="kill-line"></div>
+                                }
+                            </div>
+                            <div class="death">
+                                <img width="16" height="16" src="/assets/death.svg" [style.opacity]="getRoundDeath(round.number) ? 1 : 0.2">
+                            </div>
+                        </div>
                     </div>
                 } @else {
                     <div class="round">
@@ -47,6 +58,11 @@
                     </div>
                 }
             }
+        </div>
+        <div class="stats-separator">
+            <div class="line"></div>
+            <div class="text">Your kills and deaths</div>
+            <div class="line"></div>
         </div>
         <div class="player-controls">
             <div class="player-control" (click)="is_playing = !is_playing">
