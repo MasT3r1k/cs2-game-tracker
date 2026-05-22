@@ -646,7 +646,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, playerTakenDamage, playerPositions] = await Promise.all([
+  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, damages, playerPositions, flashed, smokes, chickenDeaths] = await Promise.all([
     Database(
       "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `match_teams` WHERE match_teams.m_team_id IN (?,?)",
       [match.teamA, match.teamB]
@@ -676,11 +676,23 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
       [matchId]
     ),
     Database(
-      "SELECT DISTINCT victimSteamId AS steam_id, SUM(healthDamage) AS damage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
+      "SELECT * FROM match_damages WHERE match_id = ?",
       [matchId]
     ),
     Database(
       "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = 1",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM match_players_flashed WHERE match_id = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM match_smokes_start WHERE match_id = ?",
+      [matchId]
+    ),
+    Database(
+      "SELECT * FROM match_chicken_deaths WHERE match_id = ?",
       [matchId]
     )
   ]);
@@ -708,8 +720,16 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
     match.players[user.steam_id].avatar = user.avatar;
   })
 
-  playerTakenDamage.forEach((ptd: any) => {
-    match.players[ptd.steam_id].averageTakenDamagePerRound = ptd.damage / rounds.length;
+  const playerTakenDamageMap: Record<string, number> = {};
+  damages.forEach((d: any) => {
+    if (!playerTakenDamageMap[d.victimSteamId]) playerTakenDamageMap[d.victimSteamId] = 0;
+    playerTakenDamageMap[d.victimSteamId] += d.healthDamage;
+  });
+
+  Object.entries(playerTakenDamageMap).forEach(([steam_id, damage]) => {
+    if (match.players[steam_id]) {
+        match.players[steam_id].averageTakenDamagePerRound = damage / rounds.length;
+    }
   });
 
   match.kills = kills.map((k: any) => parseKill(k));          // Kills
@@ -718,7 +738,10 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   match.clutches = clutches.map((c: any) => parseClutch(c));  // Clutches
   match.bombsPlanted = bombsPlanted.map((b: any) => parseBombplant(b)); // Bombs planted
   match.playerPositions = playerPositions;
-
+  match.damages = damages;
+  match.flashed = flashed;
+  match.smokes = smokes;
+  match.chickenDeaths = chickenDeaths;
 
   cache.set(`matches:${matchId}`, match);
 

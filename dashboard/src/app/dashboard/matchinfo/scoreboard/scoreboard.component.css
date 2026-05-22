@@ -196,7 +196,7 @@
     text-transform: uppercase;
 }
 
-.tab i-tabler {
+.tab i-tabler, .tab svg {
     width: 16px;
     height: 16px;
     margin-right: 8px;

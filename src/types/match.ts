@@ -46,4 +46,8 @@ export interface Match {
     clutches: MatchClutch[];
     bombsPlanted: MatchBombPlant[];
     playerPositions: any[];
+    damages?: any[];
+    flashed?: any[];
+    smokes?: any[];
+    chickenDeaths?: any[];
 }

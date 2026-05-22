@@ -40,6 +40,10 @@ export interface MatchData {
   gameModeStr: string;
   match_id: string;
   type: 'wingman' | 'premier' | 'competitive';
+  damages?: any[];
+  flashed?: any[];
+  smokes?: any[];
+  chickenDeaths?: any[];
 }
 
 export interface TeamInfo {

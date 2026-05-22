@@ -193,8 +193,154 @@ export class ScoreboardComponent implements OnInit {
   }
 
   public getAccuracy(player: PlayerStats): string {
-    // If we have damage events later we can calculate real accuracy. For now return N/A
-    return "N/A";
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.damages || !match.shots) return "0";
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id));
+    if (playerShots.length === 0) return "0";
+    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup !== 0);
+    return Math.round((playerHits.length / playerShots.length) * 100).toString();
+  }
+
+  public getFirstBulletAccuracy(player: PlayerStats): string {
+    return "0";
+  }
+
+  public getDamageTime(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.damages || !match.shots) return "0";
+    const tickrate = match.tickrate || 64;
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id));
+    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id));
+    if (playerHits.length === 0 || playerShots.length === 0) return "0";
+    let totalDT = 0;
+    let validHits = 0;
+    for (const hit of playerHits) {
+      const threshold = 3 * tickrate;
+      const relevantShots = playerShots.filter((s: any) => 
+        s.roundNumber === hit.roundNumber && s.tick <= hit.tick && (hit.tick - s.tick) <= threshold
+      );
+      if (relevantShots.length > 0) {
+        const firstShot = relevantShots.reduce((min: any, s: any) => s.tick < min.tick ? s : min, relevantShots[0]);
+        const dtTicks = hit.tick - firstShot.tick;
+        totalDT += dtTicks / tickrate;
+        validHits++;
+      }
+    }
+    if (validHits === 0) return "0";
+    return (totalDT / validHits).toFixed(2);
+  }
+
+  public getFlashAssists(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match) return "0";
+    const kills = match.kills?.filter((k: any) => Number(k.assisterSteamId) === Number(player.steam_id) && k.isAssistedFlash) || [];
+    return kills.length.toString();
+  }
+
+  public getEnemiesFlashed(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.flashed) return "0";
+    const flashed = match.flashed.filter((f: any) => Number(f.flasherSteamId) === Number(player.steam_id) && f.flasherSide !== f.flashedSide);
+    return flashed.length.toString();
+  }
+
+  public getTotalFlashDuration(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.flashed) return "0";
+    const flashed = match.flashed.filter((f: any) => Number(f.flasherSteamId) === Number(player.steam_id) && f.flasherSide !== f.flashedSide);
+    const duration = flashed.reduce((sum: number, f: any) => sum + f.duration, 0);
+    return duration.toFixed(2);
+  }
+
+  public getSmokesUsed(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.smokes) return "0";
+    const smokes = match.smokes.filter((s: any) => Number(s.throwerSteamId) === Number(player.steam_id));
+    return smokes.length.toString();
+  }
+
+  public getEnemiesDamagedWithFire(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.damages) return "0";
+    const damages = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && ['Molotov', 'Incendiary Grenade'].includes(d.weaponName) && d.attackerSide !== d.victimSide);
+    const uniqueEnemies = new Set(damages.map((d: any) => d.victimSteamId));
+    return uniqueEnemies.size.toString();
+  }
+
+  public getEnemiesDamagedWithHE(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.damages) return "0";
+    const damages = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.weaponName === 'HE Grenade' && d.attackerSide !== d.victimSide);
+    const uniqueEnemies = new Set(damages.map((d: any) => d.victimSteamId));
+    return uniqueEnemies.size.toString();
+  }
+
+  public getChickenKills(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.chickenDeaths) return "0";
+    const kills = match.chickenDeaths.filter((c: any) => Number(c.killerSteamId) === Number(player.steam_id));
+    return kills.length.toString();
+  }
+
+  private bestValues = new Map<string, Map<string, number>>();
+
+  public isBest(value: string | number, type: string, lowerIsBetter: boolean = false): boolean {
+    const numValue = Number(value);
+    if (isNaN(numValue) || numValue <= 0) return false;
+
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match) return false;
+
+    if (!this.bestValues.has(match.match_id!)) {
+        this.bestValues.set(match.match_id!, new Map());
+    }
+    const matchBest = this.bestValues.get(match.match_id!)!;
+
+    if (!matchBest.has(type)) {
+        let best = lowerIsBetter ? Infinity : 0;
+        const allPlayers = Object.values(match.players) as PlayerStats[];
+        for (const p of allPlayers) {
+            let pVal = 0;
+            switch(type) {
+                case 'kills': pVal = p.killCount; break;
+                case 'deaths': pVal = p.deathCount; break;
+                case 'assists': pVal = p.assistCount; break;
+                case 'headshots': pVal = p.headshotCount; break;
+                case 'damage': pVal = p.healthDamage; break;
+                case 'adr': pVal = p.averageDamagePerRound; break;
+                case 'adrDiff': pVal = p.averageDamagePerRound - p.averageTakenDamagePerRound; break;
+                case 'kast': pVal = p.kast; break;
+                case 'fkills': pVal = p.firstKillCount; break;
+                case 'fdeaths': pVal = p.firstDeathCount; break;
+                case 'tkills': pVal = p.tradeKillCount; break;
+                case 'aimTime': pVal = Number(this.getAimTime(p)); break;
+                case 'damageTime': pVal = Number(this.getDamageTime(p)); break;
+                case 'accuracy': pVal = Number(this.getAccuracy(p)); break;
+                case 'rifleHs': pVal = Number(this.getRifleHs(p)); break;
+                case 'pistolHs': pVal = Number(this.getPistolHs(p)); break;
+                case 'flashAssists': pVal = Number(this.getFlashAssists(p)); break;
+                case 'enemiesFlashed': pVal = Number(this.getEnemiesFlashed(p)); break;
+                case 'flashDuration': pVal = Number(this.getTotalFlashDuration(p)); break;
+                case 'utilityDamage': pVal = p.utilityDamage; break;
+                case 'smokesUsed': pVal = Number(this.getSmokesUsed(p)); break;
+                case 'fireDamage': pVal = Number(this.getEnemiesDamagedWithFire(p)); break;
+                case 'heDamage': pVal = Number(this.getEnemiesDamagedWithHE(p)); break;
+                case 'chickenKills': pVal = Number(this.getChickenKills(p)); break;
+                case 'knifeKills': pVal = Number(this.getKnifeKills(p)); break;
+                case 'taserKills': pVal = Number(this.getTaserKills(p)); break;
+                case 'inspectWeaponCount': pVal = p.inspectWeaponCount; break;
+            }
+            if (pVal > 0) {
+                if (lowerIsBetter && pVal < best) best = pVal;
+                if (!lowerIsBetter && pVal > best) best = pVal;
+            }
+        }
+        if (best === Infinity) best = 0;
+        matchBest.set(type, best);
+    }
+
+    const bestVal = matchBest.get(type);
+    return bestVal !== undefined && bestVal > 0 && numValue === bestVal;
   }
 
   ngOnInit(): void {
