@@ -1,0 +1,129 @@
+@if (user.match_id && user.matchData.getValue()[user.match_id]) {
+<div class="economy-container">
+    <div class="header">
+        <h3>ECONOMY</h3>
+        <span class="subtitle">Economy management in the match</span>
+    </div>
+
+    <div class="team-stats-container">
+        <!-- Team A -->
+        <div class="team-card">
+            <div class="team-name">Team A (Your team)</div>
+            <div class="stats-bar">
+                <div class="segment pistol" [style.width.%]="teamAStats.pistol"></div>
+                <div class="segment force" [style.width.%]="teamAStats.force"></div>
+                <div class="segment full" [style.width.%]="teamAStats.full"></div>
+                <div class="segment mixed" [style.width.%]="teamAStats.mixed"></div>
+            </div>
+            <div class="stats-labels">
+                <div class="label" [style.width.%]="teamAStats.pistol">
+                    <span class="percent">{{teamAStats.pistol}}%</span>
+                    <span class="name">Pistol</span>
+                </div>
+                <div class="label" [style.width.%]="teamAStats.force">
+                    <span class="percent">{{teamAStats.force}}%</span>
+                    <span class="name">Force</span>
+                </div>
+                <div class="label" [style.width.%]="teamAStats.full">
+                    <span class="percent">{{teamAStats.full}}%</span>
+                    <span class="name">Full</span>
+                </div>
+                <div class="label" [style.width.%]="teamAStats.mixed">
+                    <span class="percent">{{teamAStats.mixed}}%</span>
+                    <span class="name">Mixed Buy</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team B -->
+        <div class="team-card">
+            <div class="team-name">Team B</div>
+            <div class="stats-bar">
+                <div class="segment pistol" [style.width.%]="teamBStats.pistol"></div>
+                <div class="segment force" [style.width.%]="teamBStats.force"></div>
+                <div class="segment full" [style.width.%]="teamBStats.full"></div>
+                <div class="segment mixed" [style.width.%]="teamBStats.mixed"></div>
+            </div>
+            <div class="stats-labels">
+                <div class="label" [style.width.%]="teamBStats.pistol">
+                    <span class="percent">{{teamBStats.pistol}}%</span>
+                    <span class="name">Pistol</span>
+                </div>
+                <div class="label" [style.width.%]="teamBStats.force">
+                    <span class="percent">{{teamBStats.force}}%</span>
+                    <span class="name">Force</span>
+                </div>
+                <div class="label" [style.width.%]="teamBStats.full">
+                    <span class="percent">{{teamBStats.full}}%</span>
+                    <span class="name">Full</span>
+                </div>
+                <div class="label" [style.width.%]="teamBStats.mixed">
+                    <span class="percent">{{teamBStats.mixed}}%</span>
+                    <span class="name">Mixed Buy</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="rounds-container">
+        <!-- Scale markers, optional, keeping it simple or adding absolute positioned markers -->
+        <div class="scale-markers">
+            <div class="left-markers">
+                <span>12k</span><span>9k</span><span>6k</span><span>3k</span><span>0k</span>
+            </div>
+            <div class="center-spacer"></div>
+            <div class="right-markers">
+                <span>0k</span><span>3k</span><span>6k</span><span>9k</span><span>12k</span>
+            </div>
+        </div>
+
+        @for (round of user.matchData.getValue()[user.match_id].rounds; track round.number) {
+            <div class="round-row">
+                <div class="team-a-side">
+                    <div class="bar-container">
+                        <div class="bar" [ngClass]="getEconomyClass(round.teamAEconomyType)" [style.width]="getBarWidth(round.teamAEquipmentValue) + '%'">
+                            <span class="value">${{round.teamAEquipmentValue}}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="center-col">
+                    @if (round.winnerSide === round.teamBSide) {
+                        <div class="skull-left">
+                            <i-tabler name="skull"></i-tabler>
+                        </div>
+                    } @else {
+                        <div class="skull-left empty"></div>
+                    }
+                    
+                    <span class="round-num">{{round.number}}</span>
+                    
+                    @if (round.winnerSide === round.teamASide) {
+                        <div class="skull-right">
+                            <i-tabler name="skull"></i-tabler>
+                        </div>
+                    } @else {
+                        <div class="skull-right empty"></div>
+                    }
+                </div>
+
+                <div class="team-b-side">
+                    <div class="bar-container">
+                        <div class="bar" [ngClass]="getEconomyClass(round.teamBEconomyType)" [style.width]="getBarWidth(round.teamBEquipmentValue) + '%'">
+                            <span class="value">${{round.teamBEquipmentValue}}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (round.number === user.matchData.getValue()[user.match_id].maxRounds / 2) {
+                <div class="halftime">
+                    <span>{{round.number}}</span>
+                    <div class="halftime-icon">v</div>
+                    <span>{{round.number}}</span>
+                </div>
+            }
+        }
+    </div>
+</div>
+}
