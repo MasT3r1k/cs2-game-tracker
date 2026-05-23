@@ -1,0 +1,78 @@
+.purchases-container {
+    padding: 20px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: var(--text);
+  }
+  
+  .no-data {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  
+  .rounds {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  
+  .round-block {
+    background: var(--bg-darker, rgba(0,0,0,0.2));
+    padding: 15px;
+    border-radius: 8px;
+  }
+  
+  .round-block h3 {
+    margin-top: 0;
+    color: var(--text);
+    border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.1));
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  
+  .buys-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  
+  .buy-item {
+    padding: 6px 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    font-size: 13px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  
+  .team-t .player-name {
+    color: #eab308;
+    font-weight: bold;
+  }
+  
+  .team-ct .player-name {
+    color: #3b82f6;
+    font-weight: bold;
+  }
+  
+  .action {
+    color: #888;
+  }
+  
+  .weapon {
+    color: var(--text);
+    font-weight: 500;
+  }
+  
+  .refunded {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }
+  

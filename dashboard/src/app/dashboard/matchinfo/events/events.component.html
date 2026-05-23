@@ -1,0 +1,20 @@
+<div class="events-container box">
+    <h2>Match Events Timeline</h2>
+    
+    @if (TimelineEvents.length === 0) {
+      <div class="no-data">No specific timeline events found.</div>
+    } @else {
+      <div class="timeline">
+        @for (event of TimelineEvents; track event.tick + event.type) {
+          <div class="timeline-item">
+            <div class="tick">[{{ event.tick }}] R{{ event.roundNumber || '?' }}</div>
+            <div class="content">
+              <span class="type">{{ event.type }}</span>
+              <span class="desc">{{ event.desc }}</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  

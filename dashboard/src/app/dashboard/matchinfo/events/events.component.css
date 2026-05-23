@@ -1,0 +1,60 @@
+.events-container {
+    padding: 20px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: var(--text);
+  }
+  
+  .no-data {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-darker, rgba(0,0,0,0.2));
+    padding: 15px;
+    border-radius: 8px;
+  }
+  
+  .timeline-item {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+  }
+  
+  .tick {
+    color: #888;
+    font-family: monospace;
+    font-size: 13px;
+    min-width: 100px;
+  }
+  
+  .content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .type {
+    font-weight: bold;
+    color: #a855f7; /* Purple */
+    font-size: 13px;
+  }
+  
+  .desc {
+    color: var(--text);
+    font-size: 14px;
+  }
+  

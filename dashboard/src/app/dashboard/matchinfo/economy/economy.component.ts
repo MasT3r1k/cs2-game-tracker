@@ -7,7 +7,7 @@ import { MatchData, Round } from '../../home/types';
 
 @Component({
   selector: 'app-economy',
-  imports: [NgStyle, NgClass, IconsModule],
+  imports: [NgClass, IconsModule],
   templateUrl: './economy.component.html',
   styleUrl: './economy.component.css'
 })

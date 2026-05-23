@@ -1,17 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { IconsModule } from '../../../infrastructure/icons';
 import { User } from '../../../infrastructure/user';
-import { NgClass, NgStyle } from '@angular/common';
+import { NgClass, NgStyle, NgIf } from '@angular/common';
 import { CSRanks } from '../../home/ranks';
 import { MatchData, MatchPlayersSort, PlayerStats, TeamInfo } from '../../home/types';
 import { locale } from '../../../infrastructure/i18n';
 
 @Component({
-  imports: [IconsModule, NgStyle, NgClass],
+  imports: [IconsModule, NgStyle, NgIf],
   templateUrl: './scoreboard.component.html',
   styleUrl: './scoreboard.component.css'
 })
 export class ScoreboardComponent implements OnInit {
+  public Math = Math;
   public sort: MatchPlayersSort = ['kills', 'desc'];
   public tab: 'main' | 'aim' | 'grenades' | 'fun' = 'main';
 
@@ -31,6 +32,12 @@ export class ScoreboardComponent implements OnInit {
 
   get match(): MatchData | undefined {
     return this.user.matchData.getValue()[this.user.match_id || ''];
+  }
+
+  get formattedMapName(): string {
+    const map = this.match?.mapName || 'unknown';
+    const clean = map.replace(/^(de_|cs_)/, '');
+    return clean.charAt(0).toUpperCase() + clean.slice(1);
   }
 
   get myPlayer(): PlayerStats | undefined {
@@ -131,7 +138,7 @@ export class ScoreboardComponent implements OnInit {
 
   public ratingToColor(rating: number): string {
     const ratingPercent = this.ratingToPercent(rating);
-    let color = "	rgb(247, 52, 75)";
+    let color = "rgb(247, 52, 75)";
     switch (true) {
       case ratingPercent >= 85:
         color = "rgb(151, 144, 234)";
@@ -147,6 +154,53 @@ export class ScoreboardComponent implements OnInit {
         break;
     }
     return color;
+  }
+
+  // --- NEW RATING FUNCTIONS ---
+  public getLeetifyRating(player: PlayerStats): number {
+    return Number(((player.hltvRating2 - 1.0) * 20).toFixed(2));
+  }
+
+  public getPersonalPerformance(player: PlayerStats): number {
+    return Number(((player.hltvRating - 1.0) * 20).toFixed(2));
+  }
+
+  public getKD(player: PlayerStats): number {
+    const deaths = Math.max(1, player.deathCount);
+    return Number((player.killCount / deaths).toFixed(2));
+  }
+
+  public getAimRating(player: PlayerStats): number {
+    return Math.round(player.headshotPercent * 100);
+  }
+
+  public getUtilityRating(player: PlayerStats): number {
+    return Math.min(100, Math.round(player.utilityDamagePerRound * 10)); // approximate mapping
+  }
+
+  public getMaxValue(stat: string): number {
+    const match = this.match;
+    if (!match) return 1;
+    let max = 0;
+    const allPlayers = Object.values(match.players) as PlayerStats[];
+    for (const p of allPlayers) {
+      let val = 0;
+      switch (stat) {
+        case 'hltv': val = p.hltvRating2; break;
+        case 'kd': val = this.getKD(p); break;
+        case 'adr': val = p.averageDamagePerRound; break;
+        case 'aim': val = this.getAimRating(p); break;
+        case 'utility': val = this.getUtilityRating(p); break;
+      }
+      if (val > max) max = val;
+    }
+    return max > 0 ? max : 1;
+  }
+
+  public getColorForValue(value: number, thresholdPositive: number = 0): string {
+    if (value > thresholdPositive) return "rgb(122, 241, 155)"; // Green
+    if (value < thresholdPositive) return "rgb(247, 52, 75)"; // Red
+    return "gray";
   }
 
   private RIFLES = ['ak47', 'm4a1', 'm4a1_silencer', 'aug', 'sg556', 'famas', 'galilar'];
@@ -427,6 +481,12 @@ export class ScoreboardComponent implements OnInit {
                 case 'fkills': pVal = p.firstKillCount; break;
                 case 'fdeaths': pVal = p.firstDeathCount; break;
                 case 'tkills': pVal = p.tradeKillCount; break;
+                case 'leetify': pVal = this.getLeetifyRating(p); break;
+                case 'personal': pVal = this.getPersonalPerformance(p); break;
+                case 'hltv': pVal = p.hltvRating2; break;
+                case 'kd': pVal = this.getKD(p); break;
+                case 'aimRating': pVal = this.getAimRating(p); break;
+                case 'utilityRating': pVal = this.getUtilityRating(p); break;
                 case 'aimTime': pVal = Number(this.getAimTime(p, 'rifle')); break;
                 case 'damageTimeSniper': pVal = Number(this.getDamageTime(p, 'sniper')); break;
                 case 'accuracy': pVal = Number(this.getAccuracy(p, 'rifle')); break;
@@ -445,7 +505,10 @@ export class ScoreboardComponent implements OnInit {
                 case 'taserKills': pVal = Number(this.getTaserKills(p)); break;
                 case 'inspectWeaponCount': pVal = p.inspectWeaponCount; break;
             }
-            if (pVal > 0) {
+            // For leetify rating, it can be less than 0, but we still want the highest value
+            // We need to bypass the `pVal > 0` check for ratings that can be negative.
+            const allowNegative = ['leetify', 'personal', 'adrDiff'].includes(type);
+            if (pVal > 0 || allowNegative) {
                 if (lowerIsBetter && pVal < best) best = pVal;
                 if (!lowerIsBetter && pVal > best) best = pVal;
             }

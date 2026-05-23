@@ -1,40 +1,37 @@
-<div class="matchinfo-header">
-    <div class="header-left">
-        <img src="/assets/faceit.svg" height="16" *ngIf="match.source === 'faceit'" alt="Faceit" class="source-icon" />
-        <div class="match-meta">
-            <i-tabler name="device-gamepad" *ngIf="match.source !== 'faceit'"></i-tabler>
-            <span class="meta-item duration">{{ formatDuration(match!.duration) }}</span>
-            <span class="meta-item date">{{ formatDate(match!.date) }}</span>
-            <span class="meta-item map">{{ match?.mapName }}</span>
-        </div>
-    </div>
-    
-    <div class="header-center">
-        <div class="main-score">
-            <div class="team enemy">
-                <div class="team-logo">
-                    <i-tabler name="help"></i-tabler>
-                </div>
-                <span class="name">Enemy team</span>
-                <span class="score">{{ enemyTeam?.score }}</span>
-            </div>
-            <span class="separator">:</span>
-            <div class="team mine">
-                <span class="score">{{ myTeam?.score }}</span>
-                <span class="name">My team</span>
-                <div class="team-logo">
-                    <i-tabler name="help"></i-tabler>
-                </div>
+<div class="matchinfo-header modern-header" [ngStyle]="{'background-image': 'url(/maps/' + match?.mapName + '.webp)'}">
+    <div class="header-overlay"></div>
+    <div class="header-content">
+        <div class="header-left">
+            <span class="map-name-big">{{ formattedMapName }}</span>
+            <div class="match-meta">
+                <img src="/assets/faceit.svg" height="16" *ngIf="match?.source === 'faceit'" alt="Faceit" class="source-icon" />
+                <i-tabler name="device-gamepad" *ngIf="match?.source !== 'faceit'" class="source-icon"></i-tabler>
+                <span class="meta-item date">{{ formatDate(match!.date) }}</span>
+                <span class="meta-item duration">{{ formatDuration(match!.duration) }}</span>
             </div>
         </div>
-        <div class="halves">
-            {{ enemyTeam?.scoreFirstHalf }}:{{ myTeam?.scoreFirstHalf }}
-            <i-tabler name="refresh" class="swap-icon"></i-tabler>
-            {{ enemyTeam?.scoreSecondHalf }}:{{ myTeam?.scoreSecondHalf }}
+        
+        <div class="header-center">
+            <div class="main-score">
+                <div class="team enemy">
+                    <span class="name">Enemy Team</span>
+                    <span class="score">{{ enemyTeam?.score }}</span>
+                </div>
+                <span class="separator">:</span>
+                <div class="team mine">
+                    <span class="score">{{ myTeam?.score }}</span>
+                    <span class="name">My Team</span>
+                </div>
+            </div>
+            <div class="halves">
+                {{ enemyTeam?.scoreFirstHalf }}:{{ myTeam?.scoreFirstHalf }}
+                <i-tabler name="refresh" class="swap-icon"></i-tabler>
+                {{ enemyTeam?.scoreSecondHalf }}:{{ myTeam?.scoreSecondHalf }}
+            </div>
         </div>
+        
+        <div class="header-right"></div>
     </div>
-    
-    <div class="header-right"></div>
 </div>
 
 @if(this.user.getUser()?.streamerMode) {
@@ -67,13 +64,13 @@
 </div>
 
 @for (team of ['A', 'B']; track $index) {
-    <div class="scoreboard">
+    <div class="scoreboard leetify-style">
         <div class="table table-header">
             <div class="player">
-                <div class="left">
-                    {{ user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? l.s('team.own') : l.s('team.enemy') }}
-                    <span class="match-state" [ngStyle]="{ color: getMatchTypeColor(user.matchData.getValue()[user.match_id], user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter) }">
-                        {{ l.s('match_state.' + getMatchType(user.matchData.getValue()[user.match_id], user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter)) }}
+                <div class="left" style="gap: 12px; font-size: 14px; align-items: center; text-transform: none;">
+                    <span class="team-name" style="font-weight: 600; color: var(--text);">{{ user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? l.s('team.own') : l.s('team.enemy') }}</span>
+                    <span class="match-state badge" [ngStyle]="{ color: getMatchTypeColor(user.matchData.getValue()[user.match_id], team), backgroundColor: 'rgba(255, 255, 255, 0.05)', padding: '2px 6px', borderRadius: '4px', fontSize: '10px', fontWeight: '700', textTransform: 'uppercase' }">
+                        {{ l.s('match_state.' + getMatchType(user.matchData.getValue()[user.match_id], team)) }}
                     </span>
                 </div>
             </div>
@@ -202,8 +199,11 @@
                 }
             }
         </div>
+        
+        <div class="team-players">
         @for(player of user.getPlayersOfMatch(user.match_id!, team, sort);track $index) {
             <div class="table-row">
+                <div class="side-indicator" [ngStyle]="{ backgroundColor: user.getPlayerFromMatch(user.match_id!, user.getUser()!.id)?.team?.letter == team ? 'rgb(122, 241, 155)' : 'rgb(247, 52, 75)' }"></div>
                 <div class="player">
                     <div class="left">
                         <div class="avatar">
@@ -275,6 +275,7 @@
                 }
             </div>
         }
+        </div>
     </div>
 }
 }

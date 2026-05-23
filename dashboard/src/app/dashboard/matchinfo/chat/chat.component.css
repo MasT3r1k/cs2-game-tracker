@@ -1,0 +1,60 @@
+.chat-container {
+    padding: 20px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  
+  h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 24px;
+    color: var(--text);
+  }
+  
+  .no-data {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+  
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: var(--bg-darker, rgba(0,0,0,0.2));
+    padding: 15px;
+    border-radius: 8px;
+  }
+  
+  .message-row {
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  
+  .tick {
+    color: #888;
+    margin-right: 8px;
+  }
+  
+  .sender-info {
+    font-weight: bold;
+    margin-right: 8px;
+  }
+  
+  .team-t .name {
+    color: #eab308; /* Yellow/Orange for T */
+  }
+  
+  .team-ct .name {
+    color: #3b82f6; /* Blue for CT */
+  }
+  
+  .dead-indicator {
+    color: #ef4444; /* Red for dead */
+  }
+  
+  .text {
+    color: var(--text);
+    word-break: break-word;
+  }
+  

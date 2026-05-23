@@ -17,88 +17,93 @@
     box-shadow: rgba(0, 0, 0, 0.1) 0px 5px 16px, rgba(0, 0, 0, 0.15) 0px 6px 6px;
 }
 
-.grid-item img {
+.image-wrapper {
+    position: relative;
     width: 100%;
     height: 169px;
+}
+
+.image-wrapper img {
+    width: 100%;
+    height: 100%;
     display: block;
     object-fit: cover;
     border-top-left-radius: inherit;
     border-top-right-radius: inherit;
 }
 
-.grid-item .info {
-    padding: 20px 16px 16px;
-}
-
-.grid-item .info .match-info {
-    position: relative;
-    display: flex;
-    flex-flow: column;
-    gap: 18px;
-    padding-bottom: 22px;
-    border-bottom: 1px solid rgb(49, 56, 64);
-}
-
-.grid-item .info .match-info .match-type {
+.overlay {
     position: absolute;
-    right: 0;
     top: 0;
-    font-size: 14px;
-    background-color: var(--bg-hover);
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.1) 40%, rgba(0,0,0,0.9) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px;
+    box-sizing: border-box;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+}
+
+.overlay-top {
+    display: flex;
+    justify-content: space-between;
+}
+
+.overlay .tag {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    padding: 4px 10px;
     border-radius: var(--radius);
-    padding: 2px 8px;
+    font-size: 14px;
+    font-weight: 600;
     text-transform: capitalize;
 }
 
-.grid-item .info .match-info .state {
-    color: rgb(255, 255, 255);
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 100%;
-    letter-spacing: -0.32px;
-    margin-bottom: 8px;
-}
-
-.grid-item .info .match-info .score {
-    color: rgb(255, 255, 255);
-    font-size: 32px;
-    font-weight: 500;
-    line-height: 100%;
-    letter-spacing: -1.28px;
-}
-
-.grid-item .info .match-info .score .red {
-    color: rgb(247, 52, 75);
-}
-
-.grid-item .info .match-info .match-data {
+.overlay-bottom {
     display: flex;
-    gap: 8px;
-    -moz-box-align: center;
-    align-items: center;
+    justify-content: space-between;
+    align-items: flex-end;
 }
 
-.grid-item .info .match-info .match-data span {
-    display: block;
-    color: rgb(161, 170, 179);
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 16px;
+.state-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.state-container .state {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
     letter-spacing: -0.32px;
 }
 
-.grid-item .info .match-info .match-data .map {
-    font-size: 16px;
+.state-container .state.victory { color: rgb(122, 241, 155); }
+.state-container .state.defeat { color: rgb(247, 52, 75); }
+.state-container .state.draw { color: rgb(245, 232, 120); }
+
+.state-container .score {
+    color: #fff;
+    font-size: 32px;
     font-weight: 600;
-    line-height: 16px;
-    letter-spacing: -0.02em;
-    color: rgb(255, 255, 255);
-    padding-left: 8px;
+    letter-spacing: -1.28px;
+    line-height: 1;
+}
+
+.date-time {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 4px;
 }
 
 .grid-item .info .match-stats {
-    padding: 16px 0px 46px;
+    padding: 1.5rem 0px 2rem;
     display: flex;
     -moz-box-align: start;
     align-items: start;
@@ -153,7 +158,6 @@
     justify-content: center;
     width: 100%;
     height: 40px;
-    border-radius: var(--radius);
     background-color: var(--primary);
     color: #fff;
     font-size: 16px;

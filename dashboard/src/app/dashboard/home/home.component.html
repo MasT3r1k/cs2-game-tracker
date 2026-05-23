@@ -3,23 +3,28 @@
 @if (user.getLastMatch() != undefined) {
 <div class="grid">
     <div class="grid-item">
-        <img draggable="false" style="user-select: none;" loading="lazy" [src]="`/assets/maps/${user.getLastMatch().mapName}.webp`" [alt]="user.getLastMatch().mapName">
-        <div class="info">
-            <div class="match-info">
-                <div class="match-type">{{ user.getLastMatch().matchType }}</div>
-                <div>
-                    <div class="state" style="color: var(--yellow)">{{ l.s('match_state.' + getMatchState()) }}</div>
-                    <div class="score">
-                        <span>{{ user.getLastMatch().teamA.score }}</span>:<span>{{ user.getLastMatch().teamB.score }}</span>
+        <div class="image-wrapper">
+            <img draggable="false" style="user-select: none;" loading="lazy" [src]="`/assets/maps/${user.getLastMatch().mapName}.webp`" [alt]="user.getLastMatch().mapName">
+            <div class="overlay">
+                <div class="overlay-top">
+                    <span class="tag match-type">{{ user.getLastMatch().matchType }}</span>
+                    <span class="tag map-name">{{ normalizeMap(user.getLastMatch().mapName) }}</span>
+                </div>
+                <div class="overlay-bottom">
+                    <div class="state-container">
+                        <div class="state" [ngClass]="getMatchState() | lowercase">{{ l.s('match_state.' + getMatchState()) }}</div>
+                        <div class="score">
+                            <span>{{ user.getLastMatch().teamA.score }}</span>:<span>{{ user.getLastMatch().teamB.score }}</span>
+                        </div>
+                    </div>
+                    <div class="date-time">
+                        {{ getMatchDate() }} / {{ getMatchTime() }}
                     </div>
                 </div>
-                <div class="match-data">
-                    <span>{{ getMatchTime() }}</span>
-                    <span>{{ getMatchDate() }}</span>
-                    <div class="map">{{ normalizeMap(user.getLastMatch().mapName) }}</div>
-                </div>
             </div>
+        </div>
 
+        <div class="info">
             <div class="match-stats">
                 <div>
                     <div>{{ getPlayerStats()!.killDeathRatio.toFixed(1) }}</div>

@@ -1,0 +1,30 @@
+<div class="purchases-container box">
+    <h2>Purchases History</h2>
+    
+    @if (PurchasesByRound.length === 0) {
+      <div class="no-data">No purchase data found for this match.</div>
+    } @else {
+      <div class="rounds">
+        @for (roundData of PurchasesByRound; track roundData.round) {
+          <div class="round-block">
+            <h3>Round {{ roundData.round }}</h3>
+            
+            <div class="buys-grid">
+              @for (buy of roundData.buys; track buy.tick + '-' + buy.playerSteamId + '-' + buy.weaponName) {
+                <div class="buy-item" [ngClass]="{
+                  'team-t': buy.playerSide === 2, 
+                  'team-ct': buy.playerSide === 3,
+                  'refunded': buy.hasRefunded
+                }">
+                  <span class="player-name">{{ buy.playerName }}</span>
+                  <span class="action">{{ buy.hasRefunded ? 'refunded' : 'bought' }}</span>
+                  <span class="weapon">{{ buy.weaponName }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  

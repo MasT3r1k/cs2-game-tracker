@@ -1,0 +1,111 @@
+<h3 style="margin-bottom: 24px;">Recent Matches</h3>
+
+<div class="grid">
+    @for (match of getRecentMatches(); track match.match_id) {
+    <div class="grid-item leetify-card" [routerLink]="['', 'matches', match.match_id]">
+        <div class="leetify-card-bg">
+            <img draggable="false" style="user-select: none;" loading="lazy" [src]="`/assets/maps/${match.mapName}.webp`" [alt]="match.mapName">
+            <div class="leetify-card-overlay"></div>
+            
+            <div class="match-hero">
+                <div class="match-hero-state" [ngClass]="getMatchState(match) | lowercase">
+                    {{ l.s('match_state.' + getMatchState(match)) | uppercase }} 
+                    <span class="score">
+                        <span [ngStyle]="{ color: getMatchState(match) === 'Defeat' ? 'rgb(247, 52, 75)' : '#fff' }">{{ getPlayerStats(match)!.team.score }}</span> : <span>{{ getPlayerStats(match)!.team.score == match.teamA.score ? match.teamB.score : match.teamA.score }}</span>
+                    </span>
+                </div>
+                <div class="match-hero-date">
+                    <span class="icon">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M20 6L9 17L4 12" stroke="#f4a01c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span>{{ getMatchDate(match) }} / {{ getMatchTime(match) }}</span>
+                </div>
+            </div>
+            
+            <div class="arrow-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </div>
+        </div>
+        
+        <div class="match-stats">
+            <div class="stat-box">
+                <div class="stat-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M4 9h4v11H4zM16 4h4v16h-4zM10 14h4v6h-4z"/></svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">RATING</div>
+                    <div class="stat-value" [ngStyle]="{ color: ratingToColor(getPlayerStats(match)!.hltvRating2) }">{{ (getPlayerStats(match)!.hltvRating2 > 0 ? (getPlayerStats(match)!.hltvRating2 > 1.0 ? '+' : '') : '') }}{{ getPlayerStats(match)!.hltvRating2.toFixed(2) }}</div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="color: #fff">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">K/D</div>
+                    <div class="stat-value" [ngStyle]="{ color: getPlayerStats(match)!.killDeathRatio >= 1 ? 'rgb(122, 241, 155)' : 'rgb(247, 52, 75)' }">{{ getPlayerStats(match)!.killDeathRatio.toFixed(2) }}</div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-icon" style="color: #fff">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-label">HEAD ACCUR.</div>
+                    <div class="stat-value" style="color: rgb(122, 241, 155);">{{ ((getPlayerStats(match)!.headshotCount / getPlayerStats(match)!.killCount) * 100).toFixed(0) }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    }
+</div>
+
+<h3 style="margin-bottom: 24px; margin-top: 40px;">Focus Areas</h3>
+<div class="grid focus-grid">
+    <div class="grid-item focus-card empty-focus-card">
+        <div class="loading-spinner"></div>
+    </div>
+    <div class="grid-item focus-card radar-card">
+        <div class="radar-header">
+            <span>Performance</span>
+            <span class="help-icon">?</span>
+            <div class="radar-legend">
+                <span class="legend-item you"><span class="dot"></span> YOU</span>
+                <span class="legend-item goal"><span class="dot"></span> GOAL</span>
+            </div>
+        </div>
+        <div class="radar-chart-placeholder">
+            <svg width="200" height="200" viewBox="0 0 200 200">
+                <polygon points="100,20 180,160 20,160" fill="none" stroke="#2a2e33" stroke-width="2"/>
+                <polygon points="100,55 160,160 40,160" fill="none" stroke="#2a2e33" stroke-width="2"/>
+                <polygon points="100,90 140,160 60,160" fill="none" stroke="#2a2e33" stroke-width="2"/>
+                <polygon points="100,40 170,160 30,160" fill="none" stroke="#8a2be2" stroke-width="2"/>
+                <circle cx="100" cy="40" r="3" fill="#8a2be2"/>
+                <circle cx="170" cy="160" r="3" fill="#8a2be2"/>
+                <circle cx="30" cy="160" r="3" fill="#8a2be2"/>
+                <polygon points="100,100 150,150 50,150" fill="rgba(247, 52, 75, 0.2)" stroke="#f7344b" stroke-width="2"/>
+                <circle cx="100" cy="100" r="3" fill="#f7344b"/>
+                <circle cx="150" cy="150" r="3" fill="#f7344b"/>
+                <circle cx="50" cy="150" r="3" fill="#f7344b"/>
+                
+                <text x="100" y="10" fill="#a1aab3" font-size="12" text-anchor="middle">Aim</text>
+                <text x="180" y="180" fill="#a1aab3" font-size="12" text-anchor="middle">Utility Usage</text>
+                <text x="20" y="180" fill="#a1aab3" font-size="12" text-anchor="middle">Positioning</text>
+            </svg>
+        </div>
+    </div>
+</div>
+
+<div style="display: flex; gap: 40px; margin-top: 40px;">
+    <div style="flex: 1;">
+        <h3 style="margin-bottom: 24px;">Recent Form</h3>
+    </div>
+    <div style="flex: 1;">
+        <h3 style="margin-bottom: 24px;">Recent Top Highlights</h3>
+    </div>
+</div>

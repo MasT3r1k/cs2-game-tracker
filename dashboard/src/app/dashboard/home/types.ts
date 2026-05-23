@@ -44,6 +44,19 @@ export interface MatchData {
   flashed?: any[];
   smokes?: any[];
   chickenDeaths?: any[];
+  bombsDefused?: any[];
+  bombsExploded?: any[];
+  bombsPlantStart?: any[];
+  bombsDefuseStart?: any[];
+  decoysStart?: any[];
+  heGrenadesExplode?: any[];
+  flashbangsExplode?: any[];
+  grenadeBounces?: any[];
+  playersEconomies?: PlayerEconomy[];
+  hostagePickedUp?: any[];
+  hostagePickupStart?: any[];
+  hostagePositions?: any[];
+  hostageRescued?: any[];
 }
 
 export interface TeamInfo {
@@ -271,7 +284,7 @@ export interface PlayerBuy {
 }
 
 export type MatchPlayersSort = [
-  'kills' | 'deaths' | 'assists' | 'headshots' | 'damage' | 'adr' | 'delta' | 'hltv' | 'kast' | 'fkills' | 'fdeaths' | 'tkills' | null,
+  'kills' | 'deaths' | 'assists' | 'headshots' | 'damage' | 'adr' | 'delta' | 'hltv' | 'kast' | 'fkills' | 'fdeaths' | 'tkills' | 'leetify' | 'personal' | 'kd' | 'aimRating' | 'utilityRating' | null,
   'desc' | 'asc'
 ];
 

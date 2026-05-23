@@ -1,0 +1,334 @@
+.sessions-container {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  color: #fff;
+}
+
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.session-block {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+/* Header */
+.session-header {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.session-score {
+  font-size: 24px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.session-score .wins { color: #10b981; }
+.session-score .ties { color: #f59e0b; }
+.session-score .losses { color: #ef4444; }
+
+.match-count {
+  font-size: 16px;
+  color: #a1a1aa;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.session-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(30,31,34, 0.8);
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #e4e4e7;
+  font-weight: 600;
+}
+
+.session-meta .separator {
+  color: #71717a;
+}
+
+/* Player Card */
+.player-cards {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.player-card {
+  width: 320px;
+  background: rgba(30, 31, 34, 0.8);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.player-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.avatar-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.avatar-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.player-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.player-score {
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.player-score .wins { color: #10b981; }
+.player-score .ties { color: #f59e0b; }
+.player-score .losses { color: #ef4444; }
+
+.leetify-icon {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+/* Stats */
+.player-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 24px;
+}
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.stat-row.mt-2 {
+  margin-top: 8px;
+}
+
+.stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-label.yellow { color: #eab308; }
+.stat-label.blue { color: #3b82f6; }
+
+.stat-value {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stat-value.positive { color: #10b981; }
+.stat-value.negative { color: #f43f5e; }
+
+.stat-bar-wrapper {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  position: relative;
+}
+
+.stat-bar .fill {
+  height: 100%;
+  border-radius: 2px;
+  position: absolute;
+  left: 0;
+}
+
+/* Achievements */
+.achievements {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.badges {
+  display: flex;
+  gap: 8px;
+}
+
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge.primary {
+  background: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+}
+
+.badge.secondary {
+  background: rgba(161, 161, 170, 0.2);
+  color: #a1a1aa;
+}
+
+/* View matches */
+.view-matches-toggle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  margin-top: 8px;
+  font-size: 12px;
+  color: #a1a1aa;
+  cursor: pointer;
+  transition: color 0.2s;
+  background: rgba(30, 31, 34, 0.4);
+  border-radius: 8px;
+}
+
+.view-matches-toggle:hover {
+  color: #fff;
+  background: rgba(30, 31, 34, 0.8);
+}
+
+/* Matches Table */
+.matches-table {
+  display: flex;
+  flex-direction: column;
+  background: rgba(30, 31, 34, 0.6);
+  border-radius: 8px;
+  margin-top: 12px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255,255,255,0.02);
+  text-decoration: none;
+  color: #fff;
+  transition: background 0.2s;
+  cursor: pointer;
+}
+
+.table-row:hover {
+  background: rgba(255,255,255,0.05);
+}
+
+.col-map { width: 12%; display: flex; align-items: center; gap: 8px; }
+.col-date { width: 15%; color: #a1a1aa; font-weight: 500; }
+.col-score { width: 10%; text-align: center; }
+.col-rank { width: 10%; display: flex; justify-content: center; }
+.col-rating { width: 10%; text-align: center; }
+.col-kills { width: 8%; text-align: center; }
+.col-deaths { width: 8%; text-align: center; }
+.col-kd { width: 8%; text-align: center; }
+.col-aim { width: 8%; display: flex; justify-content: center; }
+.col-utility { width: 8%; display: flex; justify-content: center; }
+.col-source { width: 5%; display: flex; justify-content: center; }
+.col-actions { width: 5%; display: flex; justify-content: flex-end; }
+
+.col-score.positive { color: #10b981; }
+.col-score.negative { color: #f43f5e; }
+.col-rating.positive { color: #10b981; }
+.col-rating.negative { color: #f43f5e; }
+
+.stat-box {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stat-box.bg-purple { background: rgba(168, 85, 247, 0.2); color: #c084fc; }
+.stat-box.bg-gray { background: rgba(161, 161, 170, 0.2); color: #d4d4d8; }
+
+.btn-icon {
+  background: none;
+  border: none;
+  color: #a1a1aa;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 4px;
+}
+.btn-icon:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+}
+
+.no-sessions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 64px;
+  color: #a1a1aa;
+}
+
+.loader {
+  border: 3px solid rgba(255,255,255,0.1);
+  border-top: 3px solid #3b82f6;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

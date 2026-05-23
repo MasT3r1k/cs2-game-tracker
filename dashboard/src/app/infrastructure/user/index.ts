@@ -104,6 +104,18 @@ export class User {
                         return (a.firstDeathCount - b.firstDeathCount) * multiplier;
                     case 'tkills':
                         return (a.tradeKillCount - b.tradeKillCount) * multiplier;
+                    case 'leetify':
+                        return (((a.hltvRating2 - 1.0) * 20) - ((b.hltvRating2 - 1.0) * 20)) * multiplier;
+                    case 'personal':
+                        return (((a.hltvRating - 1.0) * 20) - ((b.hltvRating - 1.0) * 20)) * multiplier;
+                    case 'kd':
+                        const aKD = a.killCount / Math.max(1, a.deathCount);
+                        const bKD = b.killCount / Math.max(1, b.deathCount);
+                        return (aKD - bKD) * multiplier;
+                    case 'aimRating':
+                        return (Math.round(a.headshotPercent * 100) - Math.round(b.headshotPercent * 100)) * multiplier;
+                    case 'utilityRating':
+                        return (Math.min(100, Math.round(a.utilityDamagePerRound * 10)) - Math.min(100, Math.round(b.utilityDamagePerRound * 10))) * multiplier;
 
                     default:
                         return 0;

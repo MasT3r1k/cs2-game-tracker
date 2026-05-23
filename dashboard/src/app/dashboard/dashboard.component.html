@@ -53,6 +53,11 @@
                 {{ l.s('sidebar.match_history') }}
             </div>
 
+            <div class="item" [routerLink]="['', 'sessions']" [routerLinkActive]="'active'">
+                <i-tabler name="stack-3" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
+                Sessions
+            </div>
+
             <div class="item" [routerLink]="['', 'aim']" [routerLinkActive]="'active'">
                 <i-tabler name="focus-2" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
                 {{ l.s('sidebar.aim') }}

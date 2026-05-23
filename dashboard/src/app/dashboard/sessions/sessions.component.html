@@ -1,0 +1,151 @@
+<div class="sessions-container">
+  
+  <div class="sessions-list" *ngIf="sessions.length > 0; else noSessions">
+    <div class="session-block" *ngFor="let session of sessions">
+      
+      <!-- Session Header -->
+      <div class="session-header">
+        <div class="session-score">
+          <span class="wins">{{ session.wins }}</span> : <span class="ties">{{ session.ties }}</span> : <span class="losses">{{ session.losses }}</span>
+          <span class="match-count">/ {{ session.matches.length }} Matches</span>
+        </div>
+        <div class="session-meta">
+          <span class="icon"><img src="/assets/logos/steam_64.webp" alt="steam" width="16" height="16"></span>
+          <span>{{ session.date }}</span>
+          <span class="separator">/</span>
+          <span>{{ session.durationMinutes }}min</span>
+        </div>
+      </div>
+
+      <!-- Player Card -->
+      <div class="player-cards">
+        <div class="player-card">
+          <div class="player-card-header">
+            <div class="avatar-wrapper">
+              <img [src]="user.getAvatarUrl()" alt="Avatar">
+            </div>
+            <div class="player-info">
+              <div class="player-name">{{ user.getUser()?.displayName }}</div>
+              <div class="player-score">
+                <span class="wins">{{ session.wins }}</span>:<span class="ties">{{ session.ties }}</span>:<span class="losses">{{ session.losses }}</span>
+              </div>
+            </div>
+            <div class="leetify-icon">
+              <!-- Placeholder for L icon -->
+              <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M5 21V5h5v11h9v5H5z"/></svg>
+            </div>
+          </div>
+
+          <div class="player-stats">
+            <div class="stat-row">
+              <div class="stat-label">LEETIFY RATING</div>
+              <div class="stat-value" [class.negative]="session.avgRating < 0" [class.positive]="session.avgRating > 0">
+                {{ session.avgRating > 0 ? '+' : '' }}{{ session.avgRating | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="stat-bar-wrapper">
+              <div class="stat-bar bg-rating">
+                <div class="fill" [style.width.%]="50 + session.avgRating * 5" [style.backgroundColor]="session.avgRating > 0 ? '#10b981' : '#f43f5e'"></div>
+              </div>
+            </div>
+
+            <div class="stat-row mt-2">
+              <div class="stat-label yellow">T SIDE</div>
+              <div class="stat-value" [class.negative]="session.avgTSide < 0" [class.positive]="session.avgTSide > 0">
+                {{ session.avgTSide > 0 ? '+' : '' }}{{ session.avgTSide | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="stat-bar-wrapper">
+              <div class="stat-bar bg-tside">
+                <div class="fill" [style.width.%]="50 + session.avgTSide * 5" [style.backgroundColor]="'#eab308'"></div>
+              </div>
+            </div>
+
+            <div class="stat-row mt-2">
+              <div class="stat-label blue">CT SIDE</div>
+              <div class="stat-value" [class.negative]="session.avgCTSide < 0" [class.positive]="session.avgCTSide > 0">
+                {{ session.avgCTSide > 0 ? '+' : '' }}{{ session.avgCTSide | number:'1.2-2' }}
+              </div>
+            </div>
+            <div class="stat-bar-wrapper">
+              <div class="stat-bar bg-ctside">
+                <div class="fill" [style.width.%]="50 + session.avgCTSide * 5" [style.backgroundColor]="'#3b82f6'"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="achievements">
+            <div class="stat-label">ACHIEVEMENTS</div>
+            <div class="badges">
+              <div class="badge primary"><i-tabler name="star" style="width:12px;height:12px;"></i-tabler></div>
+              <div class="badge secondary"><i-tabler name="award" style="width:12px;height:12px;"></i-tabler> {{ session.matches.length }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- View Matches Expander -->
+      <div class="view-matches-toggle" (click)="toggleSession(session)">
+        View Matches <i-tabler [name]="session.expanded ? 'chevron-up' : 'chevron-down'" style="width:16px;height:16px;margin-left:4px;"></i-tabler>
+      </div>
+
+      <!-- Matches Table -->
+      <div class="matches-table" *ngIf="session.expanded">
+        <div class="table-header">
+          <div class="col-map">Map</div>
+          <div class="col-date">Date</div>
+          <div class="col-score">Score</div>
+          <div class="col-rank">Rank</div>
+          <div class="col-rating">L Rating</div>
+          <div class="col-kills">Kills</div>
+          <div class="col-deaths">Deaths</div>
+          <div class="col-kd">K/D</div>
+          <div class="col-aim">Aim</div>
+          <div class="col-utility">Utility</div>
+          <div class="col-source">Source</div>
+          <div class="col-actions"></div>
+        </div>
+        
+        <div class="table-row" *ngFor="let match of session.matches" [routerLink]="['/matches', match.match_id]">
+          <div class="col-map">
+            <img [src]="'/assets/maps/' + match.mapName + '.jpg'" [alt]="match.mapName" (error)="mapImg.src='/assets/maps/default.jpg'" #mapImg width="24" height="24">
+            <span>{{ normalizeMap(match.mapName) }}</span>
+          </div>
+          <div class="col-date">{{ getMatchDate(match.date) }}</div>
+          <div class="col-score" [class.positive]="getMatchOutcome(match) === 'Victory'" [class.negative]="getMatchOutcome(match) === 'Defeat'">
+            {{ getScoreDisplay(match) }}
+          </div>
+          <div class="col-rank">
+            <img *ngIf="getPlayerStats(match)?.rank" [src]="'/assets/ranks/rank' + getPlayerStats(match)?.rank + '.png'" width="40" height="16" alt="rank" (error)="rankImg.style.display='none'" #rankImg>
+          </div>
+          <div class="col-rating" [class.positive]="(getPlayerStats(match)?.hltvRating2 || 0) > 0" [class.negative]="(getPlayerStats(match)?.hltvRating2 || 0) < 0">
+            {{ (getPlayerStats(match)?.hltvRating2 || 0) > 0 ? '+' : '' }}{{ getPlayerStats(match)?.hltvRating2 | number:'1.2-2' }}
+          </div>
+          <div class="col-kills">{{ getPlayerStats(match)?.killCount }}</div>
+          <div class="col-deaths">{{ getPlayerStats(match)?.deathCount }}</div>
+          <div class="col-kd">{{ getPlayerStats(match)?.killDeathRatio | number:'1.2-2' }}</div>
+          <div class="col-aim">
+            <div class="stat-box bg-purple">{{ getPlayerStats(match)?.headshotPercent }}</div>
+          </div>
+          <div class="col-utility">
+            <div class="stat-box bg-gray">{{ getPlayerStats(match)?.utilityDamage }}</div>
+          </div>
+          <div class="col-source">
+            <img src="/assets/logos/steam_64.webp" width="16" height="16" alt="Steam">
+          </div>
+          <div class="col-actions">
+            <button class="btn-icon"><i-tabler name="book" style="width:16px;height:16px;"></i-tabler></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noSessions>
+    <div class="no-sessions">
+      <div class="loader"></div>
+      <p>Loading sessions...</p>
+    </div>
+  </ng-template>
+
+</div>

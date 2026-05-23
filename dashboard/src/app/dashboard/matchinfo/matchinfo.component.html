@@ -10,6 +10,9 @@
             <div class="tab" [routerLink]="['clutches']" [routerLinkActive]="'active'">Clutches</div>
             <div class="tab" [routerLink]="['weapons']" [routerLinkActive]="'active'">Weapons</div>
             <div class="tab" [routerLink]="['duels']" [routerLinkActive]="'active'">Duels</div>
+            <div class="tab" [routerLink]="['purchases']" [routerLinkActive]="'active'">Purchases</div>
+            <div class="tab" [routerLink]="['chat']" [routerLinkActive]="'active'">Chat</div>
+            <div class="tab" [routerLink]="['events']" [routerLinkActive]="'active'">Events</div>
         </div>
         <div class="right">
             @if (user.getLastMatch() != undefined) {

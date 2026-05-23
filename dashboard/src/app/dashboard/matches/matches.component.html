@@ -1,58 +1,55 @@
 <div class="matches-container">
   <div class="header">
     <h3>{{ l.s('match_history.title') }}</h3>
-    <!-- <div class="btn">{{ l.s('actions.add_match') }}</div> -->
   </div>
 
-  <div class="matches-list" *ngIf="loadedMatches.length > 0; else noMatches">
+  <div class="grid" *ngIf="loadedMatches.length > 0; else noMatches">
     <a *ngFor="let match of loadedMatches" 
        [routerLink]="['/matches', match.match_id]" 
-       class="match-card"
-       [ngClass]="'outcome-' + getMatchOutcome(match).toLowerCase()">
+       class="grid-item">
       
-      <div class="match-map">
-        <img [src]="'/assets/maps/' + match.mapName + '.jpg'" [alt]="match.mapName" (error)="mapImg.src='/assets/maps/default.jpg'" #mapImg>
-        <div class="map-overlay">
-          <span class="map-name">{{ match.mapName.replace('de_', '').replace('cs_', '').toUpperCase() }}</span>
-          <span class="match-date">{{ getFormattedDate(match.date) }}</span>
+        <div class="image-wrapper">
+            <img draggable="false" style="user-select: none;" loading="lazy" [src]="'/assets/maps/' + match.mapName + '.webp'" [alt]="match.mapName">
+            <div class="overlay">
+                <div class="overlay-top">
+                    <span class="tag match-type">{{ match.matchType | uppercase }}</span>
+                    <span class="tag map-name">{{ normalizeMap(match.mapName) | uppercase }}</span>
+                </div>
+                <div class="overlay-bottom">
+                    <div class="state-container">
+                        <div class="state" [ngClass]="getMatchOutcome(match) | lowercase">{{ l.s('match_state.' + getMatchOutcome(match)) | uppercase }}</div>
+                        <div class="score">
+                            <span>{{ match.teamA.score }}</span>:<span>{{ match.teamB.score }}</span>
+                        </div>
+                    </div>
+                    <div class="date-time">
+                        {{ getMatchDate(match.date) }} / {{ getMatchTime(match.date) }}
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
 
-      <div class="match-details">
-        <div class="match-outcome-score">
-          <span class="outcome-badge" [ngClass]="getMatchOutcome(match).toLowerCase()">
-            {{ getMatchOutcome(match) }}
-          </span>
-          <span class="score">{{ getScoreDisplay(match) }}</span>
+        <div class="info" *ngIf="getPlayerStats(match) as stats">
+            <div class="match-stats">
+                <div>
+                    <div>{{ stats.killDeathRatio.toFixed(1) }}</div>
+                    <div>{{ l.s('stats.k/d') }}</div>
+                </div>
+                <div>
+                    <div>{{ (stats.healthDamage / match.rounds.length).toFixed(0) }}</div>
+                    <div>{{ l.s('stats.adr') }}</div>
+                </div>
+                <div>
+                    <div class="hltv-rating">
+                        <div class="progress">
+                            <div class="bar" [style.width.%]="ratingToPercent(stats.hltvRating2)" [ngStyle]="{ backgroundColor: ratingToColor(stats.hltvRating2) }"></div>
+                        </div>
+                        <div class="rating">{{ stats.hltvRating2.toFixed(2) }}</div>
+                    </div>
+                    <div>{{ l.s('stats.hltv') }}</div>
+                </div>
+            </div>
         </div>
-
-        <div class="player-stats" *ngIf="getPlayerStats(match) as stats">
-          <div class="stat">
-            <span class="stat-label">K / D / A</span>
-            <span class="stat-value">{{ stats.killCount }} / {{ stats.deathCount }} / {{ stats.assistCount }}</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">K/D</span>
-            <span class="stat-value" [ngClass]="{'positive': stats.killDeathRatio >= 1, 'negative': stats.killDeathRatio < 1}">
-              {{ stats.killDeathRatio | number:'1.2-2' }}
-            </span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">ADR</span>
-            <span class="stat-value">{{ stats.averageDamagePerRound | number:'1.0-0' }}</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">HS %</span>
-            <span class="stat-value">{{ stats.headshotPercent | number:'1.0-0' }}%</span>
-          </div>
-          <div class="stat hltv">
-            <span class="stat-label">HLTV 2.0</span>
-            <span class="stat-value" [ngClass]="{'excellent': stats.hltvRating2 >= 1.1, 'good': stats.hltvRating2 >= 1.0 && stats.hltvRating2 < 1.1, 'poor': stats.hltvRating2 < 1.0}">
-              {{ stats.hltvRating2 | number:'1.2-2' }}
-            </span>
-          </div>
-        </div>
-      </div>
     </a>
   </div>
 

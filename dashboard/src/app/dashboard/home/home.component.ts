@@ -2,14 +2,14 @@ import { Component, inject, OnInit } from '@angular/core';
 import { PlayerStats } from './types';
 import moment from 'moment';
 import { normalizeMap } from './maps';
-import { NgStyle } from '@angular/common';
+import { NgStyle, NgClass, LowerCasePipe } from '@angular/common';
 import { CSRanks } from './ranks';
 import { RouterLink } from '@angular/router';
 import { User } from '../../infrastructure/user';
 import { locale } from '../../infrastructure/i18n';
 
 @Component({
-  imports: [NgStyle, RouterLink],
+  imports: [NgStyle, NgClass, LowerCasePipe, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })

@@ -50,4 +50,19 @@ export interface Match {
     flashed?: any[];
     smokes?: any[];
     chickenDeaths?: any[];
+    bombsDefused?: any[];
+    bombsExploded?: any[];
+    bombsPlantStart?: any[];
+    bombsDefuseStart?: any[];
+    decoysStart?: any[];
+    heGrenadesExplode?: any[];
+    flashbangsExplode?: any[];
+    grenadeBounces?: any[];
+    playersBuy?: any[];
+    playersEconomies?: any[];
+    chatMessages?: any[];
+    hostagePickedUp?: any[];
+    hostagePickupStart?: any[];
+    hostagePositions?: any[];
+    hostageRescued?: any[];
 }

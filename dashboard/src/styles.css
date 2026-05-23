@@ -74,7 +74,7 @@ h3 {
 
 .hltv-rating .progress {
     width: 100%;
-    height: 3px;
+    height: 4px;
     background-color: rgba(147, 168, 191, 0.2);
     border-radius: 16px;
     overflow: hidden;

@@ -1,0 +1,30 @@
+<div class="chat-container box">
+    <h2>Chat Messages</h2>
+    
+    @if (getChatMessages().length === 0) {
+      <div class="no-data">No chat messages found for this match.</div>
+    } @else {
+      <div class="messages">
+        @for (msg of getChatMessages(); track msg.tick) {
+          <div class="message-row">
+            <span class="tick">[{{ msg.tick }}]</span>
+            
+            <span class="sender-info" 
+                  [ngClass]="{
+                    'team-t': msg.senderSide === 2, 
+                    'team-ct': msg.senderSide === 3,
+                    'is-dead': !msg.isSenderAlive
+                  }">
+              @if (!msg.isSenderAlive) {
+                <span class="dead-indicator">*DEAD* </span>
+              }
+              <span class="name">{{ msg.senderName }}:</span>
+            </span>
+            
+            <span class="text">{{ msg.message }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+  

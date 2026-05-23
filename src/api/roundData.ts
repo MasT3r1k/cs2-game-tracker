@@ -27,7 +27,10 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
 
   const [
     kills, shots, rounds, clutches, bombsPlanted, bombsDefused, bombsExploded, playerTakenDamage, playerPositions,
-    grenadePositions, smokesStart, heExplode, flashExplode, infernoPositions
+    grenadePositions, smokesStart, heExplode, flashExplode, infernoPositions,
+    bombsPlantStart, bombsDefuseStart, decoysStart, grenadeBounces, grenadeProjectilesDestroy,
+    chickenPositions, chickenDeaths, playersBuy, playersEconomies, playersFlashed, chatMessages,
+    hostagePickedUp, hostagePickupStart, hostagePositions, hostageRescued
   ] = await Promise.all([
     Database(
       "SELECT * FROM `match_kills` WHERE `match_kills`.`match_id` = ?",
@@ -83,6 +86,66 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     ),
     Database(
       "SELECT tick, uniqueId, x, y, z FROM match_inferno_positions WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT frame, tick, site, defuserSteamId, defuserName, isPlayerControllingBot, x, y, z FROM `match_bombs_plant_start` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT frame, tick, defuserSteamId, defuserName, isPlayerControllingBot, x, y, z FROM `match_bombs_defuse_start` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, x, y, z FROM `match_decoys_start` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, grenadeName, x, y, z FROM `match_grenade_bounces` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, projectileId, grenadeName, x, y, z FROM `match_grenade_projectiles_destroy` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, x, y, z FROM `match_chicken_positions` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, killerSteamId, weaponName FROM `match_chicken_deaths` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, playerSteamId, playerSide, playerName, weaponName, weaponUniqueId, hasRefunded FROM `match_players_buy` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT name, steamId, startMoney, moneySpent, equipmentValue, type, playerSide FROM `match_players_economies` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, duration, flashedSteamId, flashedName, flashedSide, isFlashedControllingBot, flasherSteamId, flasherName, flasherSide, isFlasherControllingBot FROM `match_players_flashed` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, message, senderSteamId, senderName, senderSide, isSenderAlive FROM `match_chat_messages` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, hostageEntityId, playerSteamId, isPlayerControllingBot, x, y, z FROM `match_hostage_pickedup` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, playerSteamId, isPlayerControllingBot, hostageEntityId, x, y, z FROM `match_hostage_pickup_start` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, x, y, z, state FROM `match_hostage_positions` WHERE `match_id` = ? AND roundNumber = ?",
+      [matchId, round]
+    ),
+    Database(
+      "SELECT tick, playerSteamId, isPlayerControllingBot, hostageEntityId, x, y, z FROM `match_hostage_rescued` WHERE `match_id` = ? AND roundNumber = ?",
       [matchId, round]
     )
   ]);
@@ -174,7 +237,22 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     smokesStart,
     heExplode,
     flashExplode,
-    infernoPositions
+    infernoPositions,
+    bombsPlantStart,
+    bombsDefuseStart,
+    decoysStart,
+    grenadeBounces,
+    grenadeProjectilesDestroy,
+    chickenPositions,
+    chickenDeaths,
+    playersBuy,
+    playersEconomies,
+    playersFlashed,
+    chatMessages,
+    hostagePickedUp,
+    hostagePickupStart,
+    hostagePositions,
+    hostageRescued
   });
 
 })

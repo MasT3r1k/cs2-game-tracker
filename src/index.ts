@@ -743,6 +743,45 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   match.smokes = smokes;
   match.chickenDeaths = chickenDeaths;
 
+  const [
+    bombsDefused, bombsExploded, bombsPlantStart, bombsDefuseStart, 
+    decoysStart, heGrenadesExplode, flashbangsExplode, grenadeBounces, 
+    playersBuy, playersEconomies, chatMessages, 
+    hostagePickedUp, hostagePickupStart, hostagePositions, hostageRescued
+  ] = await Promise.all([
+    Database("SELECT * FROM match_bombs_defused WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_bombs_exploded WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_bombs_plant_start WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_bombs_defuse_start WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_decoys_start WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_he_grenades_explode WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_flashbangs_explode WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_grenade_bounces WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_players_buy WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_players_economies WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_chat_messages WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_hostage_pickedup WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_hostage_pickup_start WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_hostage_positions WHERE match_id = ?", [matchId]),
+    Database("SELECT * FROM match_hostage_rescued WHERE match_id = ?", [matchId])
+  ]);
+
+  match.bombsDefused = bombsDefused;
+  match.bombsExploded = bombsExploded;
+  match.bombsPlantStart = bombsPlantStart;
+  match.bombsDefuseStart = bombsDefuseStart;
+  match.decoysStart = decoysStart;
+  match.heGrenadesExplode = heGrenadesExplode;
+  match.flashbangsExplode = flashbangsExplode;
+  match.grenadeBounces = grenadeBounces;
+  match.playersBuy = playersBuy;
+  match.playersEconomies = playersEconomies;
+  match.chatMessages = chatMessages;
+  match.hostagePickedUp = hostagePickedUp;
+  match.hostagePickupStart = hostagePickupStart;
+  match.hostagePositions = hostagePositions;
+  match.hostageRescued = hostageRescued;
+
   cache.set(`matches:${matchId}`, match);
 
   return res.send({...match, time: new Date().getTime() - start});
