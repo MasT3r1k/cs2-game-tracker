@@ -3,7 +3,7 @@ import SteamUser from 'steam-user';
 import { getStoreValue, setStoreValue } from './csgo/store';
 import PQueue from 'p-queue';
 import { Database } from './database';
-import GlobalOffensive from 'globaloffensive';
+import GlobalOffensive from 'node-cs2';
 import { decodeMatchShareCode } from 'csgo-sharecode';
 import { DownloadableMatch, MatchRespFn } from './csgo/types';
 import fs from 'fs/promises';
@@ -67,8 +67,8 @@ client.once('loggedOn', async() => {
 
   csgo.on('matchList', (matches) => {
     console.log(matches)
-    matches.forEach((match: GlobalOffensive.Match) => {
-      const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id) => id !== 0)
+    ;(matches as any[]).forEach((match: any) => {
+      const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id: any) => id !== 0)
         .length;
       const isWingman = playerCount && playerCount <= 4;
       const isPremier = match.roundstatsall[0]?.b_switched_teams; // null for comp, true for premier
@@ -405,7 +405,7 @@ app.get('/api/csgo/:steamid', ensureAuthenticated, async (req: Request, res: Res
       return res.status(200).json({ user: cachedProfile });
     }
 
-    await csgo.requestPlayersProfile(steamId, (profile: GlobalOffensive.Profile) => {
+    await csgo.requestPlayersProfile(steamId, (profile: GlobalOffensive.PlayerProfile) => {
       cache.set('csgo_profiles:' + steamId, profile);
       return res.status(200).json({ user: profile }).setTimeout(5000, () => {
         console.error('Timeout při získávání profilu CS:GO')
@@ -504,7 +504,7 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
     // robust match response promise handler
     const pendingMatchResponses = new Map<string, MatchRespFn>();
     csgo.on('matchList', (matches) => {
-      matches.forEach((match) => {
+      (matches as any[]).forEach((match: any) => {
         const cb = pendingMatchResponses.get(match.matchid);
         if (cb) {
           pendingMatchResponses.delete(match.matchid);
@@ -522,7 +522,7 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
               const { matchId } = decodeMatchShareCode(shareCode);
               const [match] = await Promise.all([
                 promiseTimeout(
-                  new Promise<GlobalOffensive.Match>((resolve) => {
+                  new Promise<any>((resolve) => {
                     pendingMatchResponses.set(matchId.toString(), resolve);
                   }),
                   {
@@ -543,12 +543,12 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
       ),
     );
     const resolvedMatches = matchFetchResults.filter(
-      (match): match is GlobalOffensive.Match => match !== undefined,
+      (match): match is any => match !== undefined,
     );
 
     // Convert demo download metadata
     const dlMatches: DownloadableMatch[] = resolvedMatches.map((match) => {
-      const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id) => id !== 0).length;
+      const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id: any) => id !== 0).length;
       const isWingman = playerCount && playerCount <= 4;
       const isPremier = match.roundstatsall[0]?.b_switched_teams; // null for comp, true for premier
       let type: string;
@@ -778,7 +778,7 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
     // robust match response promise handler
     const pendingMatchResponses = new Map<string, MatchRespFn>();
     csgo.on('matchList', (matches) => {
-      matches.forEach((match) => {
+      (matches as any[]).forEach((match: any) => {
         const cb = pendingMatchResponses.get(match.matchid);
         if (cb) {
           pendingMatchResponses.delete(match.matchid);
@@ -792,7 +792,7 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
     const match = await requestGameQueue.add(async () => {
       const { matchId } = matchInfo;
       const matchPromise = promiseTimeout(
-        new Promise<GlobalOffensive.Match>((resolve) => {
+        new Promise<any>((resolve) => {
           pendingMatchResponses.set(matchId.toString(), resolve);
         }),
         { milliseconds: 30000, message: `Timeout fetching match ${sharecode}` }
@@ -804,7 +804,7 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
     if (!match) return res.status(500).json({ error: 'Failed to retrieve match data' });
 
     // Convert demo download metadata
-    const playerCount = match.roundstatsall?.[0]?.reservation?.account_ids?.filter((id) => id !== 0).length || 10;
+    const playerCount = match.roundstatsall?.[0]?.reservation?.account_ids?.filter((id: any) => id !== 0).length || 10;
     const isWingman = playerCount <= 4;
     const isPremier = !!match.roundstatsall?.[0]?.b_switched_teams;
 

@@ -1,4 +1,4 @@
-import GlobalOffensive from 'globaloffensive';
+import GlobalOffensive from 'node-cs2';
 
 export interface AuthCodeUser {
   authCode: string;
@@ -36,4 +36,4 @@ export interface MatchIdUrl {
   matchId: string;
 }
 
-export type MatchRespFn = (match: GlobalOffensive.Match) => void;
+export type MatchRespFn = (match: any) => void;

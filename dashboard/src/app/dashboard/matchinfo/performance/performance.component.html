@@ -1,0 +1,60 @@
+<div class="performance-container">
+    <div class="top-bar">
+        <div class="player-select">
+            <div class="avatar"></div>
+            <span>{{ user.getUser()?.displayName }}</span>
+            <span class="score"><span class="highlights-score">{{ highlightsCount }}</span> / <span class="mistakes-score">{{ mistakesCount }}</span></span>
+            <i-tabler name="chevron-down" class="icon-small"></i-tabler>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab" [class.active]="activeTab === 'highlights'" (click)="setTab('highlights')">Highlights <span class="count highlight">{{ highlightsCount }}</span></div>
+        <div class="tab" [class.active]="activeTab === 'mistakes'" (click)="setTab('mistakes')">Mistakes <span class="count mistake">{{ mistakesCount }}</span></div>
+    </div>
+
+    <div class="metrics-list" *ngIf="activeTab === 'highlights'">
+        <div class="metric-item" *ngFor="let m of highlights" 
+             [class.active]="m.id === activeHighlightId" 
+             (click)="setMetric(m.id)">
+            <i-tabler [name]="m.icon" class="icon-small"></i-tabler>
+            <span class="label">{{ m.label }}</span>
+            <span class="count">{{ m.count }}</span>
+        </div>
+    </div>
+
+    <div class="metrics-list mistakes-list" *ngIf="activeTab === 'mistakes'">
+        <div class="metric-item" *ngFor="let m of mistakes" 
+             [class.active]="m.id === activeMistakeId" 
+             (click)="setMetric(m.id)">
+            <span class="label">{{ m.label }}</span>
+            <span class="count">{{ m.count }}</span>
+        </div>
+    </div>
+
+    <div class="content-split" *ngIf="activeMetric">
+        <div class="left-panel">
+            <div class="description">{{ activeMetric.description }}</div>
+            
+            <div class="rounds-grid">
+                <div class="round-card" *ngFor="let r of activeMetric.rounds" (click)="playRound(r)">
+                    <div class="round-num">{{ r }}</div>
+                    <div class="round-label">Round</div>
+                </div>
+            </div>
+
+            <div class="improve-card" *ngIf="activeMetric.improveText">
+                <div class="improve-title"><i-tabler name="bolt" class="icon-small"></i-tabler> How to improve <span>{{ activeMetric.label }}</span></div>
+                <div class="improve-text">{{ activeMetric.improveText }}</div>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div class="share-btn">
+                <i-tabler name="share" class="icon-small"></i-tabler> Share this {{ activeTab === 'highlights' ? 'highlight' : 'mistake' }}!
+            </div>
+            <div class="replay-wrapper">
+                <app-radar-viewer #radarViewer *ngIf="matchData" [game]="matchData" [isMiniClip]="true"></app-radar-viewer>
+            </div>
+        </div>
+    </div>
+</div>

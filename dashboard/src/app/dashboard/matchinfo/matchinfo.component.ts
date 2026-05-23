@@ -4,9 +4,11 @@ import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@ang
 import { User } from '../../infrastructure/user';
 import { locale } from '../../infrastructure/i18n';
 import { Modal } from '../../infrastructure/modal';
+import { MatchData, PlayerStats, TeamInfo } from '../home/types';
+import { CommonModule } from '@angular/common';
 
 @Component({
-  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, CommonModule],
   templateUrl: './matchinfo.component.html',
   styleUrl: './matchinfo.component.css'
 })
@@ -20,6 +22,20 @@ export class MatchinfoComponent implements OnInit {
   ngOnInit(): void {
     this.user.match_id = this.activatedRoute.snapshot.paramMap.get('id');
 
+  }
+
+  formatDuration(seconds: number): string {
+    if (!seconds) return '0:00:00';
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
   }
 
   public shareMatch(): void {

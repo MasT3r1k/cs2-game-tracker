@@ -12,6 +12,7 @@ import { MatchinfoComponent } from './dashboard/matchinfo/matchinfo.component';
 import { ScoreboardComponent } from './dashboard/matchinfo/scoreboard/scoreboard.component';
 import { ReplayComponent } from './dashboard/matchinfo/replay/replay.component';
 import { EconomyComponent } from './dashboard/matchinfo/economy/economy.component';
+import { PerformanceComponent } from './dashboard/matchinfo/performance/performance.component';
 
 export const routes: Routes = [
     {
@@ -61,6 +62,10 @@ export const routes: Routes = [
                     {
                         path: 'economy',
                         component: EconomyComponent
+                    },
+                    {
+                        path: 'performance',
+                        component: PerformanceComponent
                     }
                 ]
             },

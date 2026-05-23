@@ -3,7 +3,7 @@ import { IconsModule } from '../../../infrastructure/icons';
 import { User } from '../../../infrastructure/user';
 import { NgClass, NgStyle } from '@angular/common';
 import { CSRanks } from '../../home/ranks';
-import { MatchData, MatchPlayersSort, PlayerStats } from '../../home/types';
+import { MatchData, MatchPlayersSort, PlayerStats, TeamInfo } from '../../home/types';
 import { locale } from '../../../infrastructure/i18n';
 
 @Component({
@@ -19,19 +19,6 @@ export class ScoreboardComponent implements OnInit {
   public l = inject(locale);
   public CSRanks = CSRanks;
 
-  public getKnifeKills(player: PlayerStats): string {
-    const match = this.user.matchData.getValue()[this.user.match_id!];
-    if (!match) return "0";
-    const kills = match.kills?.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && k.weaponName?.toLowerCase() === 'knife') || [];
-    return kills.length.toString();
-  }
-
-  public getTaserKills(player: PlayerStats): string {
-    const match = this.user.matchData.getValue()[this.user.match_id!];
-    if (!match) return "0";
-    const kills = match.kills?.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && k.weaponName?.toLowerCase() === 'taser') || [];
-    return kills.length.toString();
-  }
 
   public changeSort(sort: MatchPlayersSort[0]): void {
     if (this.sort[0] == sort) {
@@ -40,6 +27,42 @@ export class ScoreboardComponent implements OnInit {
     }
 
     this.sort = [sort, 'desc'];
+  }
+
+  get match(): MatchData | undefined {
+    return this.user.matchData.getValue()[this.user.match_id || ''];
+  }
+
+  get myPlayer(): PlayerStats | undefined {
+    if (!this.match) return undefined;
+    const userId = this.user.getUser()?.id;
+    if (!userId) return undefined;
+    return this.match.players[userId];
+  }
+
+  get myTeam(): TeamInfo | undefined {
+    return this.myPlayer?.team;
+  }
+
+  get enemyTeam(): TeamInfo | undefined {
+    const match = this.match;
+    const myTeam = this.myTeam;
+    if (!match || !myTeam) return undefined;
+    return match.teamA.letter === myTeam.letter ? match.teamB : match.teamA;
+  }
+
+  formatDuration(seconds: number): string {
+    if (!seconds) return '0:00:00';
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  formatDate(dateStr: string): string {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    return `${date.getDate()}.${date.getMonth() + 1}.${date.getFullYear()}`;
   }
 
   public getSort(sort: MatchPlayersSort[0]): string {
@@ -126,34 +149,56 @@ export class ScoreboardComponent implements OnInit {
     return color;
   }
 
-  public getAimTime(player: PlayerStats): string {
+  private RIFLES = ['ak47', 'm4a1', 'm4a1_silencer', 'aug', 'sg556', 'famas', 'galilar'];
+  private SNIPERS = ['awp', 'ssg08', 'g3sg1', 'scar20'];
+  private PISTOLS = ['glock', 'hkp2000', 'usp_silencer', 'p250', 'tec9', 'fiveseven', 'cz75a', 'deagle', 'revolver'];
+
+  private isWeaponClass(weaponName: string, wClass: string): boolean {
+    if (!weaponName) return false;
+    const w = weaponName.toLowerCase();
+    if (wClass === 'rifle') return this.RIFLES.includes(w);
+    if (wClass === 'sniper') return this.SNIPERS.includes(w);
+    if (wClass === 'pistol') return this.PISTOLS.includes(w);
+    return true;
+  }
+
+  public getAimTime(player: PlayerStats, wClass: string = 'all'): string {
     const match = this.user.matchData.getValue()[this.user.match_id!];
-    if (!match) return "N/A";
+    if (!match || !match.kills || !match.shots) return "N/A";
 
     const tickrate = match.tickrate || 64;
-    const playerShots = match.shots?.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id)) || [];
-    const playerKills = match.kills?.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id)) || [];
+    const playerKills = match.kills.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && this.isWeaponClass(k.weaponName, wClass));
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, wClass))
+                                   .sort((a: any, b: any) => a.tick - b.tick);
 
-    if (playerKills.length === 0) return "N/A";
+    if (playerKills.length === 0 || playerShots.length === 0) return "N/A";
 
     let totalTTK = 0;
     let validKills = 0;
+    const maxGapTicks = 1.5 * tickrate; // 1.5 seconds max gap between shots to be considered the same engagement
 
     for (const kill of playerKills) {
-      const threshold = 3 * tickrate;
-      const relevantShots = playerShots.filter((s: any) => 
-        s.roundNumber === kill.roundNumber &&
-        s.tick <= kill.tick &&
-        (kill.tick - s.tick) <= threshold
-      );
+      // Find all shots before the kill in the same round
+      const earlierShots = playerShots.filter((s: any) => s.roundNumber === kill.roundNumber && s.tick <= kill.tick);
+      if (earlierShots.length === 0) continue;
 
-      if (relevantShots.length > 0) {
-        const firstShot = relevantShots.reduce((min: any, s: any) => s.tick < min.tick ? s : min, relevantShots[0]);
-        const ttkTicks = kill.tick - firstShot.tick;
-        const ttkSeconds = ttkTicks / tickrate;
-        totalTTK += ttkSeconds;
-        validKills++;
+      let engagementStartShot = earlierShots[earlierShots.length - 1];
+      
+      // Work backwards to find the start of the engagement cluster
+      for (let i = earlierShots.length - 1; i > 0; i--) {
+        const curr = earlierShots[i];
+        const prev = earlierShots[i - 1];
+        if ((curr.tick - prev.tick) <= maxGapTicks) {
+          engagementStartShot = prev;
+        } else {
+          break; // The gap is too large, engagement started at curr
+        }
       }
+
+      const ttkTicks = kill.tick - engagementStartShot.tick;
+      const ttkSeconds = ttkTicks / tickrate;
+      totalTTK += ttkSeconds;
+      validKills++;
     }
 
     if (validKills === 0) return "N/A";
@@ -172,59 +217,114 @@ export class ScoreboardComponent implements OnInit {
 
   public getRifleHs(player: PlayerStats): string {
     const match = this.user.matchData.getValue()[this.user.match_id!];
-    if (!match) return "N/A";
+    if (!match || !match.shots || !match.damages) return "0";
 
-    const playerRifleKills = match.kills?.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && ['ak47', 'm4a1', 'm4a1_silencer', 'aug', 'sg556', 'famas', 'galilar'].includes(k.weaponName?.toLowerCase())) || [];
-    if (playerRifleKills.length === 0) return "0";
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, 'rifle'));
+    if (playerShots.length === 0) return "0";
 
-    const hsKills = playerRifleKills.filter((k: any) => k.isHeadshot).length;
-    return Math.round((hsKills / playerRifleKills.length) * 100).toString();
+    const playerHsHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup === 1 && d.attackerSide !== d.victimSide && this.isWeaponClass(d.weaponName, 'rifle'));
+    
+    // Calculate HS hits per total shots
+    const percent = (playerHsHits.length / playerShots.length) * 100;
+    return Math.min(100, Math.round(percent)).toString();
   }
 
   public getPistolHs(player: PlayerStats): string {
     const match = this.user.matchData.getValue()[this.user.match_id!];
-    if (!match) return "N/A";
+    if (!match || !match.shots || !match.damages) return "0";
 
-    const playerPistolKills = match.kills?.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && ['glock', 'hkp2000', 'usp_silencer', 'p250', 'tec9', 'fiveseven', 'cz75a', 'deagle', 'revolver'].includes(k.weaponName?.toLowerCase())) || [];
-    if (playerPistolKills.length === 0) return "0";
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, 'pistol'));
+    if (playerShots.length === 0) return "0";
 
-    const hsKills = playerPistolKills.filter((k: any) => k.isHeadshot).length;
-    return Math.round((hsKills / playerPistolKills.length) * 100).toString();
+    const playerHsHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup === 1 && d.attackerSide !== d.victimSide && this.isWeaponClass(d.weaponName, 'pistol'));
+    
+    const percent = (playerHsHits.length / playerShots.length) * 100;
+    return Math.min(100, Math.round(percent)).toString();
   }
 
-  public getAccuracy(player: PlayerStats): string {
+  public getAccuracy(player: PlayerStats, wClass: string = 'all'): string {
     const match = this.user.matchData.getValue()[this.user.match_id!];
     if (!match || !match.damages || !match.shots) return "0";
-    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id));
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, wClass));
     if (playerShots.length === 0) return "0";
-    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup !== 0);
-    return Math.round((playerHits.length / playerShots.length) * 100).toString();
+    
+    // Only count unique damage ticks so that 1 shot penetrating multiple hitboxes doesn't count as multiple hits for accuracy
+    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup !== 0 && d.attackerSide !== d.victimSide && this.isWeaponClass(d.weaponName, wClass));
+    const uniqueHitTicks = new Set(playerHits.map((d: any) => d.tick));
+    
+    const percent = (uniqueHitTicks.size / playerShots.length) * 100;
+    return Math.min(100, Math.round(percent)).toString();
   }
 
-  public getFirstBulletAccuracy(player: PlayerStats): string {
-    return "0";
+  public getFirstBulletAccuracy(player: PlayerStats, wClass: string = 'rifle'): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.damages || !match.shots) return "0";
+    
+    const tickrate = match.tickrate || 64;
+    const recoilResetTicks = Math.floor(0.5 * tickrate);
+
+    const playerShots = match.shots
+        .filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, wClass))
+        .sort((a: any, b: any) => a.tick - b.tick);
+    
+    const playerHits = match.damages
+        .filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup !== 0 && d.attackerSide !== d.victimSide && this.isWeaponClass(d.weaponName, wClass));
+
+    if (playerShots.length === 0) return "0";
+
+    let firstBullets = 0;
+    let firstBulletHits = 0;
+    let prevShotTick = -10000;
+    let prevShotRound = -1;
+
+    for (const shot of playerShots) {
+      if (shot.roundNumber !== prevShotRound || (shot.tick - prevShotTick) >= recoilResetTicks) {
+        firstBullets++;
+        // Allow a small window for the hit to register due to potential tick differences
+        const hit = playerHits.find((d: any) => d.roundNumber === shot.roundNumber && d.tick >= shot.tick && d.tick <= shot.tick + 3);
+        if (hit) {
+          firstBulletHits++;
+        }
+      }
+      prevShotTick = shot.tick;
+      prevShotRound = shot.roundNumber;
+    }
+
+    if (firstBullets === 0) return "0";
+    return Math.min(100, Math.round((firstBulletHits / firstBullets) * 100)).toString();
   }
 
-  public getDamageTime(player: PlayerStats): string {
+  public getDamageTime(player: PlayerStats, wClass: string = 'all'): string {
     const match = this.user.matchData.getValue()[this.user.match_id!];
     if (!match || !match.damages || !match.shots) return "0";
     const tickrate = match.tickrate || 64;
-    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id));
-    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id));
+    const playerShots = match.shots.filter((s: any) => Number(s.playerSteamId) === Number(player.steam_id) && this.isWeaponClass(s.weaponName, wClass))
+                                   .sort((a: any, b: any) => a.tick - b.tick);
+    const playerHits = match.damages.filter((d: any) => Number(d.attackerSteamId) === Number(player.steam_id) && d.hitgroup !== 0 && d.attackerSide !== d.victimSide && this.isWeaponClass(d.weaponName, wClass));
     if (playerHits.length === 0 || playerShots.length === 0) return "0";
     let totalDT = 0;
     let validHits = 0;
+    const maxGapTicks = 1.5 * tickrate;
+
     for (const hit of playerHits) {
-      const threshold = 3 * tickrate;
-      const relevantShots = playerShots.filter((s: any) => 
-        s.roundNumber === hit.roundNumber && s.tick <= hit.tick && (hit.tick - s.tick) <= threshold
-      );
-      if (relevantShots.length > 0) {
-        const firstShot = relevantShots.reduce((min: any, s: any) => s.tick < min.tick ? s : min, relevantShots[0]);
-        const dtTicks = hit.tick - firstShot.tick;
-        totalDT += dtTicks / tickrate;
-        validHits++;
+      const earlierShots = playerShots.filter((s: any) => s.roundNumber === hit.roundNumber && s.tick <= hit.tick);
+      if (earlierShots.length === 0) continue;
+
+      let engagementStartShot = earlierShots[earlierShots.length - 1];
+      
+      for (let i = earlierShots.length - 1; i > 0; i--) {
+        const curr = earlierShots[i];
+        const prev = earlierShots[i - 1];
+        if ((curr.tick - prev.tick) <= maxGapTicks) {
+          engagementStartShot = prev;
+        } else {
+          break;
+        }
       }
+
+      const dtTicks = hit.tick - engagementStartShot.tick;
+      totalDT += dtTicks / tickrate;
+      validHits++;
     }
     if (validHits === 0) return "0";
     return (totalDT / validHits).toFixed(2);
@@ -282,6 +382,20 @@ export class ScoreboardComponent implements OnInit {
     return kills.length.toString();
   }
 
+  public getKnifeKills(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.kills) return "0";
+    const kills = match.kills.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && k.weaponName?.toLowerCase().includes('knife'));
+    return kills.length.toString();
+  }
+
+  public getTaserKills(player: PlayerStats): string {
+    const match = this.user.matchData.getValue()[this.user.match_id!];
+    if (!match || !match.kills) return "0";
+    const kills = match.kills.filter((k: any) => Number(k.killerSteamId) === Number(player.steam_id) && k.weaponName?.toLowerCase() === 'taser');
+    return kills.length.toString();
+  }
+
   private bestValues = new Map<string, Map<string, number>>();
 
   public isBest(value: string | number, type: string, lowerIsBetter: boolean = false): boolean {
@@ -313,9 +427,10 @@ export class ScoreboardComponent implements OnInit {
                 case 'fkills': pVal = p.firstKillCount; break;
                 case 'fdeaths': pVal = p.firstDeathCount; break;
                 case 'tkills': pVal = p.tradeKillCount; break;
-                case 'aimTime': pVal = Number(this.getAimTime(p)); break;
-                case 'damageTime': pVal = Number(this.getDamageTime(p)); break;
-                case 'accuracy': pVal = Number(this.getAccuracy(p)); break;
+                case 'aimTime': pVal = Number(this.getAimTime(p, 'rifle')); break;
+                case 'damageTimeSniper': pVal = Number(this.getDamageTime(p, 'sniper')); break;
+                case 'accuracy': pVal = Number(this.getAccuracy(p, 'rifle')); break;
+                case 'firstBulletAcc': pVal = Number(this.getFirstBulletAccuracy(p, 'rifle')); break;
                 case 'rifleHs': pVal = Number(this.getRifleHs(p)); break;
                 case 'pistolHs': pVal = Number(this.getPistolHs(p)); break;
                 case 'flashAssists': pVal = Number(this.getFlashAssists(p)); break;

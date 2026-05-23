@@ -1,4 +1,4 @@
-import GlobalOffensive from 'globaloffensive';
+import GlobalOffensive from 'node-cs2';
 import { AuthCodeUser, DownloadableMatch, MatchIdentifier, MatchRespFn } from './types';
 import PQueue from 'p-queue';
 import promiseTimeout from 'p-timeout';
@@ -76,8 +76,8 @@ export const getAllUsersMatches = async (
   // robust match response promise handler
   const pendingMatchResponses = new Map<string, MatchRespFn>();
   csgo.on('matchList', (matches) => {
-    console.trace({ matchesLength: matches.length }, 'Recieved matchList event');
-    matches.forEach((match) => {
+    console.trace({ matchesLength: (matches as any[]).length }, 'Recieved matchList event');
+    (matches as any[]).forEach((match: any) => {
       const cb = pendingMatchResponses.get(match.matchid);
       if (cb) {
         console.debug({ matchId: match.matchid }, 'Resolving match request');
@@ -98,7 +98,7 @@ export const getAllUsersMatches = async (
             console.debug({ matchId, shareCode }, 'Requesting game data');
             const [match] = await Promise.all([
               promiseTimeout(
-                new Promise<GlobalOffensive.Match>((resolve) => {
+                new Promise<any>((resolve) => {
                   pendingMatchResponses.set(matchId.toString(), resolve);
                 }),
                 {
@@ -119,7 +119,7 @@ export const getAllUsersMatches = async (
     ),
   );
   const resolvedMatches = matchFetchResults.filter(
-    (match): match is GlobalOffensive.Match => match !== undefined,
+    (match): match is any => match !== undefined,
   );
 
   // Quit CS
@@ -141,7 +141,7 @@ export const getAllUsersMatches = async (
 
   // Convert demo download metadata
   const dlMatches: DownloadableMatch[] = resolvedMatches.map((match) => {
-    const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id) => id !== 0)
+    const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id: any) => id !== 0)
       .length;
     const isWingman = playerCount && playerCount <= 4;
     const isPremier = match.roundstatsall[0]?.b_switched_teams; // null for comp, true for premier

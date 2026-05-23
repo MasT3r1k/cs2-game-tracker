@@ -62,6 +62,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   @Input() declare game: MatchData
   @Input() mapScale: number = 1.953125;
   @Input() mapOrigin: Vector2 = { x: 0, y: 0 };
+  @Input() isMiniClip: boolean = false;
 
   @ViewChild('radarCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
   private ctx!: CanvasRenderingContext2D;
@@ -78,6 +79,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   tick = 0;
   is_playing = false;
   is_playing_cache = false;
+  showEquip = false;
   speed = 1;
   mapZoom = 0.9;
   offsetX = 0;
