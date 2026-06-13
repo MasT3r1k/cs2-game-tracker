@@ -10,6 +10,8 @@ export interface UserAPI {
     streamerMode: boolean;
     premiumType: string;
     premiumUntil: Date;
+    matchHistoryAuthCode?: string;
+    lastMatchShareCode?: string;
     photos: { value: string }[];
     _json: {
         steamid: string;

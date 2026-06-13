@@ -18,6 +18,9 @@ import { AimComponent as MatchAimComponent } from './dashboard/matchinfo/aim/aim
 import { ChatComponent } from './dashboard/matchinfo/chat/chat.component';
 import { PurchasesComponent } from './dashboard/matchinfo/purchases/purchases.component';
 import { EventsComponent } from './dashboard/matchinfo/events/events.component';
+import { SettingsComponent } from './dashboard/settings/settings.component';
+import { AdminComponent } from './dashboard/admin/admin.component';
+import { AdminGuard } from './guards/admin.guard';
 
 export const routes: Routes = [
     {
@@ -87,6 +90,10 @@ export const routes: Routes = [
                     {
                         path: 'events',
                         component: EventsComponent
+                    },
+                    {
+                        path: '**',
+                        redirectTo: 'matches/:id/scoreboard'
                     }
                 ]
             },
@@ -101,7 +108,24 @@ export const routes: Routes = [
             {
                 path: 'aim',
                 component: AimComponent
+            },
+            {
+                path: 'settings',
+                component: SettingsComponent
+            },
+            {
+                path: 'admin',
+                canActivate: [AdminGuard],
+                component: AdminComponent
+            },
+            {
+                path: '**',
+                redirectTo: 'dashboard'
             }
-        ]
+        ],
+    }, 
+    {
+        path: '**',
+        redirectTo: ''
     }
 ];

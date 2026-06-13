@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 
 import { TablerIconsModule } from 'angular-tabler-icons';
-import { IconActivity, IconBellFilled, IconBellRingingFilled, IconBoltFilled, IconCalendarMonthFilled, IconCaretDownFilled, IconCaretUpFilled, IconChartAreaLineFilled, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconDeviceGamepad, IconEye, IconFlask, IconFocus2, IconGhost, IconHelp, IconHomeFilled, IconPlayerPauseFilled, IconPlayerPlayFilled, IconRefresh, IconSettingsFilled, IconShare3, IconSkull, IconSquareArrowUp, IconUpload, IconX } from 'angular-tabler-icons/icons';
+import { IconActivity, IconAdjustments, IconAward, IconBellFilled, IconBellRingingFilled, IconBoltFilled, IconBrandSteam, IconCalendarMonthFilled, IconCaretDownFilled, IconCaretUpFilled, IconChartAreaLineFilled, IconCheck, IconChevronDown, IconChevronLeft, IconChevronRight, IconChevronUp, IconDeviceGamepad, IconEye, IconEyeFilled, IconFlask, IconFocus2, IconGhost, IconHelp, IconHomeFilled, IconLogout, IconPlayerPauseFilled, IconPlayerPlayFilled, IconPlugConnected, IconRefresh, IconSettings, IconSettingsFilled, IconShare3, IconSkull, IconSquareArrowUp, IconStack3, IconStar, IconUpload, IconUserCircle, IconX } from 'angular-tabler-icons/icons';
 
 // Select some icons (use an object, not an array)
 const icons = {
@@ -31,8 +31,19 @@ const icons = {
   IconFlask,
   IconGhost,
   IconEye,
+  IconEyeFilled,
   IconHelp,
-  IconDeviceGamepad
+  IconDeviceGamepad,
+  IconStack3,
+  IconStar,
+  IconAward,
+  IconSettings,
+  IconCheck,
+  IconUserCircle,
+  IconLogout,
+  IconBrandSteam,
+  IconAdjustments,
+  IconPlugConnected,
 };
 
 @NgModule({

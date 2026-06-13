@@ -1,8 +1,8 @@
-<div class="wrapper">
+<div class="wrapper" (click)="closeDropdowns()">
     <div class="navbar">
         <div class="left">
             <div class="title">
-                FLEXSTATS.GG
+                TRACKER.NAPICU.EU
             </div>
         </div>
         <div class="right">
@@ -16,14 +16,48 @@
                 <div class="count" style="background-color: transparent;color: rgb(52, 163, 242);">{{ notificationCount }}</div>
             </div>
 
-            <div class="item actionbtn notification-btn">
+            <div class="item actionbtn notification-btn" style="position: relative;" (click)="toggleNotificationDropdown($event)">
                 <i-tabler [name]="notificationCount ? 'bell-ringing-filled' : 'bell-filled'" style="font-weight: normal;height: 15px;width: 15px;stroke-width: 1px;"></i-tabler>
                 @if (notificationCount) {
                     <div class="count">{{ notificationCount }}</div>
                 }
+
+                @if (isNotificationDropdownOpen) {
+                    <div class="dropdown notifications-dropdown" (click)="$event.stopPropagation()">
+                        <div class="dropdown-header">
+                            <span>Notifications</span>
+                            <span class="mark-read">Mark all as read</span>
+                        </div>
+                        <div class="dropdown-body">
+                            <div class="notification-item unread">
+                                <div class="icon primary">
+                                    <i-tabler name="bolt-filled" style="width: 16px; height: 16px;"></i-tabler>
+                                </div>
+                                <div class="content">
+                                    <div class="title">Match analysis complete</div>
+                                    <div class="desc">Your latest match on Mirage has been analyzed.</div>
+                                    <div class="time">2 mins ago</div>
+                                </div>
+                            </div>
+                            <div class="notification-item">
+                                <div class="icon success">
+                                    <i-tabler name="check" style="width: 16px; height: 16px;"></i-tabler>
+                                </div>
+                                <div class="content">
+                                    <div class="title">Account connected</div>
+                                    <div class="desc">Your Steam account was successfully linked.</div>
+                                    <div class="time">1 hour ago</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dropdown-footer">
+                            View all notifications
+                        </div>
+                    </div>
+                }
             </div>
 
-            <div class="item user">
+            <div class="item user" style="position: relative;" (click)="toggleUserDropdown($event)">
                 <div [ngClass]="{avatar: true, online: user.getUser()?.state === 1, playing: user.getUser()?.state === 2}">
                     <img [ngSrc]="user.getAvatarUrl()" [width]="28" [height]="28" alt="">
                 </div>
@@ -33,6 +67,32 @@
                 <div class="icon">
                     <i-tabler name="chevron-down"></i-tabler>
                 </div>
+
+                @if (isUserDropdownOpen) {
+                    <div class="dropdown user-dropdown" (click)="$event.stopPropagation()">
+                        <div class="dropdown-header">
+                            <div class="user-info">
+                                <div class="name">{{ user.getUser()?.displayName }}</div>
+                                <div class="rank">{{ user.getUser()?.premiumType || 'Member' }}</div>
+                            </div>
+                        </div>
+                        <div class="dropdown-body">
+                            <div class="dropdown-item" [routerLink]="['', 'settings']" [queryParams]="{tab: 'preferences'}">
+                                <i-tabler name="settings" style="width: 18px; height: 18px;"></i-tabler>
+                                <span>Settings</span>
+                            </div>
+                            <div class="dropdown-item" [routerLink]="['', 'settings']" [queryParams]="{tab: 'profile'}">
+                                <i-tabler name="user-circle" style="width: 18px; height: 18px;"></i-tabler>
+                                <span>Profile</span>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <div class="dropdown-item danger">
+                                <i-tabler name="logout" style="width: 18px; height: 18px;"></i-tabler>
+                                <span>Logout</span>
+                            </div>
+                        </div>
+                    </div>
+                }
             </div>
         </div>
     </div>
@@ -61,6 +121,11 @@
             <div class="item" [routerLink]="['', 'aim']" [routerLinkActive]="'active'">
                 <i-tabler name="focus-2" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
                 {{ l.s('sidebar.aim') }}
+            </div>
+
+            <div class="item" *ngIf="user.getUser()?.role === 'admin'" [routerLink]="['', 'admin']" [routerLinkActive]="'active'">
+                <i-tabler name="shield-lock" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
+                Admin Panel
             </div>
         </div>
         <div class="content">

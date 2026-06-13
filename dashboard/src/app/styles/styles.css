@@ -1,0 +1,395 @@
+/* ============================================================
+   FLEXSTATS.GG – Liquid Glass Design System
+   ============================================================ */
+
+:root {
+    /* === Core Backgrounds === */
+    --bg-main:        #05080f;
+    --bg-secondary:   #080c16;
+    --bg-depth:       #030508;
+
+    /* === Glass Surfaces === */
+    --glass-bg:            rgba(255, 255, 255, 0.055);
+    --glass-bg-strong:     rgba(255, 255, 255, 0.09);
+    --glass-bg-subtle:     rgba(255, 255, 255, 0.028);
+    --glass-bg-dark:       rgba(6, 10, 18, 0.72);
+    --glass-bg-nav:        rgba(5, 8, 15, 0.62);
+
+    /* === Glass Borders (edge refraction) === */
+    --glass-border:        rgba(255, 255, 255, 0.13);
+    --glass-border-strong: rgba(255, 255, 255, 0.22);
+    --glass-border-subtle: rgba(255, 255, 255, 0.07);
+    --glass-border-accent: rgba(0, 183, 255, 0.25);
+
+    /* === Glass Shadows (depth & diffusion) === */
+    --glass-shadow:        0 8px 32px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+    --glass-shadow-lg:     0 20px 60px rgba(0, 0, 0, 0.6), 0 4px 16px rgba(0, 0, 0, 0.4);
+    --glass-shadow-inset:  inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.06), inset 1px 0 0 rgba(255, 255, 255, 0.1), inset -1px 0 0 rgba(255, 255, 255, 0.06);
+
+    /* === Glass Blur === */
+    --blur-sm:   blur(12px) saturate(150%);
+    --blur-md:   blur(24px) saturate(160%);
+    --blur-lg:   blur(40px) saturate(180%);
+    --blur-xl:   blur(60px) saturate(200%);
+
+    /* === Text === */
+    --text-primary:   rgba(255, 255, 255, 0.95);
+    --text-secondary: rgba(255, 255, 255, 0.5);
+    --text-muted:     rgba(255, 255, 255, 0.25);
+    --text-disabled:  rgba(255, 255, 255, 0.12);
+
+    /* === Radius === */
+    --radius:    8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-2xl: 32px;
+
+    /* === Primary – Electric Blue === */
+    --primary:          rgba(59, 130, 246, 1);
+    --primary-light:    rgba(96, 165, 250, 1);
+    --primary-hover:    rgba(37, 99, 235, 1);
+    --primary-glow:     rgba(59, 130, 246, 0.4);
+    --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #00b7ff 100%);
+
+    /* === Cyan Accent === */
+    --accent:       #00c8ff;
+    --accent-glow:  rgba(0, 200, 255, 0.3);
+    --accent-dim:   rgba(0, 200, 255, 0.1);
+
+    /* === State Colors === */
+    --green:         #34d399;
+    --green-glow:    rgba(52, 211, 153, 0.35);
+    --green-dim:     rgba(52, 211, 153, 0.1);
+    --yellow:        #fbbf24;
+    --yellow-dim:    rgba(251, 191, 36, 0.1);
+    --red:           #f87171;
+    --red-glow:      rgba(248, 113, 113, 0.35);
+    --red-dim:       rgba(248, 113, 113, 0.1);
+    --warning:       #f59e0b;
+    --error:         #f87171;
+    --purple:        #c084fc;
+    --purple-dim:    rgba(192, 132, 252, 0.12);
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+a, a:hover, a:link, a:visited, a:active {
+    text-decoration: none;
+    color: inherit;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-main);
+
+    /* Ambient light blobs – show through glass */
+    background-image:
+        radial-gradient(ellipse 70% 60% at 20% 10%,  rgba(59, 130, 246, 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 50% at 80% 20%,  rgba(99, 102, 241, 0.09) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 10% 80%,  rgba(0, 200, 255, 0.07)  0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 90% 85%,  rgba(139, 92, 246, 0.06) 0%, transparent 55%),
+        radial-gradient(ellipse 80% 30% at 50% 100%, rgba(37, 99, 235, 0.06)  0%, transparent 70%);
+    background-attachment: fixed;
+
+    color: var(--text-primary);
+    overflow-x: hidden;
+    font-size: 14px;
+    font-weight: 400;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.03em;
+}
+
+h3 {
+    color: var(--text-primary);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 20px;
+}
+
+/* ============================================================
+   Liquid Glass – Mixin Classes
+   ============================================================ */
+
+/* Base glass card */
+.glass {
+    background: var(--glass-bg);
+    backdrop-filter: var(--blur-md);
+    -webkit-backdrop-filter: var(--blur-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset);
+    position: relative;
+}
+
+/* Specular highlight (light catching top-left edge) */
+.glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 25%,
+        transparent 55%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ============================================================
+   HLTV Rating Component
+   ============================================================ */
+
+.hltv-rating {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 110px;
+}
+
+.hltv-rating .progress {
+    flex: 1;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.3);
+}
+
+.hltv-rating .progress .bar {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hltv-rating .rating {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    min-width: 30px;
+    letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   Alert Banner
+   ============================================================ */
+
+.alert {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: var(--radius-md);
+    gap: 12px;
+    backdrop-filter: var(--blur-sm);
+    position: relative;
+    overflow: hidden;
+}
+
+.alert::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.alert.primary {
+    background: rgba(59,130,246,0.18);
+    border: 1px solid rgba(59,130,246,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 4px 16px rgba(59,130,246,0.15);
+}
+.alert.purple {
+    background: rgba(145,71,255,0.18);
+    border: 1px solid rgba(145,71,255,0.3);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.alert span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    position: relative;
+    z-index: 1;
+}
+
+.alert .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+}
+
+/* ============================================================
+   Global Button – Liquid Glass Primary
+   ============================================================ */
+
+.btn {
+    padding: 0 16px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: var(--radius-md);
+    background: rgba(59, 130, 246, 0.3);
+    backdrop-filter: var(--blur-sm);
+    color: rgba(255,255,255,0.95);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(59,130,246,0.45);
+    outline: none;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 16px rgba(59,130,246,0.25);
+    letter-spacing: -0.01em;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+.btn:hover {
+    background: rgba(59, 130, 246, 0.45);
+    border-color: rgba(96, 165, 250, 0.6);
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 8px 24px rgba(59,130,246,0.35);
+}
+
+.btn:active { transform: translateY(0); }
+
+.btn.disabled, .btn:disabled, .btn:has(:disabled), .btn[disabled] {
+    cursor: not-allowed;
+    opacity: 0.3;
+    transform: none;
+    box-shadow: none;
+}
+
+/* ============================================================
+   Form Elements
+   ============================================================ */
+
+label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+input {
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+    padding: 0 12px;
+    width: 100%;
+    height: 38px;
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: var(--blur-sm);
+    outline: none;
+    font-family: 'Inter', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), var(--glass-shadow);
+}
+
+input:focus {
+    border-color: rgba(59,130,246,0.5);
+    background: rgba(59,130,246,0.08);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 0 0 3px rgba(59,130,246,0.12);
+}
+
+input::placeholder {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-muted);
+    text-transform: none;
+}
+
+.input-error {
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 500;
+    padding-top: 4px;
+}
+
+/* ============================================================
+   Animations
+   ============================================================ */
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes glassShine {
+    0%   { transform: translateX(-100%) skewX(-12deg); }
+    100% { transform: translateX(300%) skewX(-12deg); }
+}
+
+@keyframes spin {
+    0%   { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes slideDown {
+    from { transform: translateY(-100%); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+}
+
+@keyframes liquidPulse {
+    0%, 100% { box-shadow: var(--glass-shadow), var(--glass-shadow-inset), 0 0 0 0 rgba(59,130,246,0.2); }
+    50%       { box-shadow: var(--glass-shadow), var(--glass-shadow-inset), 0 0 0 6px rgba(59,130,246,0); }
+}

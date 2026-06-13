@@ -1,0 +1,143 @@
+<div class="settings-container">
+    <div class="settings-sidebar">
+        <div class="nav-section">
+            <div class="nav-title">User Settings</div>
+            <div class="nav-item" [class.active]="activeTab === 'profile'" (click)="setTab('profile')">
+                <i-tabler name="user-circle"></i-tabler>
+                My Profile
+            </div>
+            <div class="nav-item" [class.active]="activeTab === 'connections'" (click)="setTab('connections')">
+                <i-tabler name="plug-connected"></i-tabler>
+                Connections
+            </div>
+        </div>
+        <div class="nav-section">
+            <div class="nav-title">App Settings</div>
+            <div class="nav-item" [class.active]="activeTab === 'preferences'" (click)="setTab('preferences')">
+                <i-tabler name="adjustments"></i-tabler>
+                Preferences
+            </div>
+        </div>
+    </div>
+
+    <div class="settings-content">
+        <!-- Profile Tab -->
+        <ng-container *ngIf="activeTab === 'profile'">
+            <div class="section-header">
+                <h2>My Profile</h2>
+                <p>Manage your account details and profile visibility.</p>
+            </div>
+            
+            <div class="card">
+                <div class="profile-header">
+                    <img [src]="user.getAvatarUrl()" alt="Avatar" class="profile-avatar">
+                    <div class="profile-info">
+                        <h3>{{ user.getUser()?.displayName }}</h3>
+                        <div class="role-badge">{{ user.getUser()?.premiumType || 'Member' }}</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Steam ID</label>
+                    <input type="text" [value]="user.getUser()?.id" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Display Name</label>
+                    <input type="text" [value]="user.getUser()?.displayName" readonly>
+                    <div class="help-text">Your display name is synced from Steam.</div>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Connections Tab -->
+        <ng-container *ngIf="activeTab === 'connections'">
+            <div class="section-header">
+                <h2>Connections</h2>
+                <p>Connect your external accounts to sync matches and stats.</p>
+            </div>
+            
+            <div class="connections-list">
+                <!-- Steam Connection -->
+                <div class="connection-card connected">
+                    <div class="connection-info">
+                        <div class="connection-icon steam">
+                            <i-tabler name="brand-steam"></i-tabler>
+                        </div>
+                        <div class="connection-details">
+                            <div class="name">Steam</div>
+                            <div class="status">Connected as {{ user.getUser()?.displayName }}</div>
+                        </div>
+                    </div>
+                    <div class="connection-actions">
+                        <button class="btn-outline">Disconnect</button>
+                    </div>
+                </div>
+
+                <!-- Faceit Connection -->
+                <div class="connection-card">
+                    <div class="connection-info">
+                        <div class="connection-icon faceit">
+                            <img src="/assets/logos/faceit.svg" alt="FACEIT" width="24" height="24" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            <span style="display:none; font-weight:900; font-size:18px;">F</span>
+                        </div>
+                        <div class="connection-details">
+                            <div class="name">FACEIT</div>
+                            <div class="status">Not connected</div>
+                        </div>
+                    </div>
+                    <div class="connection-actions">
+                        <button class="btn-primary">Connect</button>
+                    </div>
+                </div>
+                <!-- Match Tracking Settings -->
+                <div class="connection-card tracking-card" style="margin-top: 24px; display: block;">
+                    <h3>Match Tracking Settings</h3>
+                    <p class="help-text" style="margin-bottom: 16px;">
+                        Configure automatic match history tracking via Steam. 
+                        You can find your authentication code in Steam by going to Games > CS2 > Personal Game Data > Match History.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label>Match History Authentication Code</label>
+                        <input type="text" [(ngModel)]="authCode" placeholder="AAAA-BBBB-CCCC" class="form-control">
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label>Last Match Share Code (Optional)</label>
+                        <input type="text" [(ngModel)]="shareCode" placeholder="CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" class="form-control">
+                        <div class="help-text">Provide a starting share code. If left blank, it will track from your latest matches.</div>
+                    </div>
+
+                    <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center;">
+                        <button class="btn-primary" [disabled]="isSaving" (click)="saveTrackingSettings()">
+                            {{ isSaving ? 'Saving...' : 'Save Settings' }}
+                        </button>
+                        <button class="btn-outline" [disabled]="isSyncing" (click)="syncMatchesNow()">
+                            {{ isSyncing ? 'Syncing...' : 'Sync Matches Now' }}
+                        </button>
+                        <span *ngIf="saveMessage" class="status-message" style="color: #4CAF50; font-size: 14px;">{{ saveMessage }}</span>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
+
+        <!-- Preferences Tab -->
+        <ng-container *ngIf="activeTab === 'preferences'">
+            <div class="section-header">
+                <h2>Preferences</h2>
+                <p>Customize your experience.</p>
+            </div>
+            
+            <div class="card">
+                <div class="form-group">
+                    <label>Language</label>
+                    <select class="form-control">
+                        <option value="en">English</option>
+                        <option value="cs">Čeština</option>
+                    </select>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</div>

@@ -1,0 +1,151 @@
+/* ============================================================
+   MatchInfo – Liquid Glass Tab Navigation
+   ============================================================ */
+
+.content {
+    animation: fadeInUp 0.3s ease;
+}
+
+.tabs {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 28px;
+    gap: 4px;
+
+    /* Glass tab bar */
+    background: var(--glass-bg-subtle);
+    backdrop-filter: var(--blur-md);
+    -webkit-backdrop-filter: var(--blur-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: 5px 6px;
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Glass surface glint */
+.tabs::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.tabs > div {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+.tabs .tab {
+    position: relative;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    color: var(--text-secondary);
+    padding: 7px 13px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    gap: 5px;
+    background: transparent;
+    border-radius: var(--radius-lg);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.tabs .tab:hover {
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.07);
+    border-color: var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.tabs .tab.active {
+    color: rgba(255,255,255,0.95);
+    font-weight: 700;
+
+    /* Active: liquid glass pill */
+    background: rgba(59,130,246,0.22);
+    border-color: rgba(59,130,246,0.38);
+    backdrop-filter: var(--blur-sm);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.2),
+        inset 0 -1px 0 rgba(59,130,246,0.1),
+        0 4px 14px rgba(59,130,246,0.15);
+}
+
+/* Specular on active tab */
+.tabs .tab.active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.14) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+/* Right actions */
+.tabs .right {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* Action buttons */
+.tabs .btn {
+    padding: 0 13px;
+    height: 30px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0;
+    transition: all 0.2s;
+
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: var(--blur-sm);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.tabs .btn:hover {
+    background: rgba(255,255,255,0.1);
+    border-color: var(--glass-border-strong);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), var(--glass-shadow);
+}
+
+.tabs .btn.primary {
+    background: rgba(59,130,246,0.28) !important;
+    border-color: rgba(59,130,246,0.45) !important;
+    color: rgba(255,255,255,0.95) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 14px rgba(59,130,246,0.2) !important;
+}
+
+.tabs .btn.primary:hover {
+    background: rgba(59,130,246,0.42) !important;
+    transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 6px 20px rgba(59,130,246,0.3) !important;
+}

@@ -1,0 +1,17 @@
+node_modules
+dashboard/node_modules
+.git
+.env
+demos
+data
+*.dem
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!dashboard/package.json
+!dashboard/package-lock.json
+!dashboard/angular.json
+!dashboard/tsconfig.json
+!dashboard/tsconfig.app.json
+!dashboard/tsconfig.spec.json

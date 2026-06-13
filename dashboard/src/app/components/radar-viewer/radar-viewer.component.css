@@ -25,11 +25,9 @@
 
 .round-info .round-number {
     font-weight: bold;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 16px;
-    /* color: rgba(255, 255, 255, 0.5); */
-    color: var(--primary);
-    /* opacity: 0.5; */
+    color: var(--primary-light);
     text-transform: uppercase;
 }
 
@@ -286,6 +284,7 @@
     padding: 12px 28px 12px 20px;
     background: rgb(43, 48, 56);
     position: relative;
+    border-bottom: 2px solid var(--color);
 }
 
 .team .team-header .left {
@@ -307,11 +306,17 @@
 }
 
 .team .team-header .info .team-name {
+    color: var(--color);
+    font-family: Manrope;
+    font-weight: 500;
     font-size: 14px;
-    line-height: 16px;
+    line-height: 128%;
+    letter-spacing: -2%;
 }
 
 .team .team-header .score {
+    color: var(--color);
+    text-shadow: 0px 0px 1px var(--color);
     font-size: 40px;
     line-height: 40px;
     text-align: right;
@@ -411,6 +416,56 @@
     flex-direction: row;
     align-items: center;
     transition: opacity 0.2s;
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.inventory-grid {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+}
+
+.inv-top {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    height: 18px;
+}
+
+.inv-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+    height: 14px;
+    margin-left: 2px;
+}
+
+.inv-primary {
+    height: 100%;
+    opacity: 0.4;
+    filter: brightness(0) invert(1);
+}
+
+.inv-secondary {
+    height: 85%;
+    opacity: 0.4;
+    filter: brightness(0) invert(1);
+}
+
+.inv-grenade, .inv-equipment {
+    height: 100%;
+    opacity: 0.4;
+    filter: brightness(0) invert(1);
+}
+
+.active-weapon {
+    opacity: 1 !important;
 }
 
 .team .player .equipment-hover {
@@ -425,13 +480,26 @@
     pointer-events: none;
 }
 
+/* Always show follow button if player is being followed */
+.team .player:has(.follow-btn--active) .equipment-normal {
+    opacity: 0;
+}
+
 .team .player:hover .equipment-normal {
     opacity: 0;
 }
 
 .team .player:hover .equipment-hover {
     opacity: 1;
+    pointer-events: auto;
 }
+
+/* Show the follow eye icon always when actively following */
+.team .player:has(.follow-btn--active) .equipment-hover {
+    opacity: 1;
+    pointer-events: auto;
+}
+
 
 .equipment-hover .player-kda {
     display: flex;
@@ -458,6 +526,38 @@
     font-weight: 600;
     color: rgb(220, 48, 79);
     text-shadow: 0px 0px 1px rgba(220, 48, 79, 0.8), 0px 0px 3px rgba(0, 0, 0, 0.8);
+}
+
+.follow-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    margin: 0;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: color 0.2s, background 0.2s, box-shadow 0.2s;
+    line-height: 0;
+}
+
+.follow-btn:hover {
+    color: rgba(255, 255, 255, 1);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.follow-btn--active {
+    color: var(--primary, #5b8cff);
+    background: rgba(91, 140, 255, 0.12);
+    box-shadow: 0 0 6px rgba(91, 140, 255, 0.5);
+    animation: follow-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes follow-pulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(91, 140, 255, 0.5); }
+    50%       { box-shadow: 0 0 12px rgba(91, 140, 255, 0.9); }
 }
 
 .equip-dropdown {
@@ -508,4 +608,4 @@
     grid-template-columns: 44px 1fr 100px;
     background: rgba(37, 42, 49, 0.95);
     border: none;
-}
+}

@@ -2,7 +2,7 @@
 
 :root {
     --bg-main: #20242a;
-    --bg-secondary: #2b3038;
+    --bg-secondary: rgba(5, 8, 15, 0.5);
     --bg-hover: rgb(49, 56, 64);
     --bg-object: rgb(37, 42, 49);
     --bg-modal: rgb(20, 23, 27);
@@ -15,10 +15,17 @@
 
     --radius: 4px;
 
-    --primary: rgb(55, 85, 192);
-    --primary-hover: rgb(49, 74, 170); 
+    --primary:          rgba(59, 130, 246, 1);
+    --primary-light:    rgba(96, 165, 250, 1);
+    --primary-hover:    rgba(37, 99, 235, 1);
+    --primary-glow:     rgba(59, 130, 246, 0.4);
+    --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #00b7ff 100%);
 
-    --accent: #ff4d9d;
+    /* === Cyan Accent === */
+    --accent:       #00c8ff;
+    --accent-glow:  rgba(0, 200, 255, 0.3);
+    --accent-dim:   rgba(0, 200, 255, 0.1);
+
     --notice: #00d0ff;
 
     --green: rgb(122, 241, 155);

@@ -1,0 +1,461 @@
+/* ============================================================
+   Sessions – Liquid Glass Cards
+   ============================================================ */
+
+.sessions-container { animation: fadeInUp 0.3s ease; }
+
+.sessions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* ============================================================
+   Session Block – Glass Panel
+   ============================================================ */
+
+.session-block {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    position: relative;
+
+    background: var(--glass-bg);
+    backdrop-filter: var(--blur-md);
+    -webkit-backdrop-filter: var(--blur-md);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset);
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+/* Specular diagonal highlight */
+.session-block::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        140deg,
+        rgba(255,255,255,0.1) 0%,
+        rgba(255,255,255,0.02) 30%,
+        transparent 55%
+    );
+    pointer-events: none;
+    z-index: 0;
+}
+
+.session-block:hover {
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inset);
+}
+
+/* ============================================================
+   Session Header
+   ============================================================ */
+
+.session-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--glass-border-subtle);
+    position: relative;
+    z-index: 1;
+}
+
+.session-score {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -1.5px;
+}
+
+.session-score .wins   { color: var(--green); filter: drop-shadow(0 0 8px rgba(52,211,153,0.7)); }
+.session-score .ties   { color: var(--yellow); }
+.session-score .losses { color: var(--red);   filter: drop-shadow(0 0 8px rgba(248,113,113,0.7)); }
+
+.match-count {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-left: 4px;
+    letter-spacing: 0;
+}
+
+/* Session meta – glass pill */
+.session-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: -0.01em;
+
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: var(--blur-sm);
+    border: 1px solid var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.session-meta .separator { color: var(--text-muted); }
+
+/* ============================================================
+   Player Cards
+   ============================================================ */
+
+.player-cards {
+    display: flex;
+    gap: 14px;
+    padding: 18px 22px;
+    position: relative;
+    z-index: 1;
+}
+
+.player-card {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+
+    background: rgba(255,255,255,0.035);
+    backdrop-filter: var(--blur-sm);
+    border: 1px solid var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* Inner specular */
+.player-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+.player-card:hover {
+    border-color: var(--glass-border);
+    background: rgba(255,255,255,0.055);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), var(--glass-shadow);
+}
+
+.player-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+}
+
+/* Avatar with glow ring */
+.avatar-wrapper {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+
+    border: 2px solid rgba(0,200,255,0.35);
+    box-shadow:
+        0 0 0 1px rgba(0,200,255,0.12),
+        0 0 16px rgba(0,200,255,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.avatar-wrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.player-info { display: flex; flex-direction: column; gap: 4px; }
+
+.player-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+}
+
+.player-score {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    gap: 2px;
+}
+
+.player-score .wins   { color: var(--green); }
+.player-score .ties   { color: var(--yellow); }
+.player-score .losses { color: var(--red); }
+
+.leetify-icon { position: absolute; right: 0; top: 0; opacity: 0.3; }
+
+/* ============================================================
+   Glass Stats Bars
+   ============================================================ */
+
+.player-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.stat-row.mt-2 { margin-top: 10px; }
+
+.stat-label {
+    font-size: 9px;
+    font-weight: 900;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+}
+
+.stat-label.yellow { color: rgba(251,191,36,0.7); }
+.stat-label.blue   { color: rgba(96,165,250,0.7); }
+
+.stat-value {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.stat-value.positive { color: var(--green); }
+.stat-value.negative { color: var(--red); }
+
+/* Glass stat bar */
+.stat-bar-wrapper {
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 4px;
+    background: rgba(255,255,255,0.06);
+    box-shadow: inset 0 1px 0 rgba(0,0,0,0.3);
+}
+
+.stat-bar .fill {
+    height: 100%;
+    border-radius: 2px;
+    position: absolute;
+    left: 0;
+    transition: width 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 0 6px currentColor;
+}
+
+/* ============================================================
+   Badges
+   ============================================================ */
+
+.achievements { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    backdrop-filter: var(--blur-sm);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+}
+
+.badge.primary {
+    background: rgba(0,200,255,0.12);
+    color: var(--accent);
+    border: 1px solid rgba(0,200,255,0.22);
+}
+
+.badge.secondary {
+    background: rgba(255,255,255,0.05);
+    color: var(--text-secondary);
+    border: 1px solid var(--glass-border-subtle);
+}
+
+/* ============================================================
+   View Matches Toggle
+   ============================================================ */
+
+.view-matches-toggle {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    border-top: 1px solid var(--glass-border-subtle);
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    z-index: 1;
+}
+
+.view-matches-toggle:hover {
+    color: var(--text-secondary);
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* ============================================================
+   Matches Table (expanded) – glass rows
+   ============================================================ */
+
+.matches-table {
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--glass-border-subtle);
+    position: relative;
+    z-index: 1;
+}
+
+.table-header {
+    display: flex;
+    align-items: center;
+    padding: 10px 22px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--glass-border-subtle);
+    background: rgba(255,255,255,0.01);
+}
+
+.table-row {
+    display: flex;
+    align-items: center;
+    padding: 11px 22px;
+    font-size: 12px;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255,255,255,0.028);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: background 0.15s;
+    cursor: pointer;
+    letter-spacing: -0.01em;
+}
+
+.table-row:hover {
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.table-row:last-child { border-bottom: none; }
+
+.col-map     { width: 14%; display: flex; align-items: center; gap: 8px; }
+.col-date    { width: 13%; color: var(--text-secondary); font-weight: 500; }
+.col-score   { width: 10%; text-align: center; }
+.col-rank    { width: 10%; display: flex; justify-content: center; }
+.col-rating  { width: 10%; text-align: center; }
+.col-kills   { width: 7%;  text-align: center; }
+.col-deaths  { width: 7%;  text-align: center; }
+.col-kd      { width: 7%;  text-align: center; }
+.col-aim     { width: 8%;  display: flex; justify-content: center; }
+.col-utility { width: 8%;  display: flex; justify-content: center; }
+.col-source  { width: 4%;  display: flex; justify-content: center; }
+.col-actions { width: 5%;  display: flex; justify-content: flex-end; }
+
+.col-score.positive  { color: var(--green); }
+.col-score.negative  { color: var(--red); }
+.col-rating.positive { color: var(--green); }
+.col-rating.negative { color: var(--red); }
+
+/* Glass stat pill */
+.stat-box {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    backdrop-filter: var(--blur-sm);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.stat-box.bg-purple { background: rgba(192,132,252,0.12); color: var(--purple); border: 1px solid rgba(192,132,252,0.22); }
+.stat-box.bg-gray   { background: rgba(255,255,255,0.05);  color: var(--text-secondary); border: 1px solid var(--glass-border-subtle); }
+
+/* Icon button */
+.btn-icon {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border-subtle);
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: var(--blur-sm);
+}
+
+.btn-icon:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--glass-border);
+    color: var(--text-primary);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), var(--glass-shadow);
+}
+
+/* ============================================================
+   Empty State
+   ============================================================ */
+
+.no-sessions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 80px 32px;
+    gap: 16px;
+    border-radius: var(--radius-xl);
+    color: var(--text-muted);
+
+    background: var(--glass-bg-subtle);
+    backdrop-filter: var(--blur-sm);
+    border: 1px solid var(--glass-border-subtle);
+    box-shadow: var(--glass-shadow-inset);
+}
+
+.no-sessions p { font-size: 13px; font-weight: 500; }
+
+.loader {
+    width: 28px;
+    height: 28px;
+    border: 2px solid rgba(255,255,255,0.06);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.75s linear infinite;
+    box-shadow: 0 0 10px var(--accent-glow);
+}

@@ -39,8 +39,7 @@ export const getUserShareCodes = async (
 }
 
 export const getAllUsersMatches = async (
-  users: AuthCodeUser[],
-  downloadQueue: PQueue,
+  users: AuthCodeUser[]
 ): Promise<void> => {
   if (!process.env.STEAM_USER || !process.env.STEAM_PASS) throw new Error('Missing bot login credentials');
   const shareCodesQueue = new PQueue({ concurrency: 1, interval: 1500, intervalCap: 1 });
@@ -140,7 +139,7 @@ export const getAllUsersMatches = async (
   console.info({ resolvedMatchesCount: resolvedMatches.length }, 'Downloading new matches');
 
   // Convert demo download metadata
-  const dlMatches: DownloadableMatch[] = resolvedMatches.map((match) => {
+  const dlMatches = resolvedMatches.map((match) => {
     const playerCount = match.roundstatsall[0]?.reservation.account_ids.filter((id: any) => id !== 0)
       .length;
     const isWingman = playerCount && playerCount <= 4;
@@ -153,22 +152,22 @@ export const getAllUsersMatches = async (
     } else {
       type = 'competitive';
     }
+    
+    // Find the original share code for this matchId
+    const shareCodeObj = usersShareCodeIds.flat().find(sc => sc.matchId.toString() === match.matchid);
+
     return {
-      matchId: BigInt(match.matchid),
+      matchId: match.matchid,
+      shareCode: shareCodeObj?.shareCode || '',
       url: match.roundstatsall[match.roundstatsall.length - 1].map as string | undefined,
       date: new Date((match.matchtime as number) * 1000),
       type,
     };
-  });
+  }).filter(m => m.shareCode !== ''); // Ensure we have a shareCode
 
-  // Download the demos
-  await appendDemoLog(dlMatches);
-  const downloadResults = await Promise.all(
-    dlMatches.map((match) =>
-      downloadQueue.add(() => downloadSaveDemo(match), { throwOnTimeout: true }),
-    ),
-  );
-  const failedDownloads = downloadResults.filter((id): id is bigint => id !== null).sort();
+  // Add matches to the processing queue
+  const { addMatchesToQueue } = require('./match-queue');
+  await addMatchesToQueue(dlMatches);
 
   // Use each user's MatchIdentifiers to set the last working shareCode in the store
   await Promise.all(
@@ -176,8 +175,7 @@ export const getAllUsersMatches = async (
       let lastWorkingIdentifier: MatchIdentifier | undefined;
       userShareCodeIds.some((matchIdentifier) => {
         if (
-          resolvedMatches.some((match) => match.matchid === matchIdentifier.matchId.toString()) &&
-          !failedDownloads.includes(matchIdentifier.matchId)
+          resolvedMatches.some((match) => match.matchid === matchIdentifier.matchId.toString())
         ) {
           lastWorkingIdentifier = matchIdentifier;
           return false;

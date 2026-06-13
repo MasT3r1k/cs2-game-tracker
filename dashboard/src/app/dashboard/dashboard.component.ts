@@ -5,7 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AppConfig } from '../infrastructure/config';
 import { MatchesAPI } from '../infrastructure/user';
-import { NgClass, NgOptimizedImage } from '@angular/common';
+import { NgClass, NgOptimizedImage, NgIf } from '@angular/common';
 import { locale } from '../infrastructure/i18n';
 import { Modal } from '../infrastructure/modal';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -17,7 +17,7 @@ import { authCodeCheck } from '../infrastructure/utils/check_auth_code';
 
 @Component({
   standalone: true,
-  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, FormsModule, ReactiveFormsModule, FormInputComponent, NgOptimizedImage],
+  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, NgIf, FormsModule, ReactiveFormsModule, FormInputComponent, NgOptimizedImage],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })
@@ -30,6 +30,26 @@ export class DashboardComponent implements OnInit {
 
   public match_token = '';
   public auth_code = '';
+
+  public isNotificationDropdownOpen = false;
+  public isUserDropdownOpen = false;
+
+  public toggleNotificationDropdown(event: Event) {
+    event.stopPropagation();
+    this.isNotificationDropdownOpen = !this.isNotificationDropdownOpen;
+    this.isUserDropdownOpen = false;
+  }
+
+  public toggleUserDropdown(event: Event) {
+    event.stopPropagation();
+    this.isUserDropdownOpen = !this.isUserDropdownOpen;
+    this.isNotificationDropdownOpen = false;
+  }
+
+  public closeDropdowns() {
+    this.isNotificationDropdownOpen = false;
+    this.isUserDropdownOpen = false;
+  }
 
   public match_token_validate(value: string, setError?: (err: string) => void): void {
     // Check if the value is empty

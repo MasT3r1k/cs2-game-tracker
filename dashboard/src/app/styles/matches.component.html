@@ -1,0 +1,62 @@
+<div class="matches-container">
+  <div class="header">
+    <h3>{{ l.s('match_history.title') }}</h3>
+  </div>
+
+  <div class="grid" *ngIf="loadedMatches.length > 0; else noMatches">
+    <a *ngFor="let match of loadedMatches" 
+       [routerLink]="['/matches', match.match_id]" 
+       [class]="'grid-item outcome-' + (getMatchOutcome(match) | lowercase)">
+      
+        <div class="image-wrapper">
+            <img draggable="false" style="user-select: none;" loading="lazy" [src]="'/assets/maps/' + match.mapName + '.webp'" [alt]="match.mapName">
+            <div class="overlay">
+                <div class="overlay-top">
+                    <span class="tag match-type">{{ match.matchType | uppercase }}</span>
+                    <span class="tag map-name">{{ normalizeMap(match.mapName) | uppercase }}</span>
+                </div>
+                <div class="overlay-bottom">
+                    <div class="state-container">
+                        <div class="state" [ngClass]="getMatchOutcome(match) | lowercase">{{ l.s('match_state.' + getMatchOutcome(match)) | uppercase }}</div>
+                        <div class="score">
+                            <span>{{ match.teamA.score }}</span>:<span>{{ match.teamB.score }}</span>
+                        </div>
+                    </div>
+                    <div class="date-time">
+                        {{ getMatchDate(match.date) }} / {{ getMatchTime(match.date) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info" *ngIf="getPlayerStats(match) as stats">
+            <div class="match-stats">
+                <div>
+                    <div>{{ stats.killDeathRatio.toFixed(1) }}</div>
+                    <div>{{ l.s('stats.k/d') }}</div>
+                </div>
+                <div>
+                    <div>{{ (stats.healthDamage / match.rounds.length).toFixed(0) }}</div>
+                    <div>{{ l.s('stats.adr') }}</div>
+                </div>
+                <div>
+                    <div class="hltv-rating">
+                        <div class="progress">
+                            <div class="bar" [style.width.%]="ratingToPercent(stats.hltvRating2)" [ngStyle]="{ backgroundColor: ratingToColor(stats.hltvRating2) }"></div>
+                        </div>
+                        <div class="rating">{{ stats.hltvRating2.toFixed(2) }}</div>
+                    </div>
+                    <div>{{ l.s('stats.hltv') }}</div>
+                </div>
+            </div>
+        </div>
+    </a>
+  </div>
+
+  <ng-template #noMatches>
+    <div class="no-matches">
+      <div class="loader"></div>
+      <p>Loading matches or no matches found...</p>
+    </div>
+  </ng-template>
+</div>

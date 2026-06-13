@@ -1,0 +1,193 @@
+<div class="wrapper">
+    <div class="navbar">
+        <div class="left">
+            <div class="title">
+                FLEXSTATS.GG
+            </div>
+        </div>
+        <div class="right">
+            <div class="item navbar-btn" (click)="modal.openModal('match_autoupload')">
+                <i-tabler name="square-arrow-up" style="height:15px;width:15px;"></i-tabler>
+                {{ l.s('actions.auto_upload') }}
+            </div>
+
+            <div class="item actionbtn">
+                <i-tabler name="bolt-filled" style="height:18px;width:18px;stroke-width:1px;color:var(--accent);"></i-tabler>
+                <div class="count" style="background-color:transparent;color:var(--accent);">{{ notificationCount }}</div>
+            </div>
+
+            <div class="item actionbtn notification-btn">
+                <i-tabler [name]="notificationCount ? 'bell-ringing-filled' : 'bell-filled'" style="height:16px;width:16px;stroke-width:1px;"></i-tabler>
+                @if (notificationCount) {
+                    <div class="count">{{ notificationCount }}</div>
+                }
+            </div>
+
+            <div class="item user">
+                <div [ngClass]="{avatar: true, online: user.getUser()?.state === 1, playing: user.getUser()?.state === 2}">
+                    <img [ngSrc]="user.getAvatarUrl()" [width]="28" [height]="28" alt="">
+                </div>
+                <div class="name">
+                    <span>{{ user.getUser()?.displayName }}</span>
+                </div>
+                <div class="icon">
+                    <i-tabler name="chevron-down" style="width:16px;height:16px;"></i-tabler>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="main">
+        <div class="sidebar">
+            <div class="item" [routerLink]="['', 'dashboard']" [routerLinkActiveOptions]="{ exact: true }" [routerLinkActive]="'active'">
+                <i-tabler name="home-filled" style="stroke-width:0;width:18px;height:18px;"></i-tabler>
+                {{ l.s('sidebar.dashboard') }}
+            </div>
+
+            <div class="item" [routerLink]="['', 'stats']" [routerLinkActive]="'active'">
+                <i-tabler name="chart-area-line-filled" style="stroke-width:0;width:18px;height:18px;"></i-tabler>
+                {{ l.s('sidebar.my_stats') }}
+            </div>
+
+            <div class="item" [routerLink]="['', 'matches']" [routerLinkActive]="'active'">
+                <i-tabler name="calendar-month-filled" style="stroke-width:0;width:18px;height:18px;"></i-tabler>
+                {{ l.s('sidebar.match_history') }}
+            </div>
+
+            <div class="item" [routerLink]="['', 'sessions']" [routerLinkActive]="'active'">
+                <i-tabler name="stack-3" style="stroke-width:2px;width:18px;height:18px;"></i-tabler>
+                Sessions
+            </div>
+
+            <div class="item" [routerLink]="['', 'aim']" [routerLinkActive]="'active'">
+                <i-tabler name="focus-2" style="stroke-width:2px;width:18px;height:18px;"></i-tabler>
+                {{ l.s('sidebar.aim') }}
+            </div>
+        </div>
+        <div class="content">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>
+
+@for(modal_name of modal.getModals();track modal) {
+    <div class="modals" [style.z-index]="500 + $index" (click)="modal.closeModal(modal_name)">
+        @switch(modal_name) {
+            @case("match_autoupload") {
+        <div class="modal" id="autoupload" style="width: 820px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.closeModal(modal_name)">
+                <i-tabler name="x" style="width:16px;height:16px;"></i-tabler>
+            </div>
+            <div class="modal-header">
+                <span>{{ l.s('modals.autoupload.title') }}</span>
+                <p>{{ l.s('modals.autoupload.description') }}</p>
+            </div>
+
+            <div class="modal-body">
+                <div class="left">
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:flex;column-gap:12px;flex-direction:row;align-items:center;">
+                            <img height="20" width="20" [ngSrc]="'/assets/logos/steam_64.webp'" alt="Steam">
+                            <span class="content-title">Matchmaking</span>
+                            <span class="content-status">
+                                {{ l.s('modals.autoupload.states.disabled') }}
+                            </span>
+                        </div>
+
+                        <div class="content-description">
+                            <a target="_blank" href="https://help.steampowered.com/en/wizard/HelpWithGameIssue/?appid=730&issueid=128">
+                                {{ l.s('modals.autoupload.matchmaking.description') }}
+                            </a>
+                        </div>
+
+                        @let limits = user.getUser()?.rank?.limits;
+                        @if (limits?.['matchmaking']) {
+                            <div class="alert primary">
+                                <span>{{ getLimit('matchmaking') }}</span>
+                                @if (limits?.['matchmaking']?.limit_count != -1) {
+                                    <div class="actions">
+                                        <div class="btn" (click)="modal.openModal('account_upgrade')">
+                                            {{ l.s('actions.upgrade_account') }}
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <cinput
+                        [label]="'modals.autoupload.matchmaking.auth_code'"
+                        [options]="{ parts: [4,5,4], splitter: '-' }"
+                        id="auth_code"
+                        [validate]="auth_code_validate"
+                        ></cinput>
+
+                        <cinput
+                        [label]="'modals.autoupload.matchmaking.match_token'"
+                        [options]="{ parts: [4,5,5,5,5,5], splitter: '-' }"
+                        id="match_token"
+                        [validate]="match_token_validate"
+                        ></cinput>
+                    </div>
+
+                    <div class="btn" (click)="activateMatchmakingAnalyze()">
+                        {{ l.s('actions.activate') }}
+                    </div>
+                </div>
+                <div class="right">
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div style="display:flex;column-gap:12px;flex-direction:row;align-items:center;">
+                            <img height="20" width="20" [ngSrc]="'/assets/logos/faceit.svg'" alt="Faceit">
+                            <span class="content-title">FACEIT</span>
+                            <span class="content-status" style="background:rgba(234,179,8,0.12);color:var(--yellow)!important;">
+                                {{ l.s('modals.autoupload.states.comingsoon') }}
+                            </span>
+                        </div>
+
+                        <div class="content-description">
+                            {{ l.s('modals.autoupload.faceit.not_available') }}
+                        </div>
+                    </div>
+
+                    <div class="btn" disabled style="margin-top:auto;">
+                        {{ l.s('actions.not_available') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+            }
+
+            @case("match_settings") {
+        <div class="modal" style="width: 680px;min-height:400px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.closeModal(modal_name)">
+                <i-tabler name="x" style="width:16px;height:16px;"></i-tabler>
+            </div>
+            <div class="modal-header">{{ l.s('modals.edit_match.title') }}</div>
+            <div class="modal-body"></div>
+        </div>
+            }
+
+            @case("account_upgrade") {
+        <div class="modal" id="account_upgrade" style="width: 800px;min-height: 600px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.closeModal(modal_name)">
+                <i-tabler name="x" style="width:16px;height:16px;"></i-tabler>
+            </div>
+            <div class="modal-header">{{ l.s('modals.account_upgrade.title') }}</div>
+            <div class="modal-body">
+                <div style="display:grid;gap:20px;grid-template-columns:repeat(2, 1fr);width:100%;">
+                    <div class="rank active">
+                        <div class="rank-name">VIP</div>
+                        <div class="rank-price"></div>
+                    </div>
+                    <div class="rank">
+                        <div class="rank-name">VIP+</div>
+                        <div class="rank-tag">Popular</div>
+                        <div class="rank-price"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+            }
+        }
+    </div>
+}

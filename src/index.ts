@@ -38,6 +38,7 @@ import { importMatchFromFile } from './functions/import_match_from_file';
 import { loadUsers } from './functions/load_users';
 import { getSteamAPIKey } from './functions/get_steam_api';
 import { getRank } from './functions/get_rank_limits';
+import { scheduleMatchSync } from './csgo/match-queue';
 
 // import SteamTotp from 'steam-totp'; // pokud používáš 2FA
 
@@ -130,16 +131,50 @@ client.on('friendsList', () => {
 //   }
 // ], downloadQueue);
 
-client.on('user', (steamID, user) => {
+const userGames = new Map<string, string>();
+const userSyncTimeouts = new Map<string, NodeJS.Timeout>();
+
+client.on('user', async (steamID, user) => {
   // console.log(user);
+  const id64 = steamID.getSteamID64();
+  
   if (user.persona_state != null && [0,1].includes(user.persona_state)) {
     if (user.gameid !== '0') user.persona_state = 2;
     Database(
       "UPDATE users SET state = ? WHERE steam_id = ? LIMIT 1",
-      [user.persona_state, steamID.getSteamID64()]
+      [user.persona_state, id64]
     )
   }
-  // console.log(`Nové info o uživateli ${steamID.getSteamID64()}:`, user);
+  
+  if (user.gameid !== undefined) {
+    const previousGame = userGames.get(id64);
+    const currentGame = user.gameid;
+    userGames.set(id64, currentGame);
+
+    if (previousGame === '730' && currentGame !== '730') {
+      // User stopped playing CS2
+      console.log(`[Sync] User ${id64} stopped playing CS2. Scheduling match sync in 1 minute.`);
+      if (userSyncTimeouts.has(id64)) {
+        clearTimeout(userSyncTimeouts.get(id64));
+      }
+      
+      const timeout = setTimeout(async () => {
+        userSyncTimeouts.delete(id64);
+        try {
+          const userData = await Database("SELECT match_history_auth_code, last_match_sharecode FROM users WHERE steam_id = ? LIMIT 1", [id64]);
+          if (userData.length > 0 && userData[0].match_history_auth_code && userData[0].last_match_sharecode) {
+            console.log(`[Sync] Triggering sync for user ${id64}`);
+            await scheduleMatchSync(id64, userData[0].match_history_auth_code, userData[0].last_match_sharecode);
+          } else {
+            console.log(`[Sync] User ${id64} has no match tracking configured.`);
+          }
+        } catch(err) {
+          console.error(`[Sync] Error syncing for user ${id64}`, err);
+        }
+      }, 60 * 1000);
+      userSyncTimeouts.set(id64, timeout);
+    }
+  }
 });
 
 (client as any).on('friendMessage', (steamID: any, message: any) => {
@@ -293,6 +328,7 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 app.use(express.static(path.join(__dirname, '../../public')));
+app.use(express.json());
 
 app.get('/', (req: Request, res: Response) => {
   res.send({ user: req.user ?? null });
@@ -314,7 +350,9 @@ app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
     streamerMode: user[0].streamer_mode == 1 ? true : false,
     rank: user[0].rank_type ? (await getRank(user[0].rank_type)) : null,
     premiumType: user[0].premium_type ?? null,
-    premiumUntil: user[0].premium_until ?? null
+    premiumUntil: user[0].premium_until ?? null,
+    matchHistoryAuthCode: user[0].match_history_auth_code ?? '',
+    lastMatchShareCode: user[0].last_match_sharecode ?? ''
   }
 
   res.send({
@@ -627,6 +665,65 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
   }
 });
 
+app.post('/api/settings/tracking', ensureAuthenticated, async (req: Request, res: Response) => {
+  const { authCode, shareCode } = req.body;
+  const steamId = (req.user as any).id;
+  
+  if (!steamId) return res.status(401).json({ error: 'Not authorized' });
+
+  try {
+    await Database(
+      "UPDATE users SET match_history_auth_code = ?, last_match_sharecode = ? WHERE steam_id = ?",
+      [authCode || null, shareCode || null, steamId]
+    );
+    res.json({ message: 'Tracking settings updated successfully' });
+  } catch (err) {
+    console.error('Error updating tracking settings:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.post('/api/sync-matches', ensureAuthenticated, async (req: Request, res: Response) => {
+  const steamId = (req.user as any).id;
+  if (!steamId) return res.status(401).json({ error: 'Not authorized' });
+
+  try {
+    const userData = await Database("SELECT match_history_auth_code, last_match_sharecode FROM users WHERE steam_id = ? LIMIT 1", [steamId]);
+    if (!userData.length || !userData[0].match_history_auth_code || !userData[0].last_match_sharecode) {
+      return res.status(400).json({ error: 'Tracking not configured' });
+    }
+    
+    // schedule sync
+    await scheduleMatchSync(steamId, userData[0].match_history_auth_code, userData[0].last_match_sharecode);
+    res.json({ message: 'Sync scheduled' });
+  } catch (err) {
+    console.error('Error scheduling sync:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+import { readQueue } from './csgo/match-queue';
+
+app.get('/api/admin/queue', ensureAdmin, async (req: Request, res: Response) => {
+  try {
+    const queue = await readQueue();
+    res.json({ queue });
+  } catch (err) {
+    console.error('Error fetching queue:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+app.get('/api/admin/users', ensureAdmin, async (req: Request, res: Response) => {
+  try {
+    const users = await Database("SELECT steam_id, username, state, match_history_auth_code, last_match_sharecode, role, premium_type FROM users");
+    res.json({ users });
+  } catch (err) {
+    console.error('Error fetching users:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 app.use('/api', round_data);
 app.use('/api', activate_analyze);
 
@@ -900,4 +997,16 @@ app.listen(3000, () => {
 export function ensureAuthenticated(req: Request, res: Response, next: NextFunction) {
   if (req.isAuthenticated()) return next();
   res.redirect('/');
+}
+
+export async function ensureAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.isAuthenticated()) return res.status(401).json({ error: 'Not authenticated' });
+  const steamId = (req.user as any).id;
+  try {
+    const user = await Database("SELECT ranks.rank_type FROM users LEFT JOIN ranks ON ranks.rank_id = users.rank_id WHERE steam_id = ? LIMIT 1", [steamId]);
+    if (user.length && user[0].rank_type === 'admin') return next();
+    res.status(403).json({ error: 'Forbidden' });
+  } catch (err) {
+    res.status(500).json({ error: 'Internal server error' });
+  }
 }

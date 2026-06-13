@@ -87,6 +87,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   private isDragging = false;
   private dragStart = { x: 0, y: 0 };
   private lastOffset = { x: 0, y: 0 };
+  public followedPlayerId: string | null = null;
   private roundTime = 90;
   public actions: any[] = [];
 
@@ -181,6 +182,46 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     return `${kills} / ${deaths} / ${assists}`;
   }
 
+  public getWeaponIcon(weaponName: string): string | null {
+    if (!weaponName) return null;
+    const mapped = (weaponList as any)[weaponName];
+    if (mapped) {
+      return `/assets/weapons/${mapped}-icon.svg`;
+    }
+    return null;
+  }
+
+  public getPlayerInventory(player: any): { primary: string | null, secondary: string | null, grenades: string[], equipment: string[] } {
+    const inv = { primary: null as string | null, secondary: null as string | null, grenades: [] as string[], equipment: [] as string[] };
+    if (!player || !player.inventory) return inv;
+
+    const pistols = ['Glock-18', 'USP-S', 'P2000', 'Dual Berettas', 'P250', 'Tec-9', 'Five-SeveN', 'CZ75 Auto', 'CZ75-Auto', 'Desert Eagle', 'R8 Revolver'];
+    const grenades = ['HE Grenade', 'Smoke Grenade', 'Flashbang', 'Incendiary Grenade', 'Molotov', 'Decoy Grenade'];
+    const equipment = ['Defuse Kit', 'Kevlar Vest', 'Kevlar Helmet', 'Zeus x27', 'Bomb', 'C4 Explosive'];
+
+    for (const item of player.inventory) {
+      if (item === 'Knife') continue;
+      
+      if (pistols.includes(item)) {
+        inv.secondary = item;
+      } else if (grenades.includes(item)) {
+        inv.grenades.push(item);
+      } else if (equipment.includes(item)) {
+        inv.equipment.push(item);
+      } else {
+        // Anything else is considered primary (rifles, smgs, heavy, shotguns)
+        // If there's already a primary, it will be overwritten (though usually players only have 1 primary)
+        inv.primary = item;
+      }
+    }
+    
+    // Sort grenades by type (typical CS order: HE, Flash, Smoke, Molotov, Decoy)
+    const grenadeOrder = ['HE Grenade', 'Flashbang', 'Smoke Grenade', 'Incendiary Grenade', 'Molotov', 'Decoy Grenade'];
+    inv.grenades.sort((a, b) => grenadeOrder.indexOf(a) - grenadeOrder.indexOf(b));
+
+    return inv;
+  }
+
   public getTeamName(team: string): string {
     return this.l.s('teams.' + this.getTeamSide(team));
   }
@@ -203,7 +244,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   }
 
   public getTeamColorFromSide(side: number): string {
-    return side === 2 ? '#ebd995' : '#8aacdf'
+    return side === 2 ? 'rgb(232, 211, 116)' : 'rgb(103, 168, 214)'
   }
 
   public getMatchKills(): KillEvent[] {
@@ -511,6 +552,8 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       this.isDragging = true;
       this.dragStart = { x: event.clientX, y: event.clientY };
       this.lastOffset = { x: this.offsetX, y: this.offsetY };
+      // Dragging cancels player follow
+      this.followedPlayerId = null;
     };
 
     this.mouseMoveHandler = (event: MouseEvent) => {
@@ -543,8 +586,54 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     if (this.mouseUpHandler) window.removeEventListener('mouseup', this.mouseUpHandler);
   }
 
+  public toggleFollowPlayer(steamId: string): void {
+    if (this.followedPlayerId === steamId) {
+      this.followedPlayerId = null;
+    } else {
+      this.followedPlayerId = steamId;
+      this.centerOnFollowedPlayer();
+    }
+  }
+
+  private centerOnFollowedPlayer(): void {
+    if (!this.followedPlayerId) return;
+    const roundInfo = this.round_data[this.roundNumber.getValue()];
+    if (!roundInfo) return;
+
+    const positions = roundInfo.playerPositions[this.followedPlayerId];
+    if (!positions) return;
+
+    const pp = positions[this.tick - roundInfo.freezeTimeEndTick]
+               ?? positions[positions.length - 1];
+    if (!pp) return;
+
+    const radarPos = this.worldToRadar({ x: pp.X, y: pp.Y });
+    const canvas = this.canvasRef.nativeElement;
+    const rect = canvas.getBoundingClientRect();
+
+    // canvas is 1024×1024 internally but displayed smaller via CSS.
+    // Convert visible CSS dimensions → canvas coordinate space.
+    const cssToCanvas = canvas.width / rect.width; // canvas pixels per CSS pixel
+
+    // The container clips the canvas height (750px). Use the smaller of the
+    // displayed canvas height vs the parent container's visible height.
+    const containerHeight = canvas.parentElement?.clientHeight ?? rect.height;
+    const visibleCssH = Math.min(rect.height, containerHeight);
+
+    const centerX = (rect.width  / 2) * cssToCanvas;
+    const centerY = (visibleCssH / 2) * cssToCanvas;
+
+    this.offsetX = centerX - radarPos.x * this.mapZoom;
+    this.offsetY = centerY - radarPos.y * this.mapZoom;
+  }
+
   private drawRadar(): void {
     if (!this.radarImageLoaded) return;
+
+    // Auto-center on followed player before drawing
+    if (this.followedPlayerId) {
+      this.centerOnFollowedPlayer();
+    }
 
     const ctx = this.ctx;
     const canvas = this.canvasRef.nativeElement;
@@ -630,6 +719,37 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
           ctx.beginPath();
           ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
           ctx.fill();
+        }
+
+        // Bomba u hráče – vykreslení ikonky bomby uprostřed kruhu
+        if (pp.hasBomb) {
+          const bombIcon = this.weaponIcons.get('Bomb');
+          if (bombIcon && bombIcon.img && bombIcon.img.complete) {
+            const maxSize = (playerRadius + 5) * 1.4;
+            const scale = Math.min(maxSize / bombIcon.width, maxSize / bombIcon.height);
+            const drawWidth  = Math.round(bombIcon.width  * scale);
+            const drawHeight = Math.round(bombIcon.height * scale);
+
+            // Offscreen canvas pro přebarvení na červeno-oranžovou
+            const offCanvas = document.createElement('canvas');
+            offCanvas.width  = drawWidth;
+            offCanvas.height = drawHeight;
+            const offCtx = offCanvas.getContext('2d')!;
+            offCtx.drawImage(bombIcon.img, 0, 0, drawWidth, drawHeight);
+
+            const imageData = offCtx.getImageData(0, 0, drawWidth, drawHeight);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+              if (data[i + 3] > 0) {
+                data[i]     = 255; // R
+                data[i + 1] = 80;  // G
+                data[i + 2] = 20;  // B
+              }
+            }
+            offCtx.putImageData(imageData, 0, 0);
+
+            ctx.drawImage(offCanvas, radarPos.x - drawWidth / 2, radarPos.y - drawHeight / 2);
+          }
         }
 
         // Progress planting / defusing

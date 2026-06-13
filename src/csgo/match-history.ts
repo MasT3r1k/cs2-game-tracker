@@ -20,24 +20,34 @@ const getNextMatchCode = async (
 ): Promise<string> => {
   if (!steamAPI) throw new Error('Need Steam API key to fetch match history');
 
-  const resp = await shareCodeQueue.add(
-    async () => {
-      console.trace({ lastShareCode }, 'Fetching next share code');
-      return axios.get<MatchHistoryResponse>(
-        'https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1',
-        {
-          params: {
-            key: steamAPI,
-            steamid: steamId,
-            steamidkey: authCode,
-            knowncode: lastShareCode,
+  try {
+    const resp = await shareCodeQueue.add(
+      async () => {
+        return axios.get<MatchHistoryResponse>(
+          'https://api.steampowered.com/ICSGOPlayers_730/GetNextMatchSharingCode/v1',
+          {
+            params: {
+              key: steamAPI,
+              steamid: steamId,
+              steamidkey: authCode,
+              knowncode: lastShareCode,
+            },
+            validateStatus: (status) => (status >= 200 && status < 300) || status === 412
           },
-        },
-      );
-    },
-    { throwOnTimeout: true },
-  );
-  return resp.data.result.nextcode;
+        );
+      },
+      { throwOnTimeout: true },
+    );
+    if (resp.status === 412) {
+      return 'n/a';
+    }
+    return resp.data.result.nextcode;
+  } catch (err: any) {
+    if (axios.isAxiosError(err) && err.response?.status === 412) {
+      return 'n/a';
+    }
+    throw err;
+  }
 };
 
 export const getAllNewMatchCodes = async (

@@ -1,0 +1,537 @@
+/* ============================================================
+   Scoreboard – Liquid Glass
+   ============================================================ */
+
+/* ============================================================
+   Match Hero Header
+   ============================================================ */
+
+.modern-header {
+    position: relative;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    min-height: 165px;
+    display: flex;
+    margin-bottom: 24px;
+
+    /* Glass frame */
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow-lg), var(--glass-shadow-inset);
+}
+
+/* Map image overlay – liquid glass depth */
+.header-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        100deg,
+        rgba(5, 8, 15, 0.94) 0%,
+        rgba(5, 8, 15, 0.78) 40%,
+        rgba(5, 8, 15, 0.45) 100%
+    );
+    backdrop-filter: blur(2px);
+    z-index: 1;
+}
+
+/* Specular surface glint across hero */
+.modern-header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), rgba(0,200,255,0.5), transparent);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.modern-header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.06) 0%,
+        transparent 40%
+    );
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+.header-content {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 24px 28px;
+    gap: 20px;
+}
+
+.header-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.map-name-big {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 34px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.5px;
+    line-height: 1;
+    background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(0,200,255,0.85) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 2px 12px rgba(0,0,0,0.4));
+}
+
+.match-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.match-meta .dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+}
+
+.header-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 2;
+    gap: 10px;
+}
+
+/* Score widget – deep glass pill */
+.main-score {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 28px;
+    border-radius: var(--radius-xl);
+
+    background: rgba(5, 8, 15, 0.55);
+    backdrop-filter: var(--blur-lg);
+    -webkit-backdrop-filter: var(--blur-lg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.18),
+        inset 0 -1px 0 rgba(255,255,255,0.05),
+        0 8px 28px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Score widget top glint */
+.main-score::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    pointer-events: none;
+}
+
+.main-score .team { display: flex; align-items: center; gap: 10px; }
+.main-score .team.mine { flex-direction: row; }
+
+.main-score .team .name {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+}
+
+.main-score .team .score {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 44px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.95);
+    letter-spacing: -3px;
+    line-height: 1;
+    text-shadow: 0 0 24px rgba(59,130,246,0.4);
+}
+
+.main-score .separator {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+}
+
+/* Half scores – glass pill */
+.halves {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.38);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: var(--blur-sm);
+    border: 1px solid var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.halves .swap-icon { width: 10px; height: 10px; opacity: 0.4; }
+
+.header-right { flex: 1; }
+
+/* ============================================================
+   Tabs (inside scoreboard) – glass pill bar
+   ============================================================ */
+
+.tabs, .stabs {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 16px;
+    gap: 3px;
+}
+
+.tabs {
+    justify-content: space-between;
+    background: var(--glass-bg-subtle);
+    backdrop-filter: var(--blur-md);
+    -webkit-backdrop-filter: var(--blur-md);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    padding: 4px 5px;
+    box-shadow: var(--glass-shadow), var(--glass-shadow-inset);
+    position: relative;
+    overflow: hidden;
+}
+
+.tabs::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, transparent 100%);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.tabs > div { display: flex; flex-direction: row; align-items: center; gap: 3px; flex-wrap: wrap; }
+
+.tabs .tab {
+    position: relative;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--text-secondary);
+    padding: 7px 12px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    background: transparent;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    z-index: 1;
+}
+
+.tab i-tabler, .tab svg {
+    width: 13px;
+    height: 13px;
+    margin-right: 5px;
+    opacity: 0.6;
+}
+
+.tabs .tab:hover {
+    color: var(--text-primary);
+    background: rgba(255,255,255,0.07);
+    border-color: var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+.tabs .tab.active {
+    color: rgba(255,255,255,0.95);
+    font-weight: 700;
+    background: rgba(59,130,246,0.2);
+    border-color: rgba(59,130,246,0.36);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(59,130,246,0.12);
+}
+
+.tabs .tab.active::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 55%);
+    pointer-events: none;
+}
+
+/* Secondary tabs (team/side) */
+.stabs {
+    margin-bottom: 20px;
+    gap: 6px;
+}
+
+.stabs .tab {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid var(--glass-border);
+
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: var(--blur-sm);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.stabs .tab span {
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+    color: var(--text-secondary);
+}
+
+.stabs .tab:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--glass-border-strong);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), var(--glass-shadow);
+}
+
+.stabs .tab:hover span { color: var(--text-primary); }
+
+.stabs .tab.active {
+    background: rgba(59,130,246,0.18);
+    border-color: rgba(59,130,246,0.38);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 0 14px rgba(59,130,246,0.12);
+}
+
+.stabs .tab.active span { color: rgba(255,255,255,0.95); }
+
+/* ============================================================
+   Match State Badge – glass pill
+   ============================================================ */
+
+.match-state {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 13px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-left: 12px;
+    backdrop-filter: var(--blur-sm);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.match-state.victory { background: rgba(52,211,153,0.14); color: var(--green); border: 1px solid rgba(52,211,153,0.28); }
+.match-state.defeat  { background: rgba(248,113,113,0.14); color: var(--red);   border: 1px solid rgba(248,113,113,0.28); }
+.match-state.draw    { background: rgba(251,191,36,0.12);  color: var(--yellow); border: 1px solid rgba(251,191,36,0.25); }
+
+/* ============================================================
+   Scoreboard Table
+   ============================================================ */
+
+.scoreboard {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+}
+
+.scoreboard > div { display: flex; flex-direction: row; }
+
+.table-header {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    overflow: hidden;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border-subtle);
+    margin-bottom: 4px;
+}
+
+.table-header > .stat,
+.table-header > .hltv {
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.table-header > .stat:hover,
+.table-header > .hltv:hover { color: var(--text-secondary); }
+
+.table-header > div { display: flex; flex-direction: row; align-items: center; }
+
+/* Table row */
+.table-row {
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    text-align: left;
+    height: 46px;
+    transition: background 0.15s ease;
+    border-radius: var(--radius-md);
+}
+
+.table-row:hover {
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.table-row > div { display: flex; flex-direction: row; align-items: center; }
+
+/* Leetify style */
+.leetify-style {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 20px;
+}
+
+.leetify-style .table-row {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 50px;
+
+    /* Glass row */
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--glass-border-subtle);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+.leetify-style .table-header {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    border: none;
+    background: transparent;
+    height: 26px;
+    margin-bottom: 6px;
+}
+
+.leetify-style .table-row:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--glass-border);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), var(--glass-shadow);
+    transform: translateX(2px);
+}
+
+/* Specular on hovered row */
+.leetify-style .table-row:hover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.leetify-style .side-indicator {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    z-index: 2;
+    border-radius: 0 2px 2px 0;
+}
+
+.leetify-style .team-players { display: flex; flex-direction: column; gap: 3px; }
+
+.leetify-style .table-header .player .left { padding-left: 10px; }
+
+/* ============================================================
+   Player Column
+   ============================================================ */
+
+.scoreboard .player {
+    flex: 0 0 260px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 20px;
+}
+
+.scoreboard .player > div { display: flex; flex-direction: row; align-items: center; }
+
+.scoreboard .player .name {
+    padding-left: 4px;
+    display: grid;
+    align-items: center;
+    gap: 6px;
+    grid-template-columns: 1fr 32px;
+    width: 130px;
+}
+
+.scoreboard .player .name span {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.scoreboard .avatar {
+    margin-right: .625rem;
+    flex-shrink: 0;
+}
+
+.scoreboard .avatar img {
+    border-radius: var(--radius);
+    height: 30px;
+    width: 30px;
+    border: 1px solid var(--glass-border);
+}
+
+/* ============================================================
+   Stat Columns
+   ============================================================ */
+
+.scoreboard .hltv { flex: 0 0 180px; }
+.scoreboard .stat { flex: 0 0 88px; font-size: 13px; font-weight: 600; }
+
+.scoreboard .stat i-tabler,
+.scoreboard .hltv i-tabler {
+    width: 10px; height: 13px;
+    margin-left: 4px;
+    opacity: 0.4;
+}

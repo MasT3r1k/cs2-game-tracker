@@ -36,7 +36,7 @@
         <div class="rounds">
             @for (round of getRounds(); track $index) {
                 @if (round.number > 0) {
-                    <div [ngClass]="{round: true, active: roundNumber.getValue() == round.number}" (click)="gotoRound(round.number)">
+                    <div class="round" [class.active]="roundNumber.getValue() == round.number" (click)="gotoRound(round.number)">
                         <div style="position: absolute;top:2px;left:2px;width:5px;height:5px;border-radius: 50%;" [style.backgroundColor]="getTeamColorFromSide(round.winnerSide)"></div>
                         {{ round.number }}
                         
@@ -160,17 +160,17 @@
     <div class="scoreboard">
         @for (team of ['A', 'B']; track $index) {
             <div class="team">
-                <div class="team-header">
+                <div class="team-header" [style.--color]="getTeamColorFromSide(getTeamSide(team))">
                     <div class="left">
                         <div class="icon">
                             <img height="36" width="36" [src]="`/assets/team_${getTeamSide(team)}.svg`" alt="">
                         </div>
                         <div class="info">
                             <div class="id">TEAM {{ team }}</div>
-                            <div class="team-name" [ngStyle]="{ color: getTeamColorFromSide(getTeamSide(team)) }">{{ getTeamName(team) }}</div>
+                            <div class="team-name">{{ getTeamName(team) }}</div>
                         </div>
                     </div>
-                    <div class="score" [ngStyle]="{ color: getTeamColorFromSide(getTeamSide(team)), textShadow: '0px 0px 1px ' + getTeamColorFromSide(getTeamSide(team)) }">
+                    <div class="score">
                         {{ getTeamScore(team) }}
                     </div>
                 </div>
@@ -225,7 +225,27 @@
                             <div class="player-equipment">
                                 <div class="equipment-normal">
                                     @if (player.isAlive) {
-                                        <img src="/assets/weapons/" alt="">
+                                        @let inv = getPlayerInventory(player);
+                                        <div class="inventory-grid">
+                                            <div class="inv-top">
+                                                @if (inv.primary) {
+                                                    <img [src]="getWeaponIcon(inv.primary)" [class.active-weapon]="player.activeWeaponName === inv.primary" class="inv-primary" alt="">
+                                                }
+                                                @if (inv.secondary) {
+                                                    <img [src]="getWeaponIcon(inv.secondary)" [class.active-weapon]="player.activeWeaponName === inv.secondary" class="inv-secondary" alt="">
+                                                }
+                                            </div>
+                                            <div class="inv-bottom">
+                                                @for (grenade of inv.grenades; track $index) {
+                                                    <img [src]="getWeaponIcon(grenade)" [class.active-weapon]="player.activeWeaponName === grenade" class="inv-grenade" alt="">
+                                                }
+                                                @for (eq of inv.equipment; track $index) {
+                                                    @if (getWeaponIcon(eq)) {
+                                                        <img [src]="getWeaponIcon(eq)" [class.active-weapon]="player.activeWeaponName === eq" class="inv-equipment" alt="">
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
                                     } @else {
                                         <div class="dead">
                                             {{ l.s('player.dead').toUpperCase() }}
@@ -237,7 +257,17 @@
                                         <div class="kda-numbers">{{ getPlayerKDA(player.steamId) }}</div>
                                         <div class="kda-text">K / D / A</div>
                                     </div>
-                                    <i-tabler name="eye" style="width: 20px; height: 20px; opacity: 0.8;"></i-tabler>
+                                    <button
+                                        class="follow-btn"
+                                        [class.follow-btn--active]="followedPlayerId === player.steamId"
+                                        (click)="toggleFollowPlayer(player.steamId)"
+                                        [title]="followedPlayerId === player.steamId ? 'Přestat sledovat' : 'Sledovat hráče'"
+                                    >
+                                        <i-tabler
+                                            [name]="followedPlayerId === player.steamId ? 'eye-filled' : 'eye'"
+                                            style="width: 18px; height: 18px;"
+                                        ></i-tabler>
+                                    </button>
                                 </div>
                             </div>
                         </div>
