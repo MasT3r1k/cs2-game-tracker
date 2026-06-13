@@ -3,7 +3,6 @@ dashboard/node_modules
 .git
 .env
 demos
-data
 *.dem
 *.json
 !package.json
