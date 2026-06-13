@@ -286,8 +286,8 @@ passport.deserializeUser((obj: Express.User, done) => {
 
 passport.use(new SteamStrategy(
   {
-    returnURL: 'http://localhost:3000/auth/steam/return',
-    realm: 'http://localhost:3000/',
+    returnURL: 'https://flex.scipak.eu/auth/steam/return',
+    realm: 'https://flex.scipak.eu/',
     apiKey: getSteamAPIKey()
   },
   (identifier: string, profile: any, done) => {
@@ -314,7 +314,7 @@ export const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut
 // Express konfigurace
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
-app.use(cors({ origin: ['http://localhost:3000'], credentials: true }));
+app.use(cors({ origin: ['https://flex.scipak.eu'], credentials: true }));
 
 app.use(
   session({
@@ -418,7 +418,7 @@ app.get(
   '/auth/steam/return',
   passport.authenticate('steam', { failureRedirect: '/' }),
   (_req: Request, res: Response) => {
-    res.redirect('http://localhost:4200/dashboard');
+    res.redirect('https://flex.scipak.eu/dashboard');
   }
 );
 
