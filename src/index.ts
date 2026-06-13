@@ -334,7 +334,7 @@ app.get('/', (req: Request, res: Response) => {
   res.send({ user: req.user ?? null });
 });
 
-app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
+app.get('/api/account', ensureAuthenticated, async(req: Request, res: Response) => {
   const user = await Database("SELECT users.*, ranks.rank_type FROM users LEFT JOIN ranks ON ranks.rank_id = users.rank_id WHERE steam_id = ? LIMIT 1", [(req.user as any).id]);
 
   const app = {
@@ -361,7 +361,7 @@ app.get('/account', ensureAuthenticated, async(req: Request, res: Response) => {
   });
 });
 
-app.get('/logout', (req: Request, res: Response) => {
+app.get('/api/logout', (req: Request, res: Response) => {
   req.logout((err) => {
     if (err) console.error(err);
     res.send({ message: 'Logged out' });
@@ -988,6 +988,10 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
   }
 });
 
+
+app.get('*', (req: Request, res: Response) => {
+  res.sendFile(path.join(__dirname, '../../public/index.html'));
+});
 
 app.listen(3000, () => {
   console.log('[!] Express spuštěn na portu: 3000');

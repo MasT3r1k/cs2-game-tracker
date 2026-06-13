@@ -137,7 +137,7 @@ export class User {
     }
 
     public loadUser() {
-        this.http.get<{user: UserAPI}>(AppConfig.API_URL + '/account', { withCredentials: true }).subscribe((data: {user: UserAPI}) => {
+        this.http.get<{user: UserAPI}>(AppConfig.API_URL + '/api/account', { withCredentials: true }).subscribe((data: {user: UserAPI}) => {
             if (data.user == null) {
                 this.setAuthState(false);
                 return;
@@ -187,7 +187,7 @@ export class User {
     }
 
     public logout(): void {
-        this.http.get(AppConfig.API_URL + '/logout', { withCredentials: true }).subscribe(() => {
+        this.http.get(AppConfig.API_URL + '/api/logout', { withCredentials: true }).subscribe(() => {
             this.router.navigate(['/']);
             this.user = null;
             this.setAuthState(false);
