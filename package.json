@@ -8,6 +8,7 @@
   "dependencies": {
     "@akiver/cs-demo-analyzer": "^1.10.0",
     "@passport-next/passport-openid": "^1.0.0",
+    "@types/socket.io": "^3.0.1",
     "axios": "^1.10.0",
     "bluebird": "^3.7.2",
     "cheerio": "^1.1.0",
@@ -27,6 +28,7 @@
     "p-timeout": "^6.1.4",
     "passport-steam": "^1.0.18",
     "puppeteer": "^24.12.1",
+    "socket.io": "^4.8.3",
     "steam": "^1.4.1",
     "steam-totp": "^2.1.2",
     "steam-user": "^5.2.3",

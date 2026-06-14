@@ -12,6 +12,8 @@ import express, { Request, Response, NextFunction } from 'express';
 import session from 'express-session';
 import passport from 'passport';
 import cors from 'cors';
+import { createServer } from 'http';
+import { Server as SocketIOServer } from 'socket.io';
 import { Strategy as SteamStrategy } from 'passport-steam';
 import promiseTimeout from 'p-timeout';
 import NodeCache from 'node-cache';
@@ -50,6 +52,7 @@ import { loadUsers } from './functions/load_users';
 import { getSteamAPIKey } from './functions/get_steam_api';
 import { getRank } from './functions/get_rank_limits';
 import { scheduleMatchSync } from './csgo/match-queue';
+import { enqueueLiveGameRequest, enqueueRecentGamesRequest } from './csgo/gc-queue';
 
 // import SteamTotp from 'steam-totp'; // pokud používáš 2FA
 
@@ -162,8 +165,16 @@ client.on('user', async (steamID, user) => {
     const currentGame = user.gameid;
     userGames.set(id64, currentGame);
 
+    if (previousGame !== '730' && currentGame === '730') {
+      console.log(`[GC] User ${id64} začal hrát CS2. Žádám o live game...`);
+      enqueueLiveGameRequest(csgo, id64);
+    }
+
     if (previousGame === '730' && currentGame !== '730') {
       // User stopped playing CS2
+      console.log(`[GC] User ${id64} přestal hrát CS2. Žádám o recent games...`);
+      enqueueRecentGamesRequest(csgo, id64);
+
       console.log(`[Sync] User ${id64} stopped playing CS2. Scheduling match sync in 1 minute.`);
       if (userSyncTimeouts.has(id64)) {
         clearTimeout(userSyncTimeouts.get(id64));
@@ -319,6 +330,20 @@ passport.use(new SteamStrategy(
 ));
 
 const app = express();
+export const server = createServer(app);
+export const io = new SocketIOServer(server, {
+  cors: {
+    origin: FRONTEND_URL,
+    methods: ["GET", "POST"]
+  }
+});
+
+io.on('connection', (socket) => {
+  console.log(`[WebSocket] Nový klient připojen: ${socket.id}`);
+  socket.on('disconnect', () => {
+    console.log(`[WebSocket] Klient odpojen: ${socket.id}`);
+  });
+});
 let csgo: GlobalOffensive;
 export const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut)
 
@@ -464,6 +489,77 @@ app.get('/api/csgo/:steamid', ensureAuthenticated, async (req: Request, res: Res
   } catch (err) {
     console.error('Chyba při získávání informací o uživateli:', err);
     res.status(500).json({ user: null, error: 'Chyba při získávání informací o uživateli' });
+  }
+});
+
+app.get('/api/csgo/:steamid/recent-games', ensureAuthenticated, async (req: Request, res: Response) => {
+  if (!csgo) {
+    return res.status(503).json({ error: 'CS:GO client is not initialized', code: 'csgo_not_initialized' });
+  }
+
+  const steamId = req.params.steamid;
+
+  if (!steamId || !/^\d{17}$/.test(steamId)) {
+    return res.status(400).json({ error: 'Neplatné nebo chybějící SteamID' });
+  }
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        csgo.removeListener('matchList', onMatchList);
+        reject(new Error('Timeout při čekání na odpověď ze serveru'));
+      }, 15000);
+
+      const onMatchList = (matches: any[]) => {
+        clearTimeout(timeout);
+        csgo.removeListener('matchList', onMatchList);
+        resolve(matches);
+      };
+
+      csgo.on('matchList', onMatchList);
+      enqueueRecentGamesRequest(csgo, steamId);
+    });
+
+    res.status(200).json({ matches: result });
+  } catch (err: any) {
+    console.error('Chyba při získávání nedávných her:', err);
+    res.status(500).json({ error: err.message || 'Chyba při získávání nedávných her' });
+  }
+});
+
+app.get('/api/csgo/:steamid/live-game', ensureAuthenticated, async (req: Request, res: Response) => {
+  if (!csgo) {
+    return res.status(503).json({ error: 'CS:GO client is not initialized', code: 'csgo_not_initialized' });
+  }
+
+  const steamId = req.params.steamid;
+
+  if (!steamId || !/^\d{17}$/.test(steamId)) {
+    return res.status(400).json({ error: 'Neplatné nebo chybějící SteamID' });
+  }
+
+  try {
+    const result = await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => {
+        csgo.removeListener('matchList', onMatchList);
+        reject(new Error('Timeout při čekání na odpověď ze serveru'));
+      }, 15000);
+
+      const onMatchList = (matches: any[]) => {
+        clearTimeout(timeout);
+        csgo.removeListener('matchList', onMatchList);
+        resolve(matches);
+      };
+
+      csgo.on('matchList', onMatchList);
+      
+      enqueueLiveGameRequest(csgo, steamId);
+    });
+
+    res.status(200).json({ liveGame: result });
+  } catch (err: any) {
+    console.error('Chyba při získávání aktivní hry:', err);
+    res.status(500).json({ error: err.message || 'Chyba při získávání aktivní hry' });
   }
 });
 
@@ -1145,8 +1241,8 @@ app.get('*', (req: Request, res: Response) => {
   res.sendFile(path.join(__dirname, '../../public/index.html'));
 });
 
-app.listen(3000, () => {
-  console.log('[!] Express spuštěn na portu: 3000');
+server.listen(3000, () => {
+  console.log('[!] Express & WebSocket spuštěn na portu: 3000');
 });
 
 // Middleware ověřující přihlášení

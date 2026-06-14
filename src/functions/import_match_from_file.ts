@@ -1,4 +1,5 @@
 import { Database, withTransaction } from '../database';
+import { io } from '../index';
 const BATCH_SIZE = 1000;
 
 export async function importMatchFromFile(match: { matchId: string, type: string, sharecode: string }, data: any): Promise<void> {
@@ -1055,6 +1056,11 @@ export async function importMatchFromFile(match: { matchId: string, type: string
     data = undefined;
     playerIds = {};
     });
+
+    if (io) {
+      io.emit('new_match_imported', { matchId: match.matchId, type: match.type });
+    }
+
   } catch(err) {
     console.error('Failed import match to database');
   }

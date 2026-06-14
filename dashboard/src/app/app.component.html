@@ -1,1 +1,7 @@
 <router-outlet></router-outlet>
+
+<div class="toast-container" *ngIf="toasts.length > 0">
+  <div class="toast" *ngFor="let toast of toasts">
+    {{ toast }}
+  </div>
+</div>
