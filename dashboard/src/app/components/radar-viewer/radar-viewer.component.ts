@@ -451,7 +451,9 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       this.drawRadar();
       return;
     }
-    this.ngAfterViewInit();
+    if (this.canvasRef?.nativeElement) {
+      this.ngAfterViewInit();
+    }
   }
 
   public registerActions(): void {

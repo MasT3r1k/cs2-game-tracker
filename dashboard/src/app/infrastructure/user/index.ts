@@ -140,9 +140,9 @@ export class User {
     }
 
     public loadUser() {
-        this.http.get<{user: UserAPI, appName?: string}>(AppConfig.API_URL + '/api/account', { withCredentials: true }).subscribe((data) => {
-            if (data.appName) {
-                this.appName = data.appName;
+        this.http.get<{user: UserAPI, app: { name: string }}>(AppConfig.API_URL + '/api/account', { withCredentials: true }).subscribe((data) => {
+            if (data.app) {
+                this.appName = data.app.name;
                 this.titleService.setTitle(this.appName);
             }
             

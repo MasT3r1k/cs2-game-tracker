@@ -41,6 +41,18 @@ export class ClutchesComponent implements OnInit {
   public allPlayers: PlayerStats[] = [];
 
   public activeClutchRound: number | null = null;
+  public activeClutch: any = null;
+  public showOutro: boolean = false;
+  private clipStopInterval: any;
+
+  public clipSettings = {
+    preSeconds: 3,
+    postSeconds: 2
+  };
+
+  ngOnDestroy() {
+    if (this.clipStopInterval) clearInterval(this.clipStopInterval);
+  }
 
   get playerOptions(): DropdownOption[] {
     const opts = this.allPlayers.map(p => ({
@@ -153,13 +165,38 @@ export class ClutchesComponent implements OnInit {
 
   public playClutch(clutch: any) {
     this.activeClutchRound = clutch.roundNumber;
+    this.activeClutch = clutch;
+    this.showOutro = false;
+    
     if (this.radarViewer) {
+      if (this.clipStopInterval) clearInterval(this.clipStopInterval);
+      
       this.radarViewer.is_playing = false;
       this.radarViewer.loadRoundInfo(clutch.roundNumber, false, () => {
         this.radarViewer.roundNumber.next(clutch.roundNumber);
-        // Start precisely at the clutch frame/tick
-        this.radarViewer.tick = clutch.tick;
+        
+        const tickrate = this.matchData?.tickrate || 64;
+        const preTick = Math.floor(tickrate * this.clipSettings.preSeconds);
+        const postTick = Math.floor(tickrate * this.clipSettings.postSeconds);
+        
+        this.radarViewer.tick = Math.max(0, clutch.tick - preTick);
+        
+        const round = this.matchData?.rounds.find((r: any) => r.number === clutch.roundNumber);
+        const endTick = round ? round.endTick + postTick : clutch.tick + Math.floor(tickrate * 15);
+        
         this.radarViewer.registerActions();
+        
+        this.radarViewer.is_playing = true;
+        this.radarViewer.mapZoom = 1.2;
+        this.radarViewer.followedPlayerId = clutch.clutcherSteamId.toString();
+        
+        this.clipStopInterval = setInterval(() => {
+          if (this.radarViewer.tick >= endTick && this.radarViewer.is_playing) {
+            this.radarViewer.is_playing = false;
+            this.showOutro = true;
+            clearInterval(this.clipStopInterval);
+          }
+        }, 100);
       });
     }
   }

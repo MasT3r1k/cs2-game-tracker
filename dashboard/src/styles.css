@@ -2,7 +2,7 @@
 
 :root {
     --bg-main: #20242a;
-    --bg-secondary: rgba(5, 8, 15, 0.5);
+    --bg-secondary: rgb(19, 22, 29);
     --bg-hover: rgb(49, 56, 64);
     --bg-object: rgb(37, 42, 49);
     --bg-modal: rgb(20, 23, 27);

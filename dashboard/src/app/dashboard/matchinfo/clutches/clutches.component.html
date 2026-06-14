@@ -163,10 +163,21 @@
             @if (matchData) {
                 <app-radar-viewer #radarViewer [game]="matchData" [isMiniClip]="true"></app-radar-viewer>
                 
-                @if (activeClutchRound !== null && radarViewer && !radarViewer.is_playing) {
-                    <div class="play-overlay" (click)="radarViewer.is_playing = true">
-                        <div class="play-button-bg">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="white" stroke="transparent" class="giant-play"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z" /></svg>
+                @if (showOutro && activeClutch !== null) {
+                    <div class="outro-overlay">
+                        <div class="outro-bg-blur"></div>
+                        <div class="outro-content">
+                            <h2 class="outro-title" [style.color]="activeClutch.hasWon ? '#4ade80' : '#f87171'">
+                                {{ activeClutch.hasWon ? 'CLUTCH WON' : 'CLUTCH LOST' }}
+                            </h2>
+                            <div class="outro-actions">
+                                <button class="share-btn-large" (click)="shareClutch()">
+                                    <i-tabler name="share" class="share-icon"></i-tabler> <span>Share clutch</span>
+                                </button>
+                                <button class="replay-btn" (click)="playClutch(activeClutch)">
+                                    <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>Replay Clip</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 }

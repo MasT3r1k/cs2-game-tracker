@@ -861,7 +861,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, damages] = await Promise.all([
+  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, damagesSum, damagesAll] = await Promise.all([
     Database(
       "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `match_teams` WHERE match_teams.m_team_id IN (?,?)",
       [match.teamA, match.teamB]
@@ -894,6 +894,11 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
     Database(
       "SELECT victimSteamId, SUM(healthDamage) AS totalDamage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
       [matchId]
+    ),
+    // Celá tabulka pro hit distribution:
+    Database(
+      "SELECT * FROM match_damages WHERE match_id = ?",
+      [matchId]
     )
   ]);
 
@@ -921,7 +926,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   })
 
   const playerTakenDamageMap: Record<string, number> = {};
-  damages.forEach((d: any) => {
+  damagesSum.forEach((d: any) => {
     if (!playerTakenDamageMap[d.victimSteamId]) playerTakenDamageMap[d.victimSteamId] = 0;
     playerTakenDamageMap[d.victimSteamId] += Number(d.totalDamage);
   });
@@ -937,6 +942,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   match.rounds = rounds.map((r: any) => parseRound(r));       // Rounds
   match.clutches = clutches.map((c: any) => parseClutch(c));  // Clutches
   match.bombsPlanted = bombsPlanted.map((b: any) => parseBombplant(b)); // Bombs planted
+  match.damages = damagesAll; // Damages for hit distribution
 
   const [
     bombsDefused, bombsExploded, bombsPlantStart, bombsDefuseStart, 

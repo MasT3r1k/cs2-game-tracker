@@ -719,3 +719,89 @@ input::placeholder {
 .dropdown-footer:hover {
     color: var(--primary);
 }
+
+/* Sidebar Ad */
+.sidebar-ad {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius-lg, 12px);
+    background: linear-gradient(135deg, rgba(255, 187, 0, 0.1) 0%, rgba(255, 140, 0, 0.05) 100%);
+    border: 1px solid rgba(255, 187, 0, 0.2);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar-ad:hover {
+    background: linear-gradient(135deg, rgba(255, 187, 0, 0.15) 0%, rgba(255, 140, 0, 0.1) 100%);
+    border-color: rgba(255, 187, 0, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255, 140, 0, 0.15);
+}
+
+.sidebar-ad::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 50%; height: 100%;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: skewX(-20deg);
+    animation: adShimmer 3s infinite;
+}
+
+@keyframes adShimmer {
+    0% { left: -100%; }
+    100% { left: 200%; }
+}
+
+.sidebar-ad .ad-badge {
+    font-size: 9px;
+    font-weight: 800;
+    color: #ff9e00;
+    background: rgba(255, 158, 0, 0.15);
+    padding: 2px 6px;
+    border-radius: 4px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-ad .ad-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sidebar-ad .ad-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffb703;
+    font-family: 'Space Grotesk', sans-serif;
+    letter-spacing: 0.5px;
+}
+
+.sidebar-ad .ad-desc {
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.sidebar-ad .ad-icon {
+    margin-left: auto;
+    color: #ffb703;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+    width: 18px;
+    height: 18px;
+}
+
+.sidebar-ad:hover .ad-icon {
+    opacity: 1;
+    transform: translateX(0);
+}

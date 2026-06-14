@@ -1,91 +1,399 @@
 .weapons-container {
     padding: 24px;
     color: #fff;
-}
-
-h2 {
-    margin: 0 0 24px 0;
-    font-size: 20px;
-}
-
-.weapons-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 20px;
-}
-
-.weapon-card {
+    height: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    overflow-x: hidden;
+}
+
+.weapons-layout {
+    display: flex;
+    gap: 24px;
+    height: 100%;
+}
+
+/* Left Sidebar - Weapons List */
+.weapons-sidebar {
+    width: 280px;
     background: rgba(37, 42, 49, 0.6);
     backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.05);
     border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.sidebar-header {
     padding: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar-header h2 {
+    margin: 0;
+    font-size: 18px;
+}
+
+.weapons-list {
+    flex-grow: 1;
+    overflow-y: auto;
+}
+
+.weapon-list-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
     gap: 16px;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.02);
 }
 
-.weapon-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+.weapon-list-item:hover {
+    background: rgba(255, 255, 255, 0.05);
 }
 
-.weapon-icon-container {
+.weapon-list-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    border-left: 3px solid #f87171;
+}
+
+.weapon-icon-wrap {
+    width: 60px;
+    height: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.weapon-img {
+    max-width: 100%;
+    max-height: 100%;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)) invert(1);
+}
+
+.weapon-fallback {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+.weapon-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.weapon-name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.weapon-kills {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+}
+
+
+/* Right Column - Weapon Detail */
+.weapon-detail {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+}
+
+.card {
+    background: rgba(37, 42, 49, 0.6);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    position: relative;
+    z-index: 10;
+}
+
+.header-icon-wrap {
+    width: 120px;
     height: 80px;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 10px;
-    width: 100%;
     background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
     border-radius: 8px;
 }
 
-.weapon-icon {
+.detail-weapon-img {
     max-width: 100%;
     max-height: 100%;
     filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)) invert(1);
 }
 
-.weapon-name-fallback {
-    font-weight: 700;
-    font-size: 18px;
+.header-info h2 {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    text-transform: capitalize;
+}
+
+.header-stats {
+    display: flex;
+    gap: 24px;
+}
+
+.stat .label {
+    font-size: 12px;
     color: rgba(255,255,255,0.5);
     text-transform: uppercase;
 }
 
-.weapon-stats {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    border-top: 1px solid rgba(255,255,255,0.05);
-    padding-top: 16px;
+.stat .val {
+    font-size: 16px;
+    font-weight: bold;
+    margin-left: 8px;
 }
 
-.weapon-stat {
+.player-filter {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.filter-label {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+}
+
+.player-filter ::ng-deep .dropdown-panel {
+    right: 0;
+    left: auto;
+}
+
+.detail-content {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 20px;
+    flex-grow: 1;
+}
+
+/* Hits Section */
+.hits-section h3 {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    text-align: center;
+}
+
+.hits-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.hits-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+}
+
+.hit-stat {
+    background: rgba(255,255,255,0.05);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hit-stat .value {
+    font-weight: bold;
+    color: #fff;
+    font-size: 14px;
+}
+
+.hits-svg {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+/* Kills Section */
+.kills-section {
     display: flex;
     flex-direction: column;
 }
 
-.weapon-stat .label {
+.kills-section h3 {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+}
+
+.kills-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    height: 100%;
+}
+
+.kills-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 500px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+.kill-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.kill-item:hover {
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.1);
+}
+
+.kill-item.active {
+    background: rgba(255,255,255,0.1);
+    border-color: #f87171;
+}
+
+.kill-players {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.killer, .victim {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    width: 40%;
+}
+
+.killer { justify-content: flex-end; text-align: right; }
+.victim { justify-content: flex-start; }
+
+.avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+}
+
+.kill-weapon-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 20%;
+}
+
+.tiny-weapon {
+    height: 16px;
+    filter: invert(1);
+    opacity: 0.7;
+}
+
+.hs-icon {
+    color: #f87171;
+    width: 14px;
+    height: 14px;
+}
+
+.kill-round {
+    text-align: center;
     font-size: 11px;
     color: rgba(255,255,255,0.4);
     text-transform: uppercase;
 }
 
-.weapon-stat .value {
-    font-size: 18px;
-    font-weight: 700;
+/* Radar Clip Viewer */
+.clip-viewer {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #111;
+    aspect-ratio: 1;
 }
 
-.weapon-stat.hs-stat {
-    align-items: flex-end;
+.clip-viewer.unselected {
+    filter: grayscale(100%) opacity(50%);
 }
 
-.weapon-stat.hs-stat .value {
-    color: #f87171;
+.select-clip-overlay, .play-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10;
+}
+
+.select-clip-overlay {
+    background: rgba(0,0,0,0.6);
+}
+
+.play-overlay {
+    background: rgba(0,0,0,0.3);
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.play-overlay:hover {
+    background: rgba(0,0,0,0.1);
+}
+
+.play-button-bg {
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 50%;
+    width: 64px;
+    height: 64px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(4px);
+    transition: transform 0.2s;
+}
+
+.play-overlay:hover .play-button-bg {
+    transform: scale(1.1);
+}
+
+.placeholder-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 20px;
+}
+
+.movie-icon {
+    width: 48px;
+    height: 48px;
+    opacity: 0.5;
 }
 
 .empty-state {
@@ -94,4 +402,168 @@ h2 {
     color: rgba(255, 255, 255, 0.5);
     background: rgba(37, 42, 49, 0.6);
     border-radius: 12px;
+}
+
+/* Custom Scrollbar for list */
+.weapons-list::-webkit-scrollbar,
+.kills-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.weapons-list::-webkit-scrollbar-track,
+.kills-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.weapons-list::-webkit-scrollbar-thumb,
+.kills-list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+}
+
+.weapons-list::-webkit-scrollbar-thumb:hover,
+.kills-list::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* Clip Outro Animation */
+.outro-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    overflow: hidden;
+}
+
+.outro-bg-blur {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 15, 20, 0.75);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    animation: fadeInBlur 0.5s ease forwards;
+}
+
+.outro-content {
+    position: relative;
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+    animation: slideUpFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation-delay: 0.2s;
+}
+
+.outro-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #f87171;
+    text-transform: uppercase;
+    margin: 0;
+    text-shadow: 0 0 20px rgba(248, 113, 113, 0.5);
+    opacity: 0;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    animation-delay: 0.4s;
+}
+
+.outro-players {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 16px 32px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.outro-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+}
+
+.outro-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.outro-weapon-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0 16px;
+}
+
+.outro-weapon {
+    height: 32px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)) invert(1);
+}
+
+.outro-hs {
+    color: #f87171;
+    width: 24px;
+    height: 24px;
+    animation: pulseHs 1s infinite alternate;
+}
+
+.replay-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards;
+    animation-delay: 0.8s;
+}
+
+.replay-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+}
+
+@keyframes fadeInBlur {
+    from { opacity: 0; backdrop-filter: blur(0px); }
+    to { opacity: 1; backdrop-filter: blur(8px); }
+}
+
+@keyframes slideUpFadeIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes popIn {
+    0% { opacity: 0; transform: scale(0.8); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulseHs {
+    from { filter: drop-shadow(0 0 4px rgba(248,113,113,0.4)); }
+    to { filter: drop-shadow(0 0 12px rgba(248,113,113,0.8)); transform: scale(1.1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
