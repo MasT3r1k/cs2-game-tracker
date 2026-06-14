@@ -5,6 +5,7 @@ import { UserAPI, MatchesAPI } from "./index.d";
 import { BehaviorSubject, Observable } from "rxjs";
 import { Router } from "@angular/router";
 import { MatchData, PlayerStats, MatchPlayersSort } from "../../dashboard/home/types";
+import { Title } from '@angular/platform-browser';
 export type { UserAPI, MatchesAPI }
 
 export enum playerColors {
@@ -22,8 +23,10 @@ export class User {
     public matches = new BehaviorSubject<string[]>([]);
     public matchData = new BehaviorSubject<Record<string, MatchData>>({});
     public match_id: string | null = null;
+    public appName: string = 'TRACKER.NAPICU.EU';
     private http = inject(HttpClient);
     private router = inject(Router);
+    private titleService = inject(Title);
     private authState$ = new BehaviorSubject<boolean | 'offline' | null>(null);
 
     constructor() {
@@ -137,7 +140,12 @@ export class User {
     }
 
     public loadUser() {
-        this.http.get<{user: UserAPI}>(AppConfig.API_URL + '/api/account', { withCredentials: true }).subscribe((data: {user: UserAPI}) => {
+        this.http.get<{user: UserAPI, appName?: string}>(AppConfig.API_URL + '/api/account', { withCredentials: true }).subscribe((data) => {
+            if (data.appName) {
+                this.appName = data.appName;
+                this.titleService.setTitle(this.appName);
+            }
+            
             if (data.user == null) {
                 this.setAuthState(false);
                 return;

@@ -1,5 +1,8 @@
 <div style="display: flex;flex-direction: row;justify-content: space-between;">
     <div style="position: relative;height: 750px;width: 100%;max-width: 1024px;overflow: hidden;">
+
+        <!-- Removed loader-overlay per user request for small skeleton instead -->
+
         <div class="replay-content">
             <div class="round-info">
                 <div class="round-number">ROUND {{ roundNumber.getValue() }}</div>
@@ -20,7 +23,21 @@
                             {{ user.getPlayerName(user.getPlayerBySteamId(kill.assisterSteamId.toString())) }}
                         </div>
                     }
-                    <svg width="40" height="24" fill="none" style="margin: auto;"><path fill="#fff" d="M31 7.365c0 .702.035 2.192-.932 2.279-.594.053-1.18.104-1.775.12-1.156.035-2.313.102-3.47.121-.628.012-1.254.018-1.881.063-.36.026-1.433-.013-1.51.478-.089.57-.04 1.162.059 1.729.043.248.16.51.16.762 0 .086-.38.55-.429.554a25.44 25.44 0 01-3.555.155c-.57-.018-1.187.033-1.75-.056l-.958-.15c-.314-.05-.441-.208-.767-.147-.488.09-.859.84-1.112 1.226-.595.91-.978 1.911-1.367 2.926a43.624 43.624 0 00-.684 1.798c-.229.637-.636 1.414-.694 2.067-.034.413-.264.71-.658.71H3.682c.02-.23.078-.444.134-.668-.611 0-1.228-.029-1.612-.59-.43-.668-.075-1.527.107-2.22v.055c.717-.935 1.332-1.954 1.983-2.936.329-.495.69-.97 1.035-1.454.333-.467.52-1.12.759-1.643.495-1.084.576-2.665-.611-3.315-.304-.165-.633-.294-.93-.459-.294-.163-.347-.586-.355-.896-.013-.585 0-1.183 0-1.779V5.38c0-.223-.192-.36-.08-.556.12-.24.662-.21.87-.234.402-.046.47-.002.66-.327.184-.313.27-.265.63-.253.377.013.43.105.491.479.017.09.31.041.387.041h21.726c.072 0 .075.015.11-.053.064-.129.234-.148.362-.187.255-.08.172-.046.362.027.18.066.106.133.327.133h.66c.224 0 .142.416.153.603L31 7.365zm-11.23 2.757H16.3c-.507 0-.665.214-.665.75 0 .255-.17 1.577.326 1.577h3.526c.403 0 .632-.178.632-.63.001-.266.18-1.697-.349-1.697z"></path></svg>
+                    @if (kill.isNoScope) {
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin: auto 4px auto auto; color: #fff;">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="22" y1="12" x2="18" y2="12"></line>
+                            <line x1="6" y1="12" x2="2" y2="12"></line>
+                            <line x1="12" y1="6" x2="12" y2="2"></line>
+                            <line x1="12" y1="22" x2="12" y2="18"></line>
+                            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+                        </svg>
+                    }
+                    @if (getWeaponIcon(kill.weaponName)) {
+                        <img [src]="getWeaponIcon(kill.weaponName)" class="kill-weapon" alt="">
+                    } @else {
+                        <span class="kill-weapon-text">{{ kill.weaponName }}</span>
+                    }
                     @if (kill.isHeadshot) {
                     <svg height="24" fill="currentColor" viewBox="0 0 32 32"><g><path d="M28.437 10.648h3.149v.861h-3.149zM27.59 9.549l1.757-1.78.611.604-1.756 1.78zM27.85 12.723l.605-.612 1.778 1.76-.605.61zM26.552 13.394l.776-.37.717 1.505-.776.37zM26.423 8.62l.897-1.406.725.463-.897 1.405zM27.299 10.939l-2.667-1.046-7.114.018c-.267-.822-1.557-2.424-1.92-2.813-.364-.387-1.284-1.21-2.375-1.742-1.09-.534-2.592-.97-4.044-1.065a9.17 9.17 0 0 0-3.608.507c-.897.315-2.203 1.041-3.246 2.203C1.283 8.164.654 10.369.654 12.888c0 1.769 1.454 5.959 1.345 7.666l-.292 2.761c-.218.945-.289 2.145-.289 2.145.447.532 1.925 2.204 3.475 3.366 1.551 1.162 3.658 2.76 5.693 2.737 2.034-.023 2.494-.436 3.365-.896.872-.461 1.042-.824 1.17-1.164.127-.339-.103-.774-.249-1.234-.144-.461.024-.872.249-1.042.223-.169.574-.533.914-.823.339-.292.702-1.042.896-1.599.193-.558.557-2.108.774-2.642.218-.532.823-1.912.993-2.398.17-.484.146-1.622-.072-2.249-.218-.627-.218-1.213-.146-1.966.073-.751.508-.994.508-2.378 0-.31-.104-.683-.304-1.057l5.978-.026 2.637-1.15zM8.491 13.291l-1.089 1.236-1.332-.97-.921.631-.582-1.696-.677-.047.073-1.066-1.623-.486v-.072l1.283-.751-.411-1.356h1.694l.243-1.26.993.437.775-1.091.485 1.042 1.478-.315.314 1.284 1.891 1.283-.944 1.066.944.993-1.43.266-.12 1.188-1.044-.316zm3.643 3.157c-.724-.062-1.574-.509-1.84-.896-.267-.387-.363-1.018 0-1.308.363-.29 1.138-.896 2.325-.774 1.188.121 1.938.881 1.889 1.481-.048.601-.461.988-.896 1.183-.437.192-1.19.339-1.478.314zm4.991 6.612s-.112.294-.291.436c-.483.388-.558.437-.848.461-.291.024-.8 0-1.09 0s-.727-.218-1.065-.389c-.339-.169-.823-.678-.921-.75-.097-.073-.351-.416-.169-.557.287-.224.727-.606 1.066-.679.338-.073.762-.193 1.313-.193.552 0 1.35-.049 1.641.096.291.146.581.484.581.655 0 .171-.217.92-.217.92zm1.477-8.573c.068.252-.28.704-.34.969-.097.436.024.703 0 .992-.023.291-.217.412-.217.412s-.218-.097-.534-.218c-.315-.121-.75-.483-.75-.775 0-.291.024-.702.315-.969.291-.266.8-.604 1.14-.63.338-.024.3-.097.386.219z" /></g></svg>
                     }
@@ -86,7 +103,21 @@
                 }
             </div>
         </div>
-        <canvas #radarCanvas width="1024" height="1024" class="radar-canvas"></canvas>
+        <canvas #radarCanvas width="1024" height="1024" class="radar-canvas" [style.opacity]="isLoading ? 0.3 : 1" style="transition: opacity 0.3s ease;"></canvas>
+        @if (isLoading) {
+            <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; z-index: 50;">
+                <svg viewBox="0 0 50 50" class="spinner-svg" style="width: 48px; height: 48px;">
+                    <circle cx="25" cy="25" r="20" fill="none" stroke-width="4" stroke="url(#spinnerGrad2)" stroke-linecap="round" stroke-dasharray="90 30"/>
+                    <defs>
+                        <linearGradient id="spinnerGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="rgba(255,255,255,0.8)"/>
+                            <stop offset="100%" stop-color="rgba(255,255,255,0.1)"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div style="color: rgba(255,255,255,0.7); font-size: 14px; font-weight: 500; letter-spacing: 0.5px;">NAČÍTÁNÍ…</div>
+            </div>
+        }
         
         @if (isMiniClip) {
             <div class="equip-dropdown">
@@ -175,102 +206,127 @@
                     </div>
                 </div>
                 <div class="players">
-                    @for(player of getPlayersByTick(tick, team);track $index) {
-                        <div class="player">
-                            @if (player.isAlive) {
-                                <div class="player-health">
-                                    <div class="circle">
-                                        <svg viewBox="0 0 39 39" style="width: 36px; height: 36px;">
-                                            <path fill="none" stroke="white" stroke-opacity="0.1" stroke-width="2" d="M19.5 2 a 18 18 0 0 1 0 36 a 18 18 0 0 1 0 -36"></path>
-                                            <path stroke-dasharray="118.09733552923255" fill="none" [attr.stroke]="getTeamColorFromSide(getTeamSide(team))" stroke-width="2" stroke-linecap="round" d="M19.5 2 a 18 18 0 0 1 0 36 a 18 18 0 0 1 0 -36" [attr.stroke-dashoffset]="118.09733552923255 - 118.09733552923255 / 100 * player.hp"></path>
-                                        </svg>
+                    @if (isLoading) {
+                        <!-- Fallback: zobraz hráče z game.players dokud nejsou tick data -->
+                        @for (player of getTeamPlayers(team === 'A' ? 'A' : 'B'); track player.steam_id) {
+                            <div class="player scoreboard-loading-player">
+                                <div class="scoreboard-loading-avatar" [class.team-t]="team === 'A'" [class.team-ct]="team === 'B'">
+                                    {{ player.name?.charAt(0)?.toUpperCase() }}
+                                </div>
+                                <div class="player-info">
+                                    <div class="player-name">
+                                        {{ player.name }}
+                                        @if (player.steam_id == user.getUser()!.id) {
+                                            <span style="opacity: .5;font-size: 12px">({{ l.s('player.you') }})</span>
+                                        }
                                     </div>
-                                    <div class="circle">
-                                        <svg viewBox="0 0 47 47" style="width: 44px; height: 44px;">
-                                            <path fill="none" stroke="white" stroke-opacity="0" stroke-width="2" d="M23.5 2 a 22 22 0 0 1 0 44 a 22 22 0 0 1 0 -44"></path>
-                                            <path [attr.stroke-dashoffset]="circleKoeficient - circleKoeficient / 100 * player.armor" stroke-dasharray="138.23007675795088" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" d="M23.5 2 a 22 22 0 0 1 0 44 a 22 22 0 0 1 0 -44"></path>
-                                        </svg>
+                                    <div class="player-money scoreboard-loading-sub">Načítání…</div>
+                                </div>
+                                <div class="player-equipment">
+                                    <div class="equipment-normal">
+                                        <div class="scoreboard-loading-bar"></div>
                                     </div>
-                                    <div class="health">{{ player.hp }}</div>
-                                    @if (player.hasBomb) {
-                                        <div class="hasBomb">
-                                            <svg width="20" height="20" fill="none"><path d="M4.918 12.066l-.233 1.986.006.001.227-1.987zm1.807-.113l.402 1.96 1.598-.329v-1.63h-2zm0-.737h2V8.699l-2.452.569.452 1.948zM4.8 8.678l.644 1.894.02-.007.02-.007-.684-1.88zm.262-.062l-.19-1.991h-.009l.2 1.99zm1.638.162l-.47 1.945 2.47.596v-2.54h-2zm0-.73h2V6.358l-1.664-.283L6.7 8.047zm-3.038 3.387l1.737-.993-.01-.018-.012-.018-1.715 1.029zm.313.343l-1.11 1.665.02.013.02.012 1.07-1.69zm.475.194l.518-1.932-.013-.003-.505 1.935zm4.498-.762h2v-2h-2v2zm-1.875 0h-2v2h2v-2zm1.875.818h-2v2h2v-2zm.825 0v2h2v-2h-2zm0-.818v-2h-2v2h2zm.437 0v2h2v-2h-2zm0-.657h2v-2h-2v2zm-.437 0h-2v2h2v-2zm0-2.58h2v-2h-2v2zm-1.032 0v-2H7.667l-.593.895 1.667 1.104zM7.073 10.49L5.405 9.386l-.332.502v.603h2zm1.875.062v2h2v-2h-2zm0-1.718h2V1.967L7.26 7.76l1.688 1.074zm-1.094 1.718L6.167 9.48 4.21 12.553h3.643v-2zm5.134-1.958h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm1.517-1.28v-2h-2v2h2zm1.281 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zm1.518-1.28h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm-3.036.236v-2h-2v2h2zm1.28 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zm1.518-1.28h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm1.517-1.28v-2h-2v2h2zm1.28 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zM4.044 5.987a1 1 0 01-.999 1v-4a3 3 0 00-3 3h4zm0 8.015V5.986h-4V14h4zm-.999-1a1 1 0 011 1h-4a3 3 0 003 3v-4zm13.913 0H3.044v4h13.913v-4zm-1 1a1 1 0 011-1v4a3 3 0 003-3h-4zm0-8.015V14h4V5.986h-4zm1 1a1 1 0 01-1-1h4a3 3 0 00-3-3v4zm-13.913 0h13.913v-4H3.044v4zm2.368 3.105c-.125 0-.212-.006-.266-.012l-.455 3.974c.237.027.48.038.721.038v-4zm.91-.097a4.51 4.51 0 01-.91.097v4c.573 0 1.145-.061 1.715-.179l-.805-3.918zm-1.597 1.222v.737h4v-.737h-4zm.787 2.181c.518 0 1.1-.102 1.665-.233l-.904-3.896c-.476.11-.704.13-.76.13v4zm-3.006-2.55c0 .407.097.858.355 1.282.256.42.603.703.937.886.608.332 1.262.382 1.714.382v-4c-.219 0-.067-.041.205.108.166.09.387.26.56.541.174.287.229.577.229.801h-4zm0-1.725v1.725h4V9.122h-4zm1.65-2.337a2.411 2.411 0 00-1.244.95c-.321.485-.406.993-.406 1.387h4c0 .165-.036.485-.259.821a1.59 1.59 0 01-.803.629L4.155 6.785zm.707-.16a3.084 3.084 0 00-.747.174l1.367 3.759a.927.927 0 01-.222.048l-.398-3.98zm.562-.022c-.178 0-.372.005-.552.022l.379 3.982.035-.002a4.14 4.14 0 01.138-.002v-4zm1.744.231a7.497 7.497 0 00-1.744-.23v4c.164 0 .425.027.805.119l.939-3.889zm-2.47 1.213v.731h4v-.73h-4zm.713 1.863c.157 0 .46.025.951.109l.673-3.943c-.583-.1-1.14-.166-1.624-.166v4zm.119-.775a.858.858 0 01-.102.375c-.095.184-.227.31-.336.382-.096.062-.142.062-.08.049.062-.014.188-.031.4-.031v-4c-.781 0-1.713.115-2.503.63-.94.611-1.38 1.583-1.38 2.595h4zm0 1.78v-1.78h-4v1.78h4zm-.154-.51c.13.217.154.413.154.51h-4c0 .499.112 1.041.416 1.549l3.43-2.058zm-.293-.29c.163.108.262.236.315.327l-3.473 1.985c.219.383.527.74.94 1.016l2.218-3.329zm-.13-.078c-.023-.006-.025-.008-.011-.003a.68.68 0 01.102.055l-2.14 3.379c.347.22.711.354 1.04.44l1.01-3.871zm.198.043a1.391 1.391 0 01-.184-.04L3.93 13.904c.243.065.496.118.754.148l.467-3.972zm3.796-.87H7.073v4h1.875v-4zm2 2.818v-.818h-4v.818h4zm-1.175-2h-.825v4h.825v-4zm-2 1.182v.818h4v-.818h-4zm2.437-2h-.437v4h.437v-4zm-2 1.343v.657h4v-.657h-4zm1.563 2h.437v-4h-.437v4zm-2-4.58v2.58h4v-2.58h-4zm.968 2h1.032v-4H8.74v4zm-.001 1.622l1.669-2.518-3.335-2.21-1.669 2.52 3.335 2.208zm.333-.385v-.72h-4v.72h4zm1.875-.657V8.835h-4v1.718h4zm-3.094 2h1.094v-4H7.854v4zM7.26 7.761L6.167 9.48l3.374 2.147 1.094-1.719L7.26 7.761zm5.728-1.166h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm3.517 2h1.281v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.719-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4zm3.518-2h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm-1.036 3.516h1.28v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.72-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4zm3.518-2h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm3.517 2h1.28v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.72-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4z" fill="#252A31"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M3.044 4.986a1 1 0 00-1 1V14a1 1 0 001 1h13.913a1 1 0 001-1V5.986a1 1 0 00-1-1H3.044zm1.874 7.08c.146.017.31.025.494.025.43 0 .867-.046 1.313-.138v-.737c-.521.12-.925.181-1.213.181-.67 0-1.006-.183-1.006-.55V9.122c0-.229.098-.377.294-.444.091-.033.179-.054.262-.062.088-.008.208-.013.363-.013.366 0 .791.059 1.275.175v-.73c-.538-.093-.967-.138-1.288-.138-1.254 0-1.881.408-1.881 1.225v1.78c0 .2.044.374.131.52a1 1 0 00.313.343c.125.08.283.144.475.194.17.046.327.077.468.094zm2.155-.856h1.875v.818h.825v-.818h.437v-.657h-.437v-2.58H8.74L7.073 10.49v.719zm1.875-2.375v1.718H7.854l1.094-1.718zm2.76-.24h1.28v1.28h-1.28v-1.28zm2.798 0h-1.28v1.28h1.28v-1.28zm.237 0h1.28v1.28h-1.28v-1.28zm-1.755 1.516h-1.28v1.28h1.28v-1.28zm.237 0h1.281v1.28h-1.28v-1.28zm2.799 0h-1.28v1.28h1.28v-1.28z" fill="#DC304F"></path></svg>
-                                        </div>
-                                    }
-                                    @if (player.armor > 0) {
-                                        <div class="hasArmor">
-                                            <svg width="20" height="20" fill="none"><path fill="#fff" stroke="#252A31" stroke-width="2" d="M9.48 16.688l.52.316.52-.316c1.098-.669 2.693-1.888 3.883-3.892 1.194-2.014 1.94-4.756 1.438-8.39a1.116 1.116 0 00-.743-.987 1.489 1.489 0 00-.741-.045l-.006.001a6.915 6.915 0 00-.466.1c-.156.035-.32.072-.501.104-.701.124-1.713.186-3.008-.339L10 3.088l-.376.152c-1.295.525-2.307.463-3.008.339a9.61 9.61 0 01-.554-.117 6.935 6.935 0 00-.413-.087h-.006a1.474 1.474 0 00-.74.044 1.116 1.116 0 00-.744.987c-.503 3.634.244 6.376 1.438 8.39 1.19 2.004 2.785 3.223 3.883 3.892z"></path></svg>
-                                        </div>
-                                    }
-                                </div>
-                            } @else {
-                                <div style="height: 40px;width: 40px; display: flex;justify-content: center;align-items: center;position:relative;">
-                                    <div style="height: 36px;width: 36px;border-radius: 50%;border: 2px solid #fff;opacity: .1;position: absolute;top: 50%;left:50%;transform: translate(-50%, -50%)"></div>
-                                    <img width="20" height="20" src="/assets/death.svg" alt="" />
-                                </div>
-                            }
-                            <div class="player-info">
-                                <div class="player-name">
-                                    {{ user.getPlayerName(player) }}
-                                    @if (player.steamId == user.getUser()!.id) {
-                                    <span style="opacity: .5;font-size: 12px">
-                                        ({{ l.s('player.you') }})
-                                    </span>
-                                    }
-                                </div>
-                                <div class="player-money">
-                                    {{ player.money }}$
                                 </div>
                             </div>
-                            <div class="player-equipment">
-                                <div class="equipment-normal">
-                                    @if (player.isAlive) {
-                                        @let inv = getPlayerInventory(player);
-                                        <div class="inventory-grid">
-                                            <div class="inv-top">
-                                                @if (inv.primary) {
-                                                    <img [src]="getWeaponIcon(inv.primary)" [class.active-weapon]="player.activeWeaponName === inv.primary" class="inv-primary" alt="">
-                                                }
-                                                @if (inv.secondary) {
-                                                    <img [src]="getWeaponIcon(inv.secondary)" [class.active-weapon]="player.activeWeaponName === inv.secondary" class="inv-secondary" alt="">
-                                                }
+                        }
+                    } @else {
+                        @for(player of getPlayersByTick(tick, team);track $index) {
+                            <div class="player">
+                                @if (player.isAlive) {
+                                    <div class="player-health">
+                                        <div class="circle">
+                                            <svg viewBox="0 0 39 39" style="width: 36px; height: 36px;">
+                                                <path fill="none" stroke="white" stroke-opacity="0.1" stroke-width="2" d="M19.5 2 a 18 18 0 0 1 0 36 a 18 18 0 0 1 0 -36"></path>
+                                                <path stroke-dasharray="118.09733552923255" fill="none" [attr.stroke]="getTeamColorFromSide(getTeamSide(team))" stroke-width="2" stroke-linecap="round" d="M19.5 2 a 18 18 0 0 1 0 36 a 18 18 0 0 1 0 -36" [attr.stroke-dashoffset]="118.09733552923255 - 118.09733552923255 / 100 * player.hp"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="circle">
+                                            <svg viewBox="0 0 47 47" style="width: 44px; height: 44px;">
+                                                <path fill="none" stroke="white" stroke-opacity="0" stroke-width="2" d="M23.5 2 a 22 22 0 0 1 0 44 a 22 22 0 0 1 0 -44"></path>
+                                                <path [attr.stroke-dashoffset]="circleKoeficient - circleKoeficient / 100 * player.armor" stroke-dasharray="138.23007675795088" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" d="M23.5 2 a 22 22 0 0 1 0 44 a 22 22 0 0 1 0 -44"></path>
+                                            </svg>
+                                        </div>
+                                        <div class="health">{{ player.hp }}</div>
+                                        @if (player.hasBomb) {
+                                            <div class="hasBomb">
+                                                <svg width="20" height="20" fill="none"><path d="M4.918 12.066l-.233 1.986.006.001.227-1.987zm1.807-.113l.402 1.96 1.598-.329v-1.63h-2zm0-.737h2V8.699l-2.452.569.452 1.948zM4.8 8.678l.644 1.894.02-.007.02-.007-.684-1.88zm.262-.062l-.19-1.991h-.009l.2 1.99zm1.638.162l-.47 1.945 2.47.596v-2.54h-2zm0-.73h2V6.358l-1.664-.283L6.7 8.047zm-3.038 3.387l1.737-.993-.01-.018-.012-.018-1.715 1.029zm.313.343l-1.11 1.665.02.013.02.012 1.07-1.69zm.475.194l.518-1.932-.013-.003-.505 1.935zm4.498-.762h2v-2h-2v2zm-1.875 0h-2v2h2v-2zm1.875.818h-2v2h2v-2zm.825 0v2h2v-2h-2zm0-.818v-2h-2v2h2zm.437 0v2h2v-2h-2zm0-.657h2v-2h-2v2zm-.437 0h-2v2h2v-2zm0-2.58h2v-2h-2v2zm-1.032 0v-2H7.667l-.593.895 1.667 1.104zM7.073 10.49L5.405 9.386l-.332.502v.603h2zm1.875.062v2h2v-2h-2zm0-1.718h2V1.967L7.26 7.76l1.688 1.074zm-1.094 1.718L6.167 9.48 4.21 12.553h3.643v-2zm5.134-1.958h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm1.517-1.28v-2h-2v2h2zm1.281 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zm1.518-1.28h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm-3.036.236v-2h-2v2h2zm1.28 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zm1.518-1.28h2v-2h-2v2zm-1.28 0v-2h-2v2h2zm1.28 1.28v2h2v-2h-2zm-1.28 0h-2v2h2v-2zm1.517-1.28v-2h-2v2h2zm1.28 0h2v-2h-2v2zm-1.28 1.28h-2v2h2v-2zm1.28 0v2h2v-2h-2zM4.044 5.987a1 1 0 01-.999 1v-4a3 3 0 00-3 3h4zm0 8.015V5.986h-4V14h4zm-.999-1a1 1 0 011 1h-4a3 3 0 003 3v-4zm13.913 0H3.044v4h13.913v-4zm-1 1a1 1 0 011-1v4a3 3 0 003-3h-4zm0-8.015V14h4V5.986h-4zm1 1a1 1 0 01-1-1h4a3 3 0 00-3-3v4zm-13.913 0h13.913v-4H3.044v4zm2.368 3.105c-.125 0-.212-.006-.266-.012l-.455 3.974c.237.027.48.038.721.038v-4zm.91-.097a4.51 4.51 0 01-.91.097v4c.573 0 1.145-.061 1.715-.179l-.805-3.918zm-1.597 1.222v.737h4v-.737h-4zm.787 2.181c.518 0 1.1-.102 1.665-.233l-.904-3.896c-.476.11-.704.13-.76.13v4zm-3.006-2.55c0 .407.097.858.355 1.282.256.42.603.703.937.886.608.332 1.262.382 1.714.382v-4c-.219 0-.067-.041.205.108.166.09.387.26.56.541.174.287.229.577.229.801h-4zm0-1.725v1.725h4V9.122h-4zm1.65-2.337a2.411 2.411 0 00-1.244.95c-.321.485-.406.993-.406 1.387h4c0 .165-.036.485-.259.821a1.59 1.59 0 01-.803.629L4.155 6.785zm.707-.16a3.084 3.084 0 00-.747.174l1.367 3.759a.927.927 0 01-.222.048l-.398-3.98zm.562-.022c-.178 0-.372.005-.552.022l.379 3.982.035-.002a4.14 4.14 0 01.138-.002v-4zm1.744.231a7.497 7.497 0 00-1.744-.23v4c.164 0 .425.027.805.119l.939-3.889zm-2.47 1.213v.731h4v-.73h-4zm.713 1.863c.157 0 .46.025.951.109l.673-3.943c-.583-.1-1.14-.166-1.624-.166v4zm.119-.775a.858.858 0 01-.102.375c-.095.184-.227.31-.336.382-.096.062-.142.062-.08.049.062-.014.188-.031.4-.031v-4c-.781 0-1.713.115-2.503.63-.94.611-1.38 1.583-1.38 2.595h4zm0 1.78v-1.78h-4v1.78h4zm-.154-.51c.13.217.154.413.154.51h-4c0 .499.112 1.041.416 1.549l3.43-2.058zm-.293-.29c.163.108.262.236.315.327l-3.473 1.985c.219.383.527.74.94 1.016l2.218-3.329zm-.13-.078c-.023-.006-.025-.008-.011-.003a.68.68 0 01.102.055l-2.14 3.379c.347.22.711.354 1.04.44l1.01-3.871zm.198.043a1.391 1.391 0 01-.184-.04L3.93 13.904c.243.065.496.118.754.148l.467-3.972zm3.796-.87H7.073v4h1.875v-4zm2 2.818v-.818h-4v.818h4zm-1.175-2h-.825v4h.825v-4zm-2 1.182v.818h4v-.818h-4zm2.437-2h-.437v4h.437v-4zm-2 1.343v.657h4v-.657h-4zm1.563 2h.437v-4h-.437v4zm-2-4.58v2.58h4v-2.58h-4zm.968 2h1.032v-4H8.74v4zm-.001 1.622l1.669-2.518-3.335-2.21-1.669 2.52 3.335 2.208zm.333-.385v-.72h-4v.72h4zm1.875-.657V8.835h-4v1.718h4zm-3.094 2h1.094v-4H7.854v4zM7.26 7.761L6.167 9.48l3.374 2.147 1.094-1.719L7.26 7.761zm5.728-1.166h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm3.517 2h1.281v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.719-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4zm3.518-2h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm-1.036 3.516h1.28v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.72-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4zm3.518-2h-1.28v4h1.28v-4zm2 3.28v-1.28h-4v1.28h4zm-3.28 2h1.28v-4h-1.28v4zm-2-3.28v1.28h4v-1.28h-4zm3.517 2h1.28v-4h-1.28v4zm2-.72v-1.28h-4v1.28h4zm-.72-2h-1.28v4h1.28v-4zm-2 .72v1.28h4v-1.28h-4z" fill="#252A31"></path><path fill-rule="evenodd" clip-rule="evenodd" d="M3.044 4.986a1 1 0 00-1 1V14a1 1 0 001 1h13.913a1 1 0 001-1V5.986a1 1 0 00-1-1H3.044zm1.874 7.08c.146.017.31.025.494.025.43 0 .867-.046 1.313-.138v-.737c-.521.12-.925.181-1.213.181-.67 0-1.006-.183-1.006-.55V9.122c0-.229.098-.377.294-.444.091-.033.179-.054.262-.062.088-.008.208-.013.363-.013.366 0 .791.059 1.275.175v-.73c-.538-.093-.967-.138-1.288-.138-1.254 0-1.881.408-1.881 1.225v1.78c0 .2.044.374.131.52a1 1 0 00.313.343c.125.08.283.144.475.194.17.046.327.077.468.094zm2.155-.856h1.875v.818h.825v-.818h.437v-.657h-.437v-2.58H8.74L7.073 10.49v.719zm1.875-2.375v1.718H7.854l1.094-1.718zm2.76-.24h1.28v1.28h-1.28v-1.28zm2.798 0h-1.28v1.28h1.28v-1.28zm.237 0h1.28v1.28h-1.28v-1.28zm-1.755 1.516h-1.28v1.28h1.28v-1.28zm.237 0h1.281v1.28h-1.28v-1.28zm2.799 0h-1.28v1.28h1.28v-1.28z" fill="#DC304F"></path></svg>
                                             </div>
-                                            <div class="inv-bottom">
-                                                @for (grenade of inv.grenades; track $index) {
-                                                    <img [src]="getWeaponIcon(grenade)" [class.active-weapon]="player.activeWeaponName === grenade" class="inv-grenade" alt="">
-                                                }
-                                                @for (eq of inv.equipment; track $index) {
-                                                    @if (getWeaponIcon(eq)) {
-                                                        <img [src]="getWeaponIcon(eq)" [class.active-weapon]="player.activeWeaponName === eq" class="inv-equipment" alt="">
+                                        }
+                                        @if (player.armor > 0) {
+                                            <div class="hasArmor">
+                                                <svg width="20" height="20" fill="none"><path fill="#fff" stroke="#252A31" stroke-width="2" d="M9.48 16.688l.52.316.52-.316c1.098-.669 2.693-1.888 3.883-3.892 1.194-2.014 1.94-4.756 1.438-8.39a1.116 1.116 0 00-.743-.987 1.489 1.489 0 00-.741-.045l-.006.001a6.915 6.915 0 00-.466.1c-.156.035-.32.072-.501.104-.701.124-1.713.186-3.008-.339L10 3.088l-.376.152c-1.295.525-2.307.463-3.008.339a9.61 9.61 0 01-.554-.117 6.935 6.935 0 00-.413-.087h-.006a1.474 1.474 0 00-.74.044 1.116 1.116 0 00-.744.987c-.503 3.634.244 6.376 1.438 8.39 1.19 2.004 2.785 3.223 3.883 3.892z"></path></svg>
+                                            </div>
+                                        }
+                                    </div>
+                                } @else {
+                                    <div style="height: 40px;width: 40px; display: flex;justify-content: center;align-items: center;position:relative;">
+                                        <div style="height: 36px;width: 36px;border-radius: 50%;border: 2px solid #fff;opacity: .1;position: absolute;top: 50%;left:50%;transform: translate(-50%, -50%)"></div>
+                                        <img width="20" height="20" src="/assets/death.svg" alt="" />
+                                    </div>
+                                }
+                                <div class="player-info">
+                                    <div class="player-name">
+                                        {{ user.getPlayerName(player) }}
+                                        @if (player.steamId == user.getUser()!.id) {
+                                        <span style="opacity: .5;font-size: 12px">
+                                            ({{ l.s('player.you') }})
+                                        </span>
+                                        }
+                                    </div>
+                                    <div class="player-money">
+                                        {{ player.money }}$
+                                    </div>
+                                </div>
+                                <div class="player-equipment">
+                                    <div class="equipment-normal">
+                                        @if (player.isAlive) {
+                                            @let inv = getPlayerInventory(player);
+                                            <div class="inventory-grid">
+                                                <div class="inv-top">
+                                                    @if (inv.primary) {
+                                                        <img [src]="getWeaponIcon(inv.primary)" [class.active-weapon]="player.activeWeaponName === inv.primary" class="inv-primary" alt="">
                                                     }
-                                                }
+                                                    @if (inv.secondary) {
+                                                        <img [src]="getWeaponIcon(inv.secondary)" [class.active-weapon]="player.activeWeaponName === inv.secondary" class="inv-secondary" alt="">
+                                                    }
+                                                </div>
+                                                <div class="inv-bottom">
+                                                    @for (grenade of inv.grenades; track $index) {
+                                                        <img [src]="getWeaponIcon(grenade)" [class.active-weapon]="player.activeWeaponName === grenade" class="inv-grenade" alt="">
+                                                    }
+                                                    @for (eq of inv.equipment; track $index) {
+                                                        @if (getWeaponIcon(eq)) {
+                                                            <img [src]="getWeaponIcon(eq)" [class.active-weapon]="player.activeWeaponName === eq" class="inv-equipment" alt="">
+                                                        }
+                                                    }
+                                                </div>
                                             </div>
-                                        </div>
-                                    } @else {
-                                        <div class="dead">
-                                            {{ l.s('player.dead').toUpperCase() }}
-                                        </div>
-                                    }
-                                </div>
-                                <div class="equipment-hover">
-                                    <div class="player-kda">
-                                        <div class="kda-numbers">{{ getPlayerKDA(player.steamId) }}</div>
-                                        <div class="kda-text">K / D / A</div>
+                                        } @else {
+                                            <div class="dead">
+                                                {{ l.s('player.dead').toUpperCase() }}
+                                            </div>
+                                        }
                                     </div>
-                                    <button
-                                        class="follow-btn"
-                                        [class.follow-btn--active]="followedPlayerId === player.steamId"
-                                        (click)="toggleFollowPlayer(player.steamId)"
-                                        [title]="followedPlayerId === player.steamId ? 'Přestat sledovat' : 'Sledovat hráče'"
-                                    >
-                                        <i-tabler
-                                            [name]="followedPlayerId === player.steamId ? 'eye-filled' : 'eye'"
-                                            style="width: 18px; height: 18px;"
-                                        ></i-tabler>
-                                    </button>
+                                    <div class="equipment-hover">
+                                        <div class="player-kda">
+                                            <div class="kda-numbers">{{ getPlayerKDA(player.steamId) }}</div>
+                                            <div class="kda-text">K / D / A</div>
+                                        </div>
+                                        <button
+                                            class="follow-btn"
+                                            [class.follow-btn--active]="followedPlayerId === player.steamId"
+                                            (click)="toggleFollowPlayer(player.steamId)"
+                                            [title]="followedPlayerId === player.steamId ? 'Přestat sledovat' : 'Sledovat hráče'"
+                                        >
+                                            <i-tabler
+                                                [name]="followedPlayerId === player.steamId ? 'eye-filled' : 'eye'"
+                                                style="width: 18px; height: 18px;"
+                                            ></i-tabler>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        }
                     }
                 </div>
             </div>

@@ -21,6 +21,10 @@ import { EventsComponent } from './dashboard/matchinfo/events/events.component';
 import { SettingsComponent } from './dashboard/settings/settings.component';
 import { AdminComponent } from './dashboard/admin/admin.component';
 import { AdminGuard } from './guards/admin.guard';
+import { RoundsComponent } from './dashboard/matchinfo/rounds/rounds.component';
+import { ClutchesComponent } from './dashboard/matchinfo/clutches/clutches.component';
+import { WeaponsComponent } from './dashboard/matchinfo/weapons/weapons.component';
+import { DuelsComponent } from './dashboard/matchinfo/duels/duels.component';
 
 export const routes: Routes = [
     {
@@ -41,10 +45,6 @@ export const routes: Routes = [
             {
                 path: 'dashboard',
                 component: HomeComponent
-            },
-            {
-                path: 'manual',
-                component: ManualComponent
             },
             {
                 path: 'stats',
@@ -92,6 +92,22 @@ export const routes: Routes = [
                         component: EventsComponent
                     },
                     {
+                        path: 'rounds',
+                        component: RoundsComponent
+                    },
+                    {
+                        path: 'clutches',
+                        component: ClutchesComponent
+                    },
+                    {
+                        path: 'weapons',
+                        component: WeaponsComponent
+                    },
+                    {
+                        path: 'duels',
+                        component: DuelsComponent
+                    },
+                    {
                         path: '**',
                         redirectTo: 'matches/:id/scoreboard'
                     }
@@ -100,6 +116,10 @@ export const routes: Routes = [
             {
                 path: 'matches',
                 component: MatchesComponent
+            },
+            {
+                path: 'map-stats',
+                loadComponent: () => import('./dashboard/map-stats/map-stats.component').then(m => m.MapStatsComponent)
             },
             {
                 path: 'sessions',
@@ -129,3 +149,5 @@ export const routes: Routes = [
         redirectTo: ''
     }
 ];
+
+

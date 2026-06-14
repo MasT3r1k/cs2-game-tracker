@@ -1,1 +1,101 @@
-<p>aim works!</p>
+<div class="stats-container">
+    @if (!isLoading) {
+        <div class="stats-header">
+            <div class="profile-section">
+                <img [src]="user.getAvatarUrl()" alt="Avatar" class="avatar">
+                <div class="profile-info">
+                    <h2>{{ user.getUser()?.displayName }}</h2>
+                    <div class="tag-row">
+                        <span class="tag">Aim Stats</span>
+                        <span class="tag primary">{{ overallKills }} Kills</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="top-metrics">
+                <div class="metric">
+                    <span class="label">Headshot %</span>
+                    <span class="value">{{ (overallHs * 100) | number:'1.0-0' }}%</span>
+                </div>
+                <div class="metric">
+                    <span class="label">Average ADR</span>
+                    <span class="value">{{ overallAdr | number:'1.0-0' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <!-- Hit Distribution Section -->
+            <div class="card hit-distribution">
+                <h3>Hit Distribution</h3>
+                <div class="hit-bars-container">
+                    <div class="hit-row">
+                        <div class="hit-label">
+                            <span class="part">Head</span>
+                            <span class="percentage">{{ hitHeadPercent | number:'1.0-1' }}%</span>
+                        </div>
+                        <div class="hit-progress">
+                            <div class="bar head-bar" [style.width.%]="hitHeadPercent"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="hit-row">
+                        <div class="hit-label">
+                            <span class="part">Body & Arms</span>
+                            <span class="percentage">{{ hitBodyPercent | number:'1.0-1' }}%</span>
+                        </div>
+                        <div class="hit-progress">
+                            <div class="bar body-bar" [style.width.%]="hitBodyPercent"></div>
+                        </div>
+                    </div>
+
+                    <div class="hit-row">
+                        <div class="hit-label">
+                            <span class="part">Legs</span>
+                            <span class="percentage">{{ hitLegsPercent | number:'1.0-1' }}%</span>
+                        </div>
+                        <div class="hit-progress">
+                            <div class="bar legs-bar" [style.width.%]="hitLegsPercent"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Weapons Section -->
+            <div class="weapons-section">
+                <h3>Top Weapons</h3>
+                <div class="weapons-grid">
+                    @for (weapon of topWeapons; track weapon.weaponName) {
+                        <div class="weapon-card card">
+                            <div class="weapon-icon-container">
+                                @if (weapon.iconPath) {
+                                    <img [src]="weapon.iconPath" [alt]="weapon.weaponName" class="weapon-icon">
+                                } @else {
+                                    <span class="weapon-name-fallback">{{ weapon.weaponName }}</span>
+                                }
+                            </div>
+                            
+                            <div class="weapon-stats">
+                                <div class="weapon-stat">
+                                    <span class="label">Kills</span>
+                                    <span class="value">{{ weapon.kills }}</span>
+                                </div>
+                                <div class="weapon-stat hs-stat">
+                                    <span class="label">Headshot</span>
+                                    <span class="value">{{ weapon.hsPercent | number:'1.0-0' }}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    } @empty {
+                        <p class="empty-text">No weapon data available.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div class="loading-state">
+            <div class="spinner"></div>
+            <p>Loading aim statistics...</p>
+        </div>
+    }
+</div>

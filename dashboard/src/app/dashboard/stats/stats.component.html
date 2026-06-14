@@ -1,1 +1,132 @@
-<p>stats works!</p>
+<div class="stats-container">
+    @if (totalMatches > 0) {
+        <div class="stats-header">
+            <div class="profile-section">
+                <img [src]="user.getAvatarUrl()" alt="Avatar" class="avatar">
+                <div class="profile-info">
+                    <h2>{{ user.getUser()?.displayName }}</h2>
+                    <div class="tag-row">
+                        <span class="tag">Global Stats</span>
+                        <span class="tag primary">{{ totalMatches }} Matches</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="top-metrics">
+                <div class="metric">
+                    <span class="label">Win Rate</span>
+                    <span class="value">{{ getWinRate() | number:'1.0-1' }}%</span>
+                </div>
+                <div class="metric">
+                    <span class="label">K/D Ratio</span>
+                    <span class="value">{{ (totalKills / (totalDeaths || 1)) | number:'1.2-2' }}</span>
+                </div>
+                <div class="metric">
+                    <span class="label">Avg ADR</span>
+                    <span class="value">{{ averageADR | number:'1.0-0' }}</span>
+                </div>
+                <div class="metric">
+                    <span class="label">Avg HLTV</span>
+                    <span class="value">{{ averageHltv | number:'1.2-2' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="skills-grid">
+            <!-- Radar Chart Section -->
+            <div class="chart-section card">
+                <h3>Skill Overview</h3>
+                <div class="radar-container">
+                    <svg [attr.width]="radarSize" [attr.height]="radarSize" viewBox="0 0 300 300">
+                        <!-- Background Grid Circles -->
+                        <circle [attr.cx]="radarCenter" [attr.cy]="radarCenter" [attr.r]="radarRadius" class="radar-bg-circle"/>
+                        <circle [attr.cx]="radarCenter" [attr.cy]="radarCenter" [attr.r]="radarRadius * 0.75" class="radar-bg-circle"/>
+                        <circle [attr.cx]="radarCenter" [attr.cy]="radarCenter" [attr.r]="radarRadius * 0.5" class="radar-bg-circle"/>
+                        <circle [attr.cx]="radarCenter" [attr.cy]="radarCenter" [attr.r]="radarRadius * 0.25" class="radar-bg-circle"/>
+                        
+                        <!-- Axes -->
+                        @for (line of radarAxisLines; track $index) {
+                            <line [attr.x1]="radarCenter" [attr.y1]="radarCenter" [attr.x2]="line.x2" [attr.y2]="line.y2" class="radar-axis"/>
+                        }
+
+                        <!-- Labels -->
+                        @for (label of radarLabels; track $index) {
+                            <text [attr.x]="label.x" [attr.y]="label.y" [attr.text-anchor]="label.align" alignment-baseline="middle" class="radar-label">
+                                {{ label.label }}
+                            </text>
+                        }
+
+                        <!-- Data Polygon -->
+                        <polygon [attr.points]="radarPolygonPoints" class="radar-polygon"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Skills Detail Cards -->
+            <div class="skills-details">
+                <div class="skill-card card aim-card">
+                    <div class="skill-header">
+                        <span class="skill-name">Aim</span>
+                        <span class="skill-score">{{ skillAim }}</span>
+                    </div>
+                    <div class="skill-progress">
+                        <div class="bar" [style.width.%]="skillAim"></div>
+                    </div>
+                    <div class="skill-subtext">Avg HS: {{ (averageHS * 100) | number:'1.0-0' }}%</div>
+                </div>
+
+                <div class="skill-card card utility-card">
+                    <div class="skill-header">
+                        <span class="skill-name">Utility</span>
+                        <span class="skill-score">{{ skillUtility }}</span>
+                    </div>
+                    <div class="skill-progress">
+                        <div class="bar" [style.width.%]="skillUtility"></div>
+                    </div>
+                    <div class="skill-subtext">Avg Utility Dmg</div>
+                </div>
+
+                <div class="skill-card card impact-card">
+                    <div class="skill-header">
+                        <span class="skill-name">Impact</span>
+                        <span class="skill-score">{{ skillImpact }}</span>
+                    </div>
+                    <div class="skill-progress">
+                        <div class="bar" [style.width.%]="skillImpact"></div>
+                    </div>
+                    <div class="skill-subtext">First Kills & Multi-kills</div>
+                </div>
+
+                <div class="skill-card card surv-card">
+                    <div class="skill-header">
+                        <span class="skill-name">Survivability</span>
+                        <span class="skill-score">{{ skillSurvivability }}</span>
+                    </div>
+                    <div class="skill-progress">
+                        <div class="bar" [style.width.%]="skillSurvivability"></div>
+                    </div>
+                    <div class="skill-subtext">KAST</div>
+                </div>
+
+                <div class="skill-card card rating-card">
+                    <div class="skill-header">
+                        <span class="skill-name">Rating</span>
+                        <span class="skill-score">{{ skillRating }}</span>
+                    </div>
+                    <div class="skill-progress">
+                        <div class="bar" [style.width.%]="skillRating"></div>
+                    </div>
+                    <div class="skill-subtext">Overall Performance</div>
+                </div>
+            </div>
+        </div>
+    } @else {
+        <div class="no-data">
+            <div class="empty-state">
+                <div class="empty-icon">📊</div>
+                <h3>No Matches Available</h3>
+                <p>Play some matches to calculate your skill statistics!</p>
+            </div>
+        </div>
+    }
+</div>

@@ -14,10 +14,11 @@ import { BehaviorSubject } from 'rxjs';
 import { formatNumber } from '../infrastructure/utils/format_number';
 import { matchTokenCheck } from '../infrastructure/utils/check_match_token';
 import { authCodeCheck } from '../infrastructure/utils/check_auth_code';
+import { ManualComponent } from './manual/manual.component';
 
 @Component({
   standalone: true,
-  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, NgIf, FormsModule, ReactiveFormsModule, FormInputComponent, NgOptimizedImage],
+  imports: [IconsModule, RouterLink, RouterLinkActive, RouterOutlet, NgClass, NgIf, FormsModule, ReactiveFormsModule, FormInputComponent, NgOptimizedImage, ManualComponent],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.css'
 })

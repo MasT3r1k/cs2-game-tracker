@@ -165,12 +165,8 @@
         </div>
 
         <div class="weapon-stats-container">
-          <div class="weapon-select">
-            <select [ngModel]="selectedWeapon" (ngModelChange)="selectWeapon($event)">
-              @for(w of getUniqueWeaponsForPlayer(); track w) {
-                <option [value]="w">{{w}}</option>
-              }
-            </select>
+          <div class="col filter-col">
+            <app-dropdown [options]="weaponOptions" [ngModel]="selectedWeapon" (valueChange)="selectWeapon($event)" [clearable]="false"></app-dropdown>
           </div>
 
           <div class="stats-panel">
@@ -192,7 +188,7 @@
 
         <div class="weapon-image">
           @if(selectedWeapon) {
-            <img [src]="'/weapons/' + selectedWeapon.toLowerCase().replace('_', '-') + '-icon.svg'" alt="Weapon" onerror="this.src='/weapons/ak47-icon.svg'"/>
+            <img [src]="'/assets/weapons/' + selectedWeapon.toLowerCase().replace('_', '-') + '-icon.svg'" alt="Weapon" />
           }
         </div>
       </div>

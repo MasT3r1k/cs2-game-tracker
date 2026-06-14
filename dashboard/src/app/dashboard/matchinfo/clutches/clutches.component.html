@@ -1,0 +1,185 @@
+<div class="clutches-container">
+    <!-- Analytics Section -->
+    <div class="section-header">
+        <h2>Analytics</h2>
+        <p class="subtitle">Won and lost clutches distribution in the match</p>
+    </div>
+
+    <div class="filters-row">
+        <button class="filter-btn" [class.active]="analyticsSideFilter === 'total'" (click)="setAnalyticsSide('total')">Total</button>
+        <button class="filter-btn text-t" [class.active]="analyticsSideFilter === 't'" (click)="setAnalyticsSide('t')">T</button>
+        <button class="filter-btn text-ct" [class.active]="analyticsSideFilter === 'ct'" (click)="setAnalyticsSide('ct')">CT</button>
+    </div>
+
+    <div class="analytics-grid">
+        <!-- Team A Card -->
+        <div class="team-card card">
+            <div class="team-header">
+                <h3>Team A</h3>
+                <span class="total-number">{{ teamAClutches.length }}</span>
+            </div>
+            
+            <div class="win-loss-bar">
+                <div class="bar won" [style.width.%]="getWinPercentage(teamAClutches)"></div>
+                <div class="bar lost" [style.width.%]="100 - getWinPercentage(teamAClutches)"></div>
+            </div>
+            <div class="win-loss-labels">
+                <div class="label won">
+                    <span class="pct">{{ getWinPercentage(teamAClutches) | number:'1.0-0' }}%</span>
+                    <span class="text">Won clutches</span>
+                </div>
+                <div class="label lost">
+                    <span class="pct">{{ (100 - getWinPercentage(teamAClutches)) | number:'1.0-0' }}%</span>
+                    <span class="text">Lost clutches</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="y-axis">
+                    @for (line of [0,1,2,3,4,5,6]; track line) {
+                        <div class="y-line"><span>{{ line }}</span></div>
+                    }
+                </div>
+                
+                <div class="chart-columns">
+                    @for (pData of teamAPlayers; track pData.player.steam_id) {
+                        <div class="player-column">
+                            <div class="blocks">
+                                @for (clutch of pData.clutches; track clutch.m_clutch_id) {
+                                    <div class="block" [class.won]="clutch.hasWon" [class.lost]="!clutch.hasWon">
+                                        1v{{ clutch.opponentCount }}
+                                    </div>
+                                }
+                            </div>
+                            <div class="player-footer">
+                                <div class="player-total">{{ pData.clutches.length }}</div>
+                                <img [src]="user.getAvatarUrl(pData.player.avatar)" alt="Avatar" class="avatar">
+                                <span class="player-name">{{ user.getPlayerName(pData.player) }}</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Team B Card -->
+        <div class="team-card card">
+            <div class="team-header">
+                <h3>Team B</h3>
+                <span class="total-number">{{ teamBClutches.length }}</span>
+            </div>
+            
+            <div class="win-loss-bar">
+                <div class="bar won" [style.width.%]="getWinPercentage(teamBClutches)"></div>
+                <div class="bar lost" [style.width.%]="100 - getWinPercentage(teamBClutches)"></div>
+            </div>
+            <div class="win-loss-labels">
+                <div class="label won">
+                    <span class="pct">{{ getWinPercentage(teamBClutches) | number:'1.0-0' }}%</span>
+                    <span class="text">Won clutches</span>
+                </div>
+                <div class="label lost">
+                    <span class="pct">{{ (100 - getWinPercentage(teamBClutches)) | number:'1.0-0' }}%</span>
+                    <span class="text">Lost clutches</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="y-axis">
+                    @for (line of [0,1,2,3,4,5,6]; track line) {
+                        <div class="y-line"><span>{{ line }}</span></div>
+                    }
+                </div>
+                
+                <div class="chart-columns">
+                    @for (pData of teamBPlayers; track pData.player.steam_id) {
+                        <div class="player-column">
+                            <div class="blocks">
+                                @for (clutch of pData.clutches; track clutch.m_clutch_id) {
+                                    <div class="block" [class.won]="clutch.hasWon" [class.lost]="!clutch.hasWon">
+                                        1v{{ clutch.opponentCount }}
+                                    </div>
+                                }
+                            </div>
+                            <div class="player-footer">
+                                <div class="player-total">{{ pData.clutches.length }}</div>
+                                <img [src]="user.getAvatarUrl(pData.player.avatar)" alt="Avatar" class="avatar">
+                                <span class="player-name">{{ user.getPlayerName(pData.player) }}</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Replays Section -->
+    <div class="section-header replays-header">
+        <h2>Replays</h2>
+        <p class="subtitle">Watch any clutch from this match</p>
+    </div>
+
+    <div class="filters-row">
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'all'" (click)="setReplaysType('all')">All</button>
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'won'" (click)="setReplaysType('won')">Won clutches</button>
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'lost'" (click)="setReplaysType('lost')">Lost clutches</button>
+        
+        <div class="divider"></div>
+
+        <button class="filter-btn" [class.active]="replaysSideFilter === 'total'" (click)="setReplaysSide('total')">Total</button>
+        <button class="filter-btn text-t" [class.active]="replaysSideFilter === 't'" (click)="setReplaysSide('t')">T</button>
+        <button class="filter-btn text-ct" [class.active]="replaysSideFilter === 'ct'" (click)="setReplaysSide('ct')">CT</button>
+
+        <div class="filter-group">
+            <label>Player</label>
+            <app-dropdown [options]="playerOptions" [(ngModel)]="replaysPlayerFilter" (valueChange)="onPlayerFilterChange()" [clearable]="false"></app-dropdown>
+        </div>
+
+        <button class="share-btn" (click)="shareClutch()"><i-tabler name="share-3"></i-tabler> Share this clutch!</button>
+    </div>
+
+    <div class="replays-layout">
+        <div class="sidebar">
+            <h4 class="sidebar-title">Player clutches</h4>
+            <div class="clutch-list">
+                @for (clutch of filteredReplayClutches; track clutch.m_clutch_id) {
+                    <div class="clutch-list-item" 
+                         [class.active]="activeClutchRound === clutch.roundNumber"
+                         [class.won-border]="clutch.hasWon"
+                         [class.lost-border]="!clutch.hasWon"
+                         (click)="playClutch(clutch)">
+                        <span class="round-name">Round {{ clutch.roundNumber }}</span>
+                        <div class="skulls">
+                            @for (s of getSkullsArray(clutch.opponentCount); track $index) {
+                                <i-tabler name="skull" class="skull-icon"></i-tabler>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="map-area" [class.unselected]="activeClutchRound === null">
+            @if (matchData) {
+                <app-radar-viewer #radarViewer [game]="matchData" [isMiniClip]="true"></app-radar-viewer>
+                
+                @if (activeClutchRound !== null && radarViewer && !radarViewer.is_playing) {
+                    <div class="play-overlay" (click)="radarViewer.is_playing = true">
+                        <div class="play-button-bg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="white" stroke="transparent" class="giant-play"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z" /></svg>
+                        </div>
+                    </div>
+                }
+
+                @if (activeClutchRound === null) {
+                    <div class="select-clutch-overlay">
+                        <div class="placeholder-content">
+                            <i-tabler name="movie" class="movie-icon"></i-tabler>
+                            <span>Select a clutch from the left to watch the replay</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

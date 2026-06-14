@@ -1,0 +1,190 @@
+<div class="map-stats-container">
+    <div class="header">
+        <h1>Performance on {{ selectedMap.replace('de_', '') | titlecase }}</h1>
+    </div>
+
+    <div class="filters" *ngIf="!isLoadingMaps">
+        <div class="filter-group">
+            <label>Map:</label>
+            <app-dropdown [options]="mapOptions" [(ngModel)]="selectedMap" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+
+        <div class="filter-group">
+            <label>Source:</label>
+            <app-dropdown [options]="sourceOptions" [(ngModel)]="selectedSource" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+
+        <div class="filter-group">
+            <label>Period:</label>
+            <app-dropdown [options]="periodOptions" [(ngModel)]="selectedPeriod" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+
+        <div class="filter-group">
+            <label>Side:</label>
+            <div class="toggle-group">
+                <button [class.active]="selectedSide === 'T'" class="t" (click)="selectedSide = 'T'; onFilterChange()">T</button>
+                <button [class.active]="selectedSide === 'CT'" class="ct" (click)="selectedSide = 'CT'; onFilterChange()">CT</button>
+            </div>
+        </div>
+
+        <div class="filter-group">
+            <label>Parameter:</label>
+            <app-dropdown [options]="parameterOptions" [(ngModel)]="selectedParameter" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+
+        <div class="filter-group">
+            <label>Round Period:</label>
+            <app-dropdown [options]="roundPeriodOptions" [(ngModel)]="selectedRoundPeriod" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+
+        <div class="filter-group">
+            <label>Economy:</label>
+            <app-dropdown [options]="economyOptions" [(ngModel)]="selectedEconomy" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
+        </div>
+    </div>
+
+    <div class="content-grid" *ngIf="!isLoadingMaps">
+        <div class="map-view">
+            <div class="map-wrapper" [class.loading]="isLoading">
+                <img [src]="mapImageUrl" alt="Map Radar" class="map-image" (load)="drawMap()">
+                <canvas #mapCanvas class="map-canvas" width="800" height="800"
+                        (mousemove)="onMouseMove($event)"
+                        (mouseleave)="onMouseLeave()"></canvas>
+                
+                <div class="map-tooltip" *ngIf="hoveredStats" 
+                     [style.left.px]="hoveredStats.x + 15" 
+                     [style.top.px]="hoveredStats.y + 15">
+                    <div class="tooltip-row">
+                        <span class="label">Presence:</span>
+                        <span class="value">{{ hoveredStats.presence }}%</span>
+                    </div>
+                    <div class="tooltip-row">
+                        <span class="label">Local K/D:</span>
+                        <span class="value">{{ hoveredStats.kdRatio }}</span>
+                    </div>
+                </div>
+                <div class="loading-overlay" *ngIf="isLoading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+            
+            <div class="legend" *ngIf="selectedParameter === 'K/D'">
+                <div class="legend-bar"></div>
+                <div class="legend-labels">
+                    <span>0</span>
+                    <span>0.2</span>
+                    <span>0.4</span>
+                    <span>0.6</span>
+                    <span>1</span>
+                    <span>1.2</span>
+                    <span>1.4</span>
+                    <span>1.6</span>
+                    <span>2</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-sidebar">
+            <ng-container *ngIf="!isLoading; else skeleton">
+                <div class="stat-card primary-stat">
+                    <div class="stat-header">
+                        <span class="side-indicator" [ngClass]="selectedSide.toLowerCase()">{{ selectedSide }}</span>
+                        <span>{{ selectedParameter }} on {{ selectedSide }} side</span>
+                    </div>
+                    <div class="stat-value">{{ stats.kdRatio || '0.00' }}</div>
+                </div>
+
+                <div class="promo-card">
+                    <div class="promo-content">
+                        <p>Practice your {{ selectedMap.replace('de_', '') | titlecase }} gameplay on the training maps</p>
+                    </div>
+                    <button class="btn icon-only promo-btn"><i-tabler name="chevron-right"></i-tabler></button>
+                </div>
+
+            <ng-container *ngIf="selectedParameter === 'K/D' || selectedParameter === 'Time spent' || selectedParameter === 'Damage Difference'">
+                <div class="stat-card position-card favorite" *ngIf="favoritePosition"
+                     (mouseenter)="highlightCluster(favoritePosition.id)" (mouseleave)="clearHighlight()">
+                    <div class="card-title">
+                        <div style="display: flex;flex-direction: row;align-items: center;gap:4px;">
+                            Favorite position
+                            <i-tabler name="info-circle"></i-tabler>
+                        </div>
+                        <i-tabler name="star-filled" class="star-icon"></i-tabler>
+                    </div>
+                    <div class="position-stats">
+                        <div class="stat">
+                            <span class="value">{{ favoritePosition.presence }}%</span>
+                            <span class="label">Presence</span>
+                        </div>
+                        <div class="stat">
+                            <span class="value">{{ favoritePosition.kdRatio }}</span>
+                            <span class="label">K/D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card position-card strong" *ngFor="let pos of strongPositions; let i = index"
+                     (mouseenter)="highlightCluster(pos.id)" (mouseleave)="clearHighlight()">
+                    <div class="card-title">
+                        <div style="display: flex;flex-direction: row;align-items: center;gap:4px;">
+                            Strong position #{{ i + 1 }}
+                            <i-tabler name="info-circle"></i-tabler>
+                        </div>
+                    </div>
+                    <div class="position-stats">
+                        <div class="stat">
+                            <span class="value">{{ pos.presence }}%</span>
+                            <span class="label">Presence</span>
+                        </div>
+                        <div class="stat">
+                            <span class="value" style="color: #4CAF50">{{ pos.kdRatio }}</span>
+                            <span class="label">K/D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card position-card weak" *ngFor="let pos of weakPositions; let i = index"
+                     (mouseenter)="highlightCluster(pos.id)" (mouseleave)="clearHighlight()"
+                     style="border-color: rgba(244, 67, 54, 0.3); background-color: rgba(244, 67, 54, 0.05);">
+                    <div class="card-title">
+                        <div style="display: flex;flex-direction: row;align-items: center;gap:4px;">
+                            Weak Position #{{ i + 1 }}
+                            <i-tabler name="info-circle"></i-tabler>
+                        </div>
+                    </div>
+                    <div class="position-stats">
+                        <div class="stat">
+                            <span class="value">{{ pos.presence }}%</span>
+                            <span class="label">Presence</span>
+                        </div>
+                        <div class="stat">
+                            <span class="value" style="color: #f44336">{{ pos.kdRatio }}</span>
+                            <span class="label">K/D</span>
+                        </div>
+                    </div>
+                </div>
+            </ng-container>           
+
+            </ng-container>
+
+            <ng-template #skeleton>
+                <div class="stat-card skeleton-card">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-line large"></div>
+                </div>
+                <div class="stat-card skeleton-card">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-box"></div>
+                </div>
+                <div class="stat-card skeleton-card">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-box"></div>
+                </div>
+                <div class="stat-card skeleton-card">
+                    <div class="skeleton-line short"></div>
+                    <div class="skeleton-box"></div>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+</div>

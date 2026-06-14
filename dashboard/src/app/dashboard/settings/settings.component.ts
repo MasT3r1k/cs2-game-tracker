@@ -6,11 +6,12 @@ import { IconsModule } from '../../infrastructure/icons';
 import { User } from '../../infrastructure/user';
 import { ActivatedRoute } from '@angular/router';
 import { AppConfig } from '../../infrastructure/config';
+import { DropdownComponent, DropdownOption } from '../../components/dropdown/dropdown';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, IconsModule, FormsModule],
+  imports: [CommonModule, IconsModule, FormsModule, DropdownComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.css'
 })
@@ -24,6 +25,13 @@ export class SettingsComponent implements OnInit {
   public isSaving = false;
   public isSyncing = false;
   public saveMessage = '';
+  public streamerMode: boolean = false;
+  public selectedLanguage: string = 'en';
+
+  public languageOptions: DropdownOption[] = [
+    { label: 'English', value: 'en' },
+    { label: 'Čeština', value: 'cs' }
+  ];
 
   constructor(private route: ActivatedRoute) {}
 
@@ -38,6 +46,7 @@ export class SettingsComponent implements OnInit {
     if (userData) {
       this.authCode = userData.matchHistoryAuthCode || '';
       this.shareCode = userData.lastMatchShareCode || '';
+      this.streamerMode = userData.streamerMode || false;
     }
   }
 
@@ -79,6 +88,24 @@ export class SettingsComponent implements OnInit {
       error: (err) => {
         this.isSyncing = false;
         this.saveMessage = err.error?.error || 'Failed to trigger sync.';
+        console.error(err);
+      }
+    });
+  }
+
+  toggleStreamerMode() {
+    this.streamerMode = !this.streamerMode;
+    this.http.post(`${AppConfig.API_URL}/api/settings/streamer-mode`, {
+      streamerMode: this.streamerMode
+    }, { withCredentials: true }).subscribe({
+      next: () => {
+        const u = this.user.getUser();
+        if (u) {
+            u.streamerMode = this.streamerMode;
+        }
+      },
+      error: (err) => {
+        this.streamerMode = !this.streamerMode; // revert on failure
         console.error(err);
       }
     });

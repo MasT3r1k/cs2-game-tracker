@@ -5,6 +5,8 @@ import { NgClass, NgStyle, NgIf } from '@angular/common';
 import { CSRanks } from '../../home/ranks';
 import { MatchData, MatchPlayersSort, PlayerStats, TeamInfo } from '../../home/types';
 import { locale } from '../../../infrastructure/i18n';
+import { HttpClient } from '@angular/common/http';
+import { AppConfig } from '../../../infrastructure/config';
 
 @Component({
   imports: [IconsModule, NgStyle, NgIf],
@@ -18,7 +20,24 @@ export class ScoreboardComponent implements OnInit {
 
   public user = inject(User);
   public l = inject(locale);
+  private http = inject(HttpClient);
   public CSRanks = CSRanks;
+
+  public disableStreamerMode() {
+    this.http.post(`${AppConfig.API_URL}/api/settings/streamer-mode`, {
+      streamerMode: false
+    }, { withCredentials: true }).subscribe({
+      next: () => {
+        const u = this.user.getUser();
+        if (u) {
+          u.streamerMode = false;
+        }
+      },
+      error: (err) => {
+        console.error('Failed to disable streamer mode', err);
+      }
+    });
+  }
 
 
   public changeSort(sort: MatchPlayersSort[0]): void {

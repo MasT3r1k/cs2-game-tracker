@@ -29,11 +29,21 @@ import { parseShot } from './convertors/parse_shot';
 import { parseRound } from './convertors/parse_round';
 import { parseClutch } from './convertors/parse_clutch';
 import { parseBombplant } from './convertors/parse_bomb_plant';
+import multer from 'multer';
+import crypto from 'crypto';
+
+const upload = multer({ dest: path.join(__dirname, '../../demos/') });
+
 dotenv.config();
+
+const isProd = process.env.NODE_ENV === 'production';
+const FRONTEND_URL = isProd ? 'https://flex.scipak.eu' : 'http://localhost:4201';
+const BACKEND_URL = isProd ? 'https://flex.scipak.eu' : 'http://localhost:3000';
 
 // Routes
 import round_data from './api/roundData';
 import activate_analyze from './api/activateAnalyze';
+import mapStats from './api/mapStats';
 import { importMatchFromFile } from './functions/import_match_from_file';
 import { loadUsers } from './functions/load_users';
 import { getSteamAPIKey } from './functions/get_steam_api';
@@ -286,8 +296,8 @@ passport.deserializeUser((obj: Express.User, done) => {
 
 passport.use(new SteamStrategy(
   {
-    returnURL: 'https://flex.scipak.eu/auth/steam/return',
-    realm: 'https://flex.scipak.eu/',
+    returnURL: `${BACKEND_URL}/auth/steam/return`,
+    realm: `${BACKEND_URL}/`,
     apiKey: getSteamAPIKey()
   },
   (identifier: string, profile: any, done) => {
@@ -314,7 +324,7 @@ export const cache = new NodeCache({ stdTTL: 600 }); // TTL 600 sekund (10 minut
 // Express konfigurace
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
-app.use(cors({ origin: ['https://flex.scipak.eu'], credentials: true }));
+app.use(cors({ origin: [FRONTEND_URL], credentials: true }));
 
 app.use(
   session({
@@ -418,7 +428,7 @@ app.get(
   '/auth/steam/return',
   passport.authenticate('steam', { failureRedirect: '/' }),
   (_req: Request, res: Response) => {
-    res.redirect('https://flex.scipak.eu/dashboard');
+    res.redirect(`${FRONTEND_URL}/dashboard`);
   }
 );
 
@@ -443,7 +453,7 @@ app.get('/api/csgo/:steamid', ensureAuthenticated, async (req: Request, res: Res
       return res.status(200).json({ user: cachedProfile });
     }
 
-    await csgo.requestPlayersProfile(steamId, (profile: GlobalOffensive.PlayerProfile) => {
+    await csgo.requestPlayersProfile(steamId, (profile: GlobalOffensive.PlayerProfile | Error) => {
       cache.set('csgo_profiles:' + steamId, profile);
       return res.status(200).json({ user: profile }).setTimeout(5000, () => {
         console.error('Timeout při získávání profilu CS:GO')
@@ -683,6 +693,24 @@ app.post('/api/settings/tracking', ensureAuthenticated, async (req: Request, res
   }
 });
 
+app.post('/api/settings/streamer-mode', ensureAuthenticated, async (req: Request, res: Response) => {
+  const { streamerMode } = req.body;
+  const steamId = (req.user as any).id;
+  
+  if (!steamId) return res.status(401).json({ error: 'Not authorized' });
+
+  try {
+    await Database(
+      "UPDATE users SET streamer_mode = ? WHERE steam_id = ?",
+      [streamerMode ? 1 : 0, steamId]
+    );
+    res.json({ message: 'Streamer mode updated successfully' });
+  } catch (err) {
+    console.error('Error updating streamer mode:', err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 app.post('/api/sync-matches', ensureAuthenticated, async (req: Request, res: Response) => {
   const steamId = (req.user as any).id;
   if (!steamId) return res.status(401).json({ error: 'Not authorized' });
@@ -725,8 +753,98 @@ app.get('/api/admin/users', ensureAdmin, async (req: Request, res: Response) => 
 });
 
 app.use('/api', round_data);
+app.use('/api', mapStats);
 app.use('/api', activate_analyze);
 
+app.get('/api/aim/:id', ensureAuthenticated, async (req: Request, res: Response) => {
+  const steamid = req.params.id;
+
+  if (!/^\d{17}$/.test(steamid)) {
+    return res.status(400).json({ error: 'Neplatné SteamID' });
+  }
+
+  try {
+    const [overallStats, hitgroupStats, weaponStats] = await Promise.all([
+      Database(`
+        SELECT 
+          SUM(killCount) as sumKills,
+          AVG(headshotPercent) as avgHs,
+          AVG(averageDamagePerRound) as avgAdr
+        FROM match_players
+        WHERE steam_id = ?
+      `, [steamid]),
+      Database(`
+        SELECT hitgroup, COUNT(*) as count 
+        FROM match_damages 
+        WHERE attackerSteamId = ? AND hitgroup > 0
+        GROUP BY hitgroup
+      `, [steamid]),
+      Database(`
+        SELECT weaponName, COUNT(*) as kills, SUM(isHeadshot) as headshots
+        FROM match_kills
+        WHERE killerSteamId = ?
+        GROUP BY weaponName
+        ORDER BY kills DESC
+        LIMIT 5
+      `, [steamid])
+    ]);
+
+    res.status(200).json({
+      overall: overallStats[0] || { sumKills: 0, avgHs: 0, avgAdr: 0 },
+      hitgroups: hitgroupStats,
+      weapons: weaponStats
+    });
+  } catch (err) {
+    console.error('Chyba při získávání aim statistik:', err);
+    res.status(500).json({ error: 'Interní chyba serveru' });
+  }
+});
+app.get('/api/skills/:id', ensureAuthenticated, async (req: Request, res: Response) => {
+  const steamid = req.params.id;
+
+  if (!/^\d{17}$/.test(steamid)) {
+    return res.status(400).json({ error: 'Neplatné SteamID' });
+  }
+
+  try {
+    const stats = await Database(`
+      SELECT 
+        COUNT(mp.match_id) as matchesCount,
+        SUM(CASE WHEN m.winner = mp.team THEN 1 ELSE 0 END) as winsCount,
+        SUM(mp.killCount) as sumKills,
+        SUM(mp.deathCount) as sumDeaths,
+        SUM(mp.assistCount) as sumAssists,
+        AVG(mp.hltvRating2) as avgHltv,
+        AVG(mp.averageDamagePerRound) as avgAdr,
+        AVG(mp.headshotPercent) as avgHs,
+        AVG(mp.utilityDamagePerRound) as avgUtilityDmg,
+        AVG(mp.kast) as avgKast,
+        AVG(mp.firstKillCount) as avgFirstKills
+      FROM match_players mp
+      LEFT JOIN matches m ON m.match_id = mp.match_id
+      WHERE mp.steam_id = ?
+    `, [steamid]);
+
+    const row = stats[0] || {};
+    
+    res.status(200).json({
+      matchesCount: Number(row.matchesCount) || 0,
+      winsCount: Number(row.winsCount) || 0,
+      sumKills: Number(row.sumKills) || 0,
+      sumDeaths: Number(row.sumDeaths) || 0,
+      sumAssists: Number(row.sumAssists) || 0,
+      avgHltv: Number(row.avgHltv) || 0,
+      avgAdr: Number(row.avgAdr) || 0,
+      avgHs: Number(row.avgHs) || 0,
+      avgUtilityDmg: Number(row.avgUtilityDmg) || 0,
+      avgKast: Number(row.avgKast) || 0,
+      avgFirstKills: Number(row.avgFirstKills) || 0
+    });
+  } catch (err) {
+    console.error('Chyba při získávání dovedností:', err);
+    res.status(500).json({ error: 'Interní chyba serveru' });
+  }
+});
 app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   const start = new Date().getTime();
   const matchId = req.params.matchId;
@@ -743,7 +861,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
 
   const match: Match = matchDB[0];
 
-  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, damages, playerPositions, flashed, smokes, chickenDeaths] = await Promise.all([
+  const [teams, players, kills, shots, rounds, clutches, bombsPlanted, damages] = await Promise.all([
     Database(
       "SELECT m_team_id, name, letter, score, scoreFirstHalf, scoreSecondHalf, currentSide FROM `match_teams` WHERE match_teams.m_team_id IN (?,?)",
       [match.teamA, match.teamB]
@@ -772,24 +890,9 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
       "SELECT * FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ?",
       [matchId]
     ),
+    // Agregovaný dotaz – jen součet zdraví-damage na hráče, nepřenáší celou tabulku
     Database(
-      "SELECT * FROM match_damages WHERE match_id = ?",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = 1",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM match_players_flashed WHERE match_id = ?",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM match_smokes_start WHERE match_id = ?",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM match_chicken_deaths WHERE match_id = ?",
+      "SELECT victimSteamId, SUM(healthDamage) AS totalDamage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
       [matchId]
     )
   ]);
@@ -820,7 +923,7 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   const playerTakenDamageMap: Record<string, number> = {};
   damages.forEach((d: any) => {
     if (!playerTakenDamageMap[d.victimSteamId]) playerTakenDamageMap[d.victimSteamId] = 0;
-    playerTakenDamageMap[d.victimSteamId] += d.healthDamage;
+    playerTakenDamageMap[d.victimSteamId] += Number(d.totalDamage);
   });
 
   Object.entries(playerTakenDamageMap).forEach(([steam_id, damage]) => {
@@ -834,11 +937,6 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   match.rounds = rounds.map((r: any) => parseRound(r));       // Rounds
   match.clutches = clutches.map((c: any) => parseClutch(c));  // Clutches
   match.bombsPlanted = bombsPlanted.map((b: any) => parseBombplant(b)); // Bombs planted
-  match.playerPositions = playerPositions;
-  match.damages = damages;
-  match.flashed = flashed;
-  match.smokes = smokes;
-  match.chickenDeaths = chickenDeaths;
 
   const [
     bombsDefused, bombsExploded, bombsPlantStart, bombsDefuseStart, 
@@ -882,6 +980,53 @@ app.get('/api/match/:matchId', async (req: Request, res: Response) => {
   cache.set(`matches:${matchId}`, match);
 
   return res.send({...match, time: new Date().getTime() - start});
+});
+
+app.post('/api/import/file', upload.single('demo'), async (req: Request, res: Response) => {
+  const start = new Date().getTime();
+  if (!req.file) {
+    return res.status(400).json({ error: 'No file uploaded', code: 'no_file' });
+  }
+
+  const filePath = req.file.path.replace(/\\/g, '/');
+  const newFilePath = filePath + '.dem';
+  await fs.rename(filePath, newFilePath);
+  
+  const outputFileName = path.basename(newFilePath).replace('.dem', '.json');
+  const outputPath = path.join('.', outputFileName);
+
+  try {
+    if (!existsSync(outputFileName)) {
+      await analyzeDemo({
+        demoPath: newFilePath,
+        outputFolderPath: '.',
+        format: ExportFormat.JSON,
+        source: DemoSource.Valve,
+        analyzePositions: true,
+        minify: false,
+        onStderr: console.error
+      });
+    }
+
+    const rawData = await fs.readFile(outputPath, 'utf8');
+    const data = JSON.parse(rawData);
+    
+    // Default to random matchId if none exists (e.g. some Faceit demos)
+    const matchId = data.matchId || crypto.randomBytes(8).readBigUInt64BE().toString();
+    const checksum = data.checksum;
+
+    const existing = await Database("SELECT * FROM matches WHERE checksum = ? LIMIT 1", [checksum]);
+    if (existing.length) {
+      return res.status(400).json({ error: 'Match already imported', code: 'match_exist' });
+    }
+
+    await importMatchFromFile({ matchId: matchId.toString(), sharecode: 'uploaded', type: data.type || 'competitive' }, outputPath);
+    
+    res.send({ time: (new Date().getTime() - start), message: 'Match successfully imported', code: 'match_imported_success' });
+  } catch(err) {
+    console.error(err);
+    res.status(500).send({ match: null, message: 'Problem with analyzing match', code: 'match_analyze_error' });
+  }
 });
 
 

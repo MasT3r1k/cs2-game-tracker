@@ -1,4 +1,4 @@
-<div class="matchinfo-header modern-header" [ngStyle]="{'background-image': 'url(/maps/' + match?.mapName + '.webp)'}">
+<div class="matchinfo-header modern-header" [ngStyle]="{'background-image': 'url(/assets/maps/' + match?.mapName + '.webp)'}">
     <div class="header-overlay"></div>
     <div class="header-content">
         <div class="header-left">
@@ -38,7 +38,7 @@
     <div class="alert purple">
         <span>YOU ARE IN STREAMER MODE. HIDING AVATARS AND PLAYER'S NAMES</span>
         <div class="actions">
-            <div class="btn">Disable</div>
+            <div class="btn" (click)="disableStreamerMode()">Disable</div>
         </div>
     </div>
 }

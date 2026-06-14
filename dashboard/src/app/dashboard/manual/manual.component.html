@@ -1,5 +1,67 @@
-<h2>Manual summary</h2>
-<p>You can summary your own match with sharecode</p>
+<div class="modal-body">
+    <div class="left">
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+            <i-tabler name="link" style="color: var(--primary)"></i-tabler>
+            <span class="content-title">Sharecode Import</span>
+        </div>
 
-<input type="text" [formControl]="sharecode">
-<div class="btn" (click)="summary()">Summary</div>
+        <div class="content-description">
+            Paste your official match Sharecode here. It usually starts with CSGO- followed by 5 chunks of characters.
+        </div>
+
+        <div class="input-section">
+            <input 
+                type="text" 
+                [formControl]="sharecode" 
+                placeholder="CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" 
+                style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-primary); font-family: monospace; font-size: 14px;"
+            >
+        </div>
+
+        <div class="btn" (click)="importSharecode()" [ngClass]="{'disabled': isImportingSharecode}" style="margin-top: auto;">
+            <ng-container *ngIf="!isImportingSharecode">Import Match</ng-container>
+            <ng-container *ngIf="isImportingSharecode">
+                <div class="loader-spinner" style="width: 14px; height: 14px; border-width: 2px;"></div>
+            </ng-container>
+        </div>
+
+        <div *ngIf="sharecodeMessage" class="status-message" [ngClass]="sharecodeMessage.type">
+            {{ sharecodeMessage.text }}
+        </div>
+    </div>
+
+    <div class="right">
+        <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
+            <i-tabler name="upload" style="color: var(--primary)"></i-tabler>
+            <span class="content-title">File Upload</span>
+        </div>
+
+        <div class="content-description">
+            Upload a raw .dem file. We support files downloaded directly from the game client, Faceit, or Esportal.
+        </div>
+
+        <div class="input-section">
+            <input type="file" #fileInput (change)="onFileSelected($event)" accept=".dem" style="display: none;">
+            <div class="file-upload-area" (click)="fileInput.click()">
+                <i-tabler name="file-upload"></i-tabler>
+                <div *ngIf="!selectedFile">
+                    <span>Click to select a .dem file</span>
+                </div>
+                <div *ngIf="selectedFile" class="file-name">
+                    {{ selectedFile.name }}
+                </div>
+            </div>
+        </div>
+
+        <div class="btn btn-upload" (click)="uploadFile()" [ngClass]="{'disabled': isUploadingFile || !selectedFile}">
+            <ng-container *ngIf="!isUploadingFile">Upload & Analyze</ng-container>
+            <ng-container *ngIf="isUploadingFile">
+                <div class="loader-spinner" style="width: 14px; height: 14px; border-width: 2px;"></div>
+            </ng-container>
+        </div>
+
+        <div *ngIf="fileMessage" class="status-message" [ngClass]="fileMessage.type">
+            {{ fileMessage.text }}
+        </div>
+    </div>
+</div>

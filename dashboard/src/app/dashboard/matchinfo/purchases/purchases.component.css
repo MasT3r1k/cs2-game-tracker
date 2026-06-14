@@ -1,78 +1,228 @@
+/* ============================================================
+   Purchases – Liquid Glass Design
+   ============================================================ */
+
 .purchases-container {
-    padding: 20px;
-    height: 100%;
-    overflow-y: auto;
-  }
-  
-  h2 {
-    margin-top: 0;
-    margin-bottom: 20px;
-    font-size: 24px;
-    color: var(--text);
-  }
-  
-  .no-data {
-    color: var(--text-muted);
-    font-style: italic;
-  }
-  
-  .rounds {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .round-block {
-    background: var(--bg-darker, rgba(0,0,0,0.2));
-    padding: 15px;
-    border-radius: 8px;
-  }
-  
-  .round-block h3 {
-    margin-top: 0;
-    color: var(--text);
-    border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.1));
-    padding-bottom: 8px;
-    margin-bottom: 12px;
-  }
-  
-  .buys-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  
-  .buy-item {
-    padding: 6px 10px;
-    background: rgba(255,255,255,0.05);
-    border-radius: 4px;
-    font-size: 13px;
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  
-  .team-t .player-name {
-    color: #eab308;
-    font-weight: bold;
-  }
-  
-  .team-ct .player-name {
-    color: #3b82f6;
-    font-weight: bold;
-  }
-  
-  .action {
-    color: #888;
-  }
-  
-  .weapon {
-    color: var(--text);
-    font-weight: 500;
-  }
-  
-  .refunded {
-    opacity: 0.5;
-    text-decoration: line-through;
-  }
-  
+  padding: 28px;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* ---------- Header ---------- */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.section-header h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--glass-bg-subtle, rgba(255,255,255,0.03));
+  border: 1px solid var(--glass-border-subtle, rgba(255,255,255,0.07));
+  border-radius: 999px;
+  padding: 6px 14px;
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-dot.t  { background: #eab308; box-shadow: 0 0 8px rgba(234, 179, 8, 0.6); }
+.legend-dot.ct { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.6); margin-left: 10px; }
+
+.legend-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-secondary, rgba(255,255,255,0.5));
+}
+
+/* ---------- Empty State ---------- */
+.no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 60px 20px;
+  color: var(--text-muted, rgba(255,255,255,0.25));
+  text-align: center;
+}
+
+.no-data svg {
+  opacity: 0.4;
+}
+
+.no-data span {
+  font-size: 14px;
+  font-style: italic;
+}
+
+/* ---------- Rounds list ---------- */
+.rounds {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---------- Round block ---------- */
+.round-block {
+  border-radius: 14px;
+  overflow: hidden;
+  transition: box-shadow 0.22s ease, transform 0.22s ease;
+}
+
+.round-block:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255,255,255,0.14);
+}
+
+.round-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--glass-border-subtle, rgba(255,255,255,0.07));
+}
+
+.round-badge {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary, rgba(255,255,255,0.5));
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+.round-stats {
+  display: flex;
+  gap: 6px;
+}
+
+.stat-pill {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-muted, rgba(255,255,255,0.25));
+  background: rgba(255,255,255,0.04);
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+/* ---------- Buys grid ---------- */
+.buys-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+/* ---------- Buy item ---------- */
+.buy-item {
+  display: flex;
+  align-items: stretch;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  transition: all 0.18s ease;
+  cursor: default;
+}
+
+.buy-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  transform: translateY(-1px);
+}
+
+/* Side accent bar */
+.buy-side-bar {
+  width: 3px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 0;
+}
+
+.buy-item.team-t .buy-side-bar {
+  background: linear-gradient(180deg, #f59e0b, #eab308);
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.5);
+}
+
+.buy-item.team-ct .buy-side-bar {
+  background: linear-gradient(180deg, #60a5fa, #3b82f6);
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+}
+
+.buy-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 10px;
+}
+
+.player-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary, rgba(255,255,255,0.5));
+  white-space: nowrap;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.buy-item.team-t .player-name { color: #fbbf24; }
+.buy-item.team-ct .player-name { color: #60a5fa; }
+
+.weapon-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, rgba(255,255,255,0.95));
+  white-space: nowrap;
+}
+
+/* Refund badge */
+.refund-badge {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+
+/* Refunded item dimming */
+.buy-item.refunded {
+  opacity: 0.45;
+}
+
+.buy-item.refunded .weapon-name {
+  text-decoration: line-through;
+  text-decoration-color: rgba(248, 113, 113, 0.6);
+}

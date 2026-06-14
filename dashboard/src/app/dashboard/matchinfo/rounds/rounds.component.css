@@ -1,0 +1,91 @@
+.rounds-container {
+    padding: 24px;
+    color: #fff;
+}
+
+h2 {
+    margin: 0 0 24px 0;
+    font-size: 20px;
+}
+
+.rounds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.round-card {
+    display: flex;
+    align-items: center;
+    background: rgba(37, 42, 49, 0.6);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px 24px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.round-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.round-card.t-win {
+    border-left: 4px solid #eab308; /* Yellow/Orange for T */
+}
+
+.round-card.ct-win {
+    border-left: 4px solid #3b82f6; /* Blue for CT */
+}
+
+.round-number {
+    font-weight: 700;
+    font-size: 16px;
+    width: 100px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.round-details {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 48px;
+}
+
+.score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.separator {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.winner-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.winner-name {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.reason {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 48px;
+    color: rgba(255, 255, 255, 0.5);
+    background: rgba(37, 42, 49, 0.6);
+    border-radius: 12px;
+}

@@ -129,4 +129,24 @@ h3 {
 
 .alert .actions .btn {
     margin-left: 8px;
+    padding: 4px 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.alert .actions .btn:hover {
+    background: rgba(0, 0, 0, 0.4);
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.alert .actions .btn:active {
+    transform: translateY(0);
+    background: rgba(0, 0, 0, 0.5);
 }

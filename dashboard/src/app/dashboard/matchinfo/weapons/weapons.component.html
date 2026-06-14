@@ -1,0 +1,32 @@
+<div class="weapons-container">
+    <h2>Match Weapons</h2>
+
+    @if (matchWeapons.length > 0) {
+        <div class="weapons-grid">
+            @for (weapon of matchWeapons; track weapon.weaponName) {
+                <div class="weapon-card card">
+                    <div class="weapon-icon-container">
+                        @if (weapon.iconPath) {
+                            <img [src]="weapon.iconPath" [alt]="weapon.weaponName" class="weapon-icon">
+                        } @else {
+                            <span class="weapon-name-fallback">{{ weapon.weaponName }}</span>
+                        }
+                    </div>
+                    
+                    <div class="weapon-stats">
+                        <div class="weapon-stat">
+                            <span class="label">Match Kills</span>
+                            <span class="value">{{ weapon.kills }}</span>
+                        </div>
+                        <div class="weapon-stat hs-stat">
+                            <span class="label">Avg Headshot</span>
+                            <span class="value">{{ weapon.hsPercent | number:'1.0-0' }}%</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    } @else {
+        <div class="empty-state">No weapon data available for this match.</div>
+    }
+</div>

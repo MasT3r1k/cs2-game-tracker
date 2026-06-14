@@ -101,6 +101,12 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   private round_data: any[] = [];
   private roundLoading: number[] = [];
 
+  // --- Loader ---
+  public isLoading = true;
+  public loadingPhase: 'weapons' | 'round' | 'done' = 'weapons';
+  public loadedWeapons = 0;
+  public totalWeapons = 0;
+
   public async preloadWeaponIcons(): Promise<void> {
     if (this.weaponIcons.size > 0) return;
   
@@ -112,13 +118,18 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         img.onerror = () => { console.error('ERROR LOADING ');reject()};
       });
 
+    const entries = Object.entries(weaponList);
+    this.totalWeapons = entries.length;
+    this.loadedWeapons = 0;
+
     const promises: Promise<void>[] = [];
 
-    for (const [name, fileName] of Object.entries(weaponList)) {
+    for (const [name, fileName] of entries) {
       const src = `/assets/weapons/${fileName}-icon.svg`;
       const size = await getSvgSize(src);
       const promise = loadImage(src).then(img => {
         this.weaponIcons.set(name, {img, width: size?.width! / 2, height: size?.height! / 2});
+        this.loadedWeapons++;
       });
       promises.push(promise);
     }
@@ -394,8 +405,10 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   }
 
   async ngAfterViewInit(): Promise<void> {
-    // Preload assets
-    await this.preloadWeaponIcons();
+    // Phase 1 – preload weapon icons (non-blocking)
+    this.isLoading = true;
+    this.loadingPhase = 'weapons';
+    this.preloadWeaponIcons();
     this.deathIcon.src = '/assets/death.svg';
 
     this.ctx = this.canvasRef.nativeElement.getContext('2d', { willReadFrequently: true })!;
@@ -408,17 +421,29 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     };
 
     this.attachEvents(this.canvasRef.nativeElement);
+
+    // Phase 2 – load round 1 data
+    this.loadingPhase = 'round';
     this.listeners.push(
       this.roundNumber
       .pipe(distinctUntilChanged())
       .subscribe((round) => {
         this.loadRoundInfo(round, false, () => {
+          if (this.isLoading) {
+            this.loadingPhase = 'done';
+            setTimeout(() => { this.isLoading = false; }, 400);
+          }
           this.startRendering();
-          this.registerActions()
+          this.registerActions();
           this.is_playing = true;
         });
       })
     )
+  }
+
+  public getTeamPlayers(team: 'A' | 'B'): any[] {
+    if (!this.game?.players) return [];
+    return Object.values(this.game.players).filter((p: any) => p.team?.letter === team);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -26,27 +26,20 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
   const match: Match = matchDB[0];
 
   const [
-    kills, shots, rounds, clutches, bombsPlanted, bombsDefused, bombsExploded, playerTakenDamage, playerPositions,
+    rounds, playerPositions,
+    bombsPlanted, bombsDefused, bombsExploded,
     grenadePositions, smokesStart, heExplode, flashExplode, infernoPositions,
     bombsPlantStart, bombsDefuseStart, decoysStart, grenadeBounces, grenadeProjectilesDestroy,
     chickenPositions, chickenDeaths, playersBuy, playersEconomies, playersFlashed, chatMessages,
     hostagePickedUp, hostagePickupStart, hostagePositions, hostageRescued
   ] = await Promise.all([
     Database(
-      "SELECT * FROM `match_kills` WHERE `match_kills`.`match_id` = ?",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM `match_shots` WHERE `match_shots`.`match_id` = ?",
-      [matchId]
-    ),
-    Database(
       "SELECT * FROM `match_rounds` WHERE `match_rounds`.`match_id` = ? AND number = ? LIMIT 1",
       [matchId, round]
     ),
     Database(
-      "SELECT * FROM `match_clutches` WHERE `match_clutches`.`match_id` = ?",
-      [matchId]
+      "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = ?",
+      [matchId, round]
     ),
     Database(
       "SELECT frame, tick, site, planterSteamId, planterName, isPlayerControllingBot, x, y, z FROM `match_bombs_planted` WHERE `match_bombs_planted`.`match_id` = ? AND roundNumber = ?",
@@ -58,14 +51,6 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     ),
     Database(
       "SELECT frame, tick, site, defuserSteamId, defuserName, isPlayerControllingBot, x, y, z FROM `match_bombs_exploded` WHERE `match_bombs_exploded`.`match_id` = ? AND roundNumber = ?",
-      [matchId, round]
-    ),
-    Database(
-      "SELECT DISTINCT victimSteamId AS steam_id, SUM(healthDamage) AS damage FROM match_damages WHERE match_id = ? GROUP BY victimSteamId",
-      [matchId]
-    ),
-    Database(
-      "SELECT * FROM match_players_positions WHERE match_id = ? AND roundNumber = ?",
       [matchId, round]
     ),
     Database(
@@ -252,7 +237,10 @@ router.get('/roundData/:matchId', async(req: Request, res: Response) => {
     hostagePickedUp,
     hostagePickupStart,
     hostagePositions,
-    hostageRescued
+    hostageRescued,
+    _meta: {
+      queryTimeMs: new Date().getTime() - start
+    }
   });
 
 })

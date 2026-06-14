@@ -5,9 +5,10 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatchData, PlayerStats, TeamInfo } from '../../home/types';
 import { locale } from '../../../infrastructure/i18n';
+import { DropdownComponent, DropdownOption } from '../../../components/dropdown/dropdown';
 
 @Component({
-  imports: [IconsModule, FormsModule, DecimalPipe],
+  imports: [IconsModule, FormsModule, DecimalPipe, DropdownComponent],
   templateUrl: './aim.component.html',
   styleUrl: './aim.component.css'
 })
@@ -159,6 +160,14 @@ export class AimComponent implements OnInit {
       this.updateWeaponStats();
     }
     return arr;
+  }
+
+  get weaponOptions(): DropdownOption[] {
+    return this.getUniqueWeaponsForPlayer().map(w => ({
+      label: w,
+      value: w,
+      icon: `/assets/weapons/${w}.svg` // Assuming there's a weapon icon. If not, it falls back to unknown
+    }));
   }
 
   public weaponStats = {

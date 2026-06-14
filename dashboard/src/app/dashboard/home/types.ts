@@ -57,6 +57,7 @@ export interface MatchData {
   hostagePickupStart?: any[];
   hostagePositions?: any[];
   hostageRescued?: any[];
+  clutches?: any[];
 }
 
 export interface TeamInfo {

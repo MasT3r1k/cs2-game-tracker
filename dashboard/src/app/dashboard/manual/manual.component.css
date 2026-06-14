@@ -1,0 +1,111 @@
+.modal-body {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: row;
+    gap: 24px;
+    flex: 1;
+}
+
+.modal-body > div {
+    width: 50%;
+    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 20px;
+}
+
+.content-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 22.4px;
+    letter-spacing: -0.02em;
+    color: rgb(255, 255, 255);
+}
+
+.content-description {
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 22.4px;
+    letter-spacing: -0.02em;
+    color: rgb(161, 170, 178);
+    margin-bottom: 20px;
+}
+
+.input-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+}
+
+.file-upload-area {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius);
+    padding: 32px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background-color: var(--bg-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.file-upload-area:hover {
+    border-color: var(--primary);
+    background-color: var(--bg-hover);
+}
+
+.file-upload-area i-tabler {
+    color: var(--primary);
+    width: 32px;
+    height: 32px;
+}
+
+.file-name {
+    font-weight: 600;
+    color: var(--primary-light);
+}
+
+.btn-upload {
+    margin-top: auto;
+}
+
+.status-message {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: var(--radius);
+    font-weight: 500;
+    text-align: center;
+}
+
+.status-message.success {
+    background-color: rgba(122, 241, 155, 0.1);
+    color: var(--green);
+    border: 1px solid var(--green);
+}
+
+.status-message.error {
+    background-color: rgba(247, 52, 75, 0.1);
+    color: var(--red);
+    border: 1px solid var(--red);
+}
+
+.loader-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-color);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: auto;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

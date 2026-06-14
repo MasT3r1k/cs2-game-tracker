@@ -2,10 +2,15 @@
     <div class="navbar">
         <div class="left">
             <div class="title">
-                TRACKER.NAPICU.EU
+                {{ user.appName }}
             </div>
         </div>
         <div class="right">
+            <div class="item navbar-btn" (click)="modal.openModal('match_manualupload')">
+                <i-tabler name="upload" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
+                Manual Upload
+            </div>
+
             <div class="item navbar-btn" (click)="modal.openModal('match_autoupload')">
                 <i-tabler name="square-arrow-up" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
                 {{ l.s('actions.auto_upload') }}
@@ -106,6 +111,11 @@
             <div class="item" [routerLink]="['', 'stats']" [routerLinkActive]="'active'">
                 <i-tabler name="chart-area-line-filled" style="stroke-width: 0;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
                 {{ l.s('sidebar.my_stats') }}
+            </div>
+
+            <div class="item" [routerLink]="['', 'map-stats']" [routerLinkActive]="'active'">
+                <i-tabler name="map" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
+                Map Stats
             </div>
 
             <div class="item" [routerLink]="['', 'matches']" [routerLinkActive]="'active'">
@@ -226,6 +236,19 @@
 
                 </div>
             </div>
+        </div>
+            }
+
+            @case("match_manualupload") {
+        <div class="modal" id="autoupload" style="width: 850px;min-height: 500px;" (click)="$event.stopPropagation()">
+            <div class="modal-close" (click)="modal.closeModal(modal_name)">
+                <i-tabler name="x"></i-tabler>
+            </div>
+            <div class="modal-header">
+                <span>Manual Upload</span>
+                <p>Import a match using an official CS2 sharecode or upload a .dem file directly.</p>
+            </div>
+            <app-manual></app-manual>
         </div>
             }
 

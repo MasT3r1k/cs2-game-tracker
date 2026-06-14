@@ -1,0 +1,28 @@
+<div class="rounds-container">
+    <h2>Match Rounds</h2>
+    
+    @if (rounds.length > 0) {
+        <div class="rounds-list">
+            @for (round of rounds; track round.number) {
+                <div class="round-card card" [ngClass]="{'t-win': round.winnerSide === 2, 'ct-win': round.winnerSide === 3}">
+                    <div class="round-number">Round {{ round.number }}</div>
+                    
+                    <div class="round-details">
+                        <div class="score">
+                            <span class="team-a">{{ round.teamAScore }}</span>
+                            <span class="separator">-</span>
+                            <span class="team-b">{{ round.teamBScore }}</span>
+                        </div>
+                        
+                        <div class="winner-info">
+                            <span class="winner-name">{{ round.winnerName }}</span>
+                            <span class="reason">{{ getReasonText(round.endReason) }}</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    } @else {
+        <div class="empty-state">No rounds data available for this match.</div>
+    }
+</div>
