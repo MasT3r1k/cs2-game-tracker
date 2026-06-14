@@ -4,16 +4,23 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 
-let db: mysql.Pool = mysql.createPool({
-    host: process.env["DATABASE_HOST"] ?? "localhost",
-    port: parseInt(process.env["DATABASE_PORT"] as string) ?? 3306,
-    user: process.env["DATABASE_USER"] ?? "root",
-    password: process.env["DATABASE_PASS"] ?? "",
-    database: process.env["DATABASE_DB"] ?? "steam_bot",
+const poolOptions: mysql.PoolOptions = {
     supportBigNumbers: true,
     bigNumberStrings: true,
     Promise: bluebird
-});
+};
+
+if (process.env["DATABASE_URL"]) {
+    poolOptions.uri = process.env["DATABASE_URL"];
+} else {
+    poolOptions.host = process.env["DATABASE_HOST"] ?? "localhost";
+    poolOptions.port = parseInt(process.env["DATABASE_PORT"] as string) ?? 3306;
+    poolOptions.user = process.env["DATABASE_USER"] ?? "root";
+    poolOptions.password = process.env["DATABASE_PASS"] ?? "";
+    poolOptions.database = process.env["DATABASE_DB"] ?? "steam_bot";
+}
+
+let db: mysql.Pool = mysql.createPool(poolOptions);
 
 let dbStatus: boolean = false;
 
