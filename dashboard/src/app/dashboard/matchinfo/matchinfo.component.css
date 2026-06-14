@@ -19,6 +19,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: 12px;
 }
 
 .tabs .tab {
@@ -45,27 +46,6 @@
     background: var(--bg-hover);
 }
 
-.tabs .btn {
-    padding: 6.5px 13.5px;
-    border-radius: var(--radius);
-    line-height: 14px;
-    margin-right: 1.5rem!important;
-    cursor: pointer;
-    height: 32px;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    transition: all .3s;
-    background-color: #2b3038;
-}
 
-.btn:hover { background-color: #252a31; }
-
-.btn.primary {
-    background-color: var(--primary)!important;
-}
-.tabs .btn.primary:hover {
-    background-color: var(--primary-hover)!important;
-}
 
 

@@ -78,12 +78,7 @@
     margin: 0;
 }
 
-.card {
-    background: rgb(20, 23, 27);
-    border: 1px solid rgb(49, 56, 64);
-    border-radius: var(--radius);
-    padding: 24px;
-}
+
 
 .profile-header {
     display: flex;

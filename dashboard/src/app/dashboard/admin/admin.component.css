@@ -42,12 +42,7 @@
     border-bottom-color: #4CAF50;
 }
 
-.card {
-    background: rgba(20, 20, 20, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
-    padding: 20px;
-}
+
 
 .queue-header {
     display: flex;
@@ -113,11 +108,6 @@
     border-radius: 4px;
     font-size: 12px;
     text-transform: capitalize;
-}
-
-.badge-admin {
-    background: rgba(244, 67, 54, 0.2);
-    color: #f44336;
 }
 
 .status-badge {

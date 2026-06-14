@@ -27,37 +27,7 @@
     gap: 12px;
 }
 
-.btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
 
-.btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-
-.btn.primary {
-    background: #635bff;
-    border-color: #635bff;
-}
-
-.btn.primary:hover {
-    background: #7a73ff;
-}
-
-.btn.icon-only {
-    padding: 8px;
-}
 
 .filters {
     display: flex;

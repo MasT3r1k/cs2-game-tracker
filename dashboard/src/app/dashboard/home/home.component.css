@@ -144,32 +144,8 @@
     align-items: center;
 }
 
-.btn {
-    padding: 0px;
-    margin: 0px;
-    outline: 0px;
-    border: 0px;
-    cursor: pointer;
-    user-select: none;
-    display: flex;
-    gap: 8px;
-    -moz-box-align: center;
-    align-items: center;
-    -moz-box-pack: center;
-    justify-content: center;
+.grid-item .info .btn {
     width: 100%;
-    height: 40px;
-    background-color: var(--primary);
-    color: #fff;
-    font-size: 16px;
-    line-height: 1;
-    letter-spacing: -0.32px;
-    text-decoration: none;
-    transition: 0.15s ease-in-out;
-}
-
-.btn:hover {
-    background-color: var(--primary-hover);
 }
 
 .grid-item.grid-a, .grid-item.grid-d {

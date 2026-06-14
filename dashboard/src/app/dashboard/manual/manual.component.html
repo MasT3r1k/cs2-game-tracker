@@ -18,7 +18,7 @@
             >
         </div>
 
-        <div class="btn" (click)="importSharecode()" [ngClass]="{'disabled': isImportingSharecode}" style="margin-top: auto;">
+        <div class="btn primary" (click)="importSharecode()" [ngClass]="{'disabled': isImportingSharecode}" style="margin-top: auto;">
             <ng-container *ngIf="!isImportingSharecode">Import Match</ng-container>
             <ng-container *ngIf="isImportingSharecode">
                 <div class="loader-spinner" style="width: 14px; height: 14px; border-width: 2px;"></div>

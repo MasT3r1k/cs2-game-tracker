@@ -1,39 +1,51 @@
 /* You can add global styles to this file, and also import other style files */
 
 :root {
+    --color-primary: #1caf87;
+    --color-primary-hover: #168f6e;
+    --color-primary-subtle: #1caf8720;
+    --color-secondary: #07518d;
+    --color-accent: #b6d848;
+
+    --color-text: #e4e4e7;
+    --color-text-muted: #a1a1aa;
+    --color-text-disabled: #52525b;
+
+    --color-border: #27272a;
+    --color-border-subtle: #1f1f23;
+
     --bg-main: #20242a;
     --bg-secondary: rgb(19, 22, 29);
     --bg-hover: rgb(49, 56, 64);
     --bg-object: rgb(37, 42, 49);
     --bg-modal: rgb(20, 23, 27);
-    --border-color: #2d3145;
+    --border-color: var(--color-border);
 
-
-    --text-primary: #f5f7fa;
-    --text-secondary: #b0b6c4;
-    --text-disabled: #5b6175;
+    --text-primary: var(--color-text);
+    --text-secondary: var(--color-text-muted);
+    --text-disabled: var(--color-text-disabled);
 
     --radius: 4px;
 
-    --primary:          rgba(59, 130, 246, 1);
-    --primary-light:    rgba(96, 165, 250, 1);
-    --primary-hover:    rgba(37, 99, 235, 1);
-    --primary-glow:     rgba(59, 130, 246, 0.4);
-    --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #00b7ff 100%);
+    --primary:          var(--color-primary);
+    --primary-light:    #168f6e;
+    --primary-hover:    var(--color-primary-hover);
+    --primary-glow:     var(--color-primary-subtle);
+    --primary-gradient: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
 
-    /* === Cyan Accent === */
-    --accent:       #00c8ff;
-    --accent-glow:  rgba(0, 200, 255, 0.3);
-    --accent-dim:   rgba(0, 200, 255, 0.1);
+    /* === Accent === */
+    --accent:       var(--color-accent);
+    --accent-glow:  rgba(182, 216, 72, 0.3);
+    --accent-dim:   rgba(182, 216, 72, 0.1);
 
-    --notice: #00d0ff;
+    --notice: var(--color-primary);
 
     --green: rgb(122, 241, 155);
     --yellow: rgb(245, 232, 120);
     --red: rgb(247, 52, 75);
     --warning: #ffc300;
     --error: #ff4d4d;
-    --info: #6a6aff;
+    --info: var(--color-secondary);
 }
 
 *, *::before, *::after {
@@ -149,4 +161,118 @@ h3 {
 .alert .actions .btn:active {
     transform: translateY(0);
     background: rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   GLOBAL UI COMPONENTS
+   ========================================================================== */
+
+/* --- Buttons --- */
+.btn {
+    padding: 0px 16px;
+    margin: 0px;
+    outline: 0px;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    cursor: pointer;
+    user-select: none;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    background-color: var(--bg-hover);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn:hover {
+    background-color: var(--bg-object);
+}
+
+.btn.primary {
+    background-color: var(--primary);
+    color: #fff;
+    border: 1px solid transparent;
+}
+
+.btn.primary:hover {
+    background-color: var(--primary-hover);
+    box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.btn.danger {
+    background-color: rgba(247, 52, 75, 0.1);
+    color: var(--red);
+}
+
+.btn.danger:hover {
+    background-color: rgba(247, 52, 75, 0.2);
+}
+
+.btn:disabled, .btn.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* --- Badges --- */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+.badge.primary {
+    background: var(--primary-glow);
+    color: var(--primary);
+}
+
+.badge.secondary {
+    background: rgba(161, 161, 170, 0.2);
+    color: var(--text-secondary);
+}
+
+.badge.success {
+    background: rgba(28, 175, 135, 0.2);
+    color: var(--color-primary);
+}
+
+.badge.danger {
+    background: rgba(247, 52, 75, 0.2);
+    color: var(--red);
+}
+
+.badge.warning {
+    background: rgba(255, 187, 0, 0.2);
+    color: var(--warning);
+}
+
+/* --- Cards --- */
+.card {
+    background: rgba(20, 23, 27, 0.95);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }

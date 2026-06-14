@@ -191,7 +191,7 @@
                                 </span>
                                 @if (limits?.['matchmaking']?.limit_count != -1) {
                                     <div class="actions">
-                                        <div class="btn" (click)="modal.openModal('account_upgrade')">
+                                        <div class="btn primary" (click)="modal.openModal('account_upgrade')">
                                             {{ l.s('actions.upgrade_account') }}
                                         </div>
                                     </div>
@@ -216,7 +216,7 @@
                         ></cinput>
                     </div>
 
-                    <div class="btn" (click)="activateMatchmakingAnalyze()">
+                    <div class="btn primary" (click)="activateMatchmakingAnalyze()">
                         {{ l.s('actions.activate') }}
                     </div>
                 </div>
