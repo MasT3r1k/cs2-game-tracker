@@ -7,6 +7,7 @@ dotenv.config();
 const poolOptions: mysql.PoolOptions = {
     supportBigNumbers: true,
     bigNumberStrings: true,
+    multipleStatements: true,
     Promise: bluebird
 };
 
@@ -31,11 +32,40 @@ db.on("connection", () => {
     dbStatus = true;
 })
 
+function initDatabase(conn: mysql.PoolConnection) {
+    conn.query("SHOW TABLES LIKE 'users'", (err, results: any[]) => {
+        if (!err && results.length === 0) {
+            console.log("[⚡️ DATABASE]: 'users' table not found. Initializing database from database.sql...");
+            const fs = require('fs');
+            const path = require('path');
+            const sqlPath = path.join(__dirname, '../database.sql');
+            if (fs.existsSync(sqlPath)) {
+                const sql = fs.readFileSync(sqlPath, 'utf8');
+                conn.query(sql, (err) => {
+                    if (err) {
+                        console.error("[⚡️ DATABASE]: Failed to initialize database:", err);
+                    } else {
+                        console.log("[⚡️ DATABASE]: Database initialized successfully.");
+                    }
+                    conn.release();
+                });
+            } else {
+                console.error("[⚡️ DATABASE]: database.sql not found at", sqlPath);
+                conn.release();
+            }
+        } else {
+            conn.release();
+        }
+    });
+}
+
 function refreshConnection() {
     db.getConnection((err: NodeJS.ErrnoException | null, conn: mysql.PoolConnection) => {
         if (err) {
-            return refreshConnection();
+            setTimeout(refreshConnection, 5000);
+            return;
         }
+        initDatabase(conn);
     })
 }
 refreshConnection()

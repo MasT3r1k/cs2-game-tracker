@@ -2,14 +2,14 @@ SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
 SET time_zone = "+00:00";
 
-CREATE TABLE `analysis_logs` (
+CREATE TABLE IF NOT EXISTS `analysis_logs` (
   `log_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `performed_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `maps` (
+CREATE TABLE IF NOT EXISTS `maps` (
   `map_id` int(11) NOT NULL,
   `type` text NOT NULL DEFAULT 'cs2',
   `map_name` text NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE `maps` (
   `radar_size` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `maps` (`map_id`, `type`, `map_name`, `map_scale`, `origin_x`, `origin_y`, `radar_size`) VALUES
+INSERT IGNORE INTO `maps` (`map_id`, `type`, `map_name`, `map_scale`, `origin_x`, `origin_y`, `radar_size`) VALUES
 (1, 'cs2', 'de_inferno', 4.9, -2087, 3870, 1024),
 (2, 'cs2', 'ar_baggage', 2.53906, -1316, 1288, 1024),
 (3, 'cs2', 'ar_shoots', 2.6875, -1368, 1952, 1024),
@@ -56,7 +56,7 @@ INSERT INTO `maps` (`map_id`, `type`, `map_name`, `map_scale`, `origin_x`, `orig
 (34, 'cs2', 'de_thera', 4.84696, -85, 2261, 1024),
 (36, 'cs2', 'de_whistle', 2.8, -1825, 1104, 1024);
 
-CREATE TABLE `matches` (
+CREATE TABLE IF NOT EXISTS `matches` (
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `checksum` text NOT NULL,
   `game` text NOT NULL,
@@ -88,7 +88,7 @@ CREATE TABLE `matches` (
   `gameModeStr` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_bombs_defused` (
+CREATE TABLE IF NOT EXISTS `match_bombs_defused` (
   `m_bomb_defuse` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -105,7 +105,7 @@ CREATE TABLE `match_bombs_defused` (
   `terroristAliveCount` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_bombs_defuse_start` (
+CREATE TABLE IF NOT EXISTS `match_bombs_defuse_start` (
   `m_bomb_defuse_start_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -119,7 +119,7 @@ CREATE TABLE `match_bombs_defuse_start` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_bombs_exploded` (
+CREATE TABLE IF NOT EXISTS `match_bombs_exploded` (
   `m_bomb_explode` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -134,7 +134,7 @@ CREATE TABLE `match_bombs_exploded` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_bombs_planted` (
+CREATE TABLE IF NOT EXISTS `match_bombs_planted` (
   `m_bomb_plant_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -149,7 +149,7 @@ CREATE TABLE `match_bombs_planted` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_bombs_plant_start` (
+CREATE TABLE IF NOT EXISTS `match_bombs_plant_start` (
   `m_bomb_plant_start_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -164,7 +164,7 @@ CREATE TABLE `match_bombs_plant_start` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_chat_messages` (
+CREATE TABLE IF NOT EXISTS `match_chat_messages` (
   `m_chat_message_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -177,7 +177,7 @@ CREATE TABLE `match_chat_messages` (
   `isSenderAlive` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_chicken_deaths` (
+CREATE TABLE IF NOT EXISTS `match_chicken_deaths` (
   `m_chicken_death_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -187,7 +187,7 @@ CREATE TABLE `match_chicken_deaths` (
   `weaponName` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_chicken_positions` (
+CREATE TABLE IF NOT EXISTS `match_chicken_positions` (
   `m_chicken_position_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -198,7 +198,7 @@ CREATE TABLE `match_chicken_positions` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_clutches` (
+CREATE TABLE IF NOT EXISTS `match_clutches` (
   `m_clutch_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -213,7 +213,7 @@ CREATE TABLE `match_clutches` (
   `clutcherKillCount` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_damages` (
+CREATE TABLE IF NOT EXISTS `match_damages` (
   `m_damage_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -239,7 +239,7 @@ CREATE TABLE `match_damages` (
   `weaponUniqueId` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_decoys_start` (
+CREATE TABLE IF NOT EXISTS `match_decoys_start` (
   `m_decoy_start_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -261,7 +261,7 @@ CREATE TABLE `match_decoys_start` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_flashbangs_explode` (
+CREATE TABLE IF NOT EXISTS `match_flashbangs_explode` (
   `m_flashbang_explode_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -283,7 +283,7 @@ CREATE TABLE `match_flashbangs_explode` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_grenade_bounces` (
+CREATE TABLE IF NOT EXISTS `match_grenade_bounces` (
   `m_grenade_bounce_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -306,7 +306,7 @@ CREATE TABLE `match_grenade_bounces` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_grenade_positions` (
+CREATE TABLE IF NOT EXISTS `match_grenade_positions` (
   `m_grenade_position_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -329,7 +329,7 @@ CREATE TABLE `match_grenade_positions` (
   `grenadeName` text NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_grenade_projectiles_destroy` (
+CREATE TABLE IF NOT EXISTS `match_grenade_projectiles_destroy` (
   `m_grenade_projectile_destroy_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -352,7 +352,7 @@ CREATE TABLE `match_grenade_projectiles_destroy` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_he_grenades_explode` (
+CREATE TABLE IF NOT EXISTS `match_he_grenades_explode` (
   `m_he_grenade_explode_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -374,7 +374,7 @@ CREATE TABLE `match_he_grenades_explode` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_hostage_pickedup` (
+CREATE TABLE IF NOT EXISTS `match_hostage_pickedup` (
   `m_hostage_pickedup_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -388,7 +388,7 @@ CREATE TABLE `match_hostage_pickedup` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_hostage_pickup_start` (
+CREATE TABLE IF NOT EXISTS `match_hostage_pickup_start` (
   `m_hostage_pickup_start_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -402,7 +402,7 @@ CREATE TABLE `match_hostage_pickup_start` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_hostage_positions` (
+CREATE TABLE IF NOT EXISTS `match_hostage_positions` (
   `m_hostage_position_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -414,7 +414,7 @@ CREATE TABLE `match_hostage_positions` (
   `state` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_hostage_rescued` (
+CREATE TABLE IF NOT EXISTS `match_hostage_rescued` (
   `m_hostage_rescued_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -428,7 +428,7 @@ CREATE TABLE `match_hostage_rescued` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_inferno_positions` (
+CREATE TABLE IF NOT EXISTS `match_inferno_positions` (
   `m_inferno_position` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -442,14 +442,14 @@ CREATE TABLE `match_inferno_positions` (
   `z` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_inferno_positions_convex` (
+CREATE TABLE IF NOT EXISTS `match_inferno_positions_convex` (
   `m_inferno_position_convex_id` int(11) NOT NULL,
   `m_inferno_position_id` int(11) NOT NULL,
   `x` double NOT NULL,
   `y` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_kills` (
+CREATE TABLE IF NOT EXISTS `match_kills` (
   `m_kill_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -496,7 +496,7 @@ CREATE TABLE `match_kills` (
   `distance` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_players` (
+CREATE TABLE IF NOT EXISTS `match_players` (
   `m_player_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `steam_id` text NOT NULL,
@@ -559,7 +559,7 @@ CREATE TABLE `match_players` (
   `hltvRating2` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_players_buy` (
+CREATE TABLE IF NOT EXISTS `match_players_buy` (
   `m_player_buy_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -573,7 +573,7 @@ CREATE TABLE `match_players_buy` (
   `hasRefunded` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_players_economies` (
+CREATE TABLE IF NOT EXISTS `match_players_economies` (
   `m_player_economy_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `roundNumber` int(11) NOT NULL,
@@ -586,7 +586,7 @@ CREATE TABLE `match_players_economies` (
   `playerSide` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_players_flashed` (
+CREATE TABLE IF NOT EXISTS `match_players_flashed` (
   `m_player_flash_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -603,7 +603,7 @@ CREATE TABLE `match_players_flashed` (
   `isFlasherControllingBot` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_players_positions` (
+CREATE TABLE IF NOT EXISTS `match_players_positions` (
   `m_player_position_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -639,7 +639,7 @@ CREATE TABLE `match_players_positions` (
   `heavy` text DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_rounds` (
+CREATE TABLE IF NOT EXISTS `match_rounds` (
   `m_round_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `number` int(11) NOT NULL,
@@ -672,7 +672,7 @@ CREATE TABLE `match_rounds` (
   `teamBStartMoney` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_shots` (
+CREATE TABLE IF NOT EXISTS `match_shots` (
   `m_shot_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -701,7 +701,7 @@ CREATE TABLE `match_shots` (
   `viewPunchAngleY` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_smokes_start` (
+CREATE TABLE IF NOT EXISTS `match_smokes_start` (
   `m_smokes_start_id` int(11) NOT NULL,
   `match_id` bigint(20) UNSIGNED NOT NULL,
   `frame` int(11) NOT NULL,
@@ -723,7 +723,7 @@ CREATE TABLE `match_smokes_start` (
   `throwerYaw` double NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `match_teams` (
+CREATE TABLE IF NOT EXISTS `match_teams` (
   `m_team_id` int(11) NOT NULL,
   `name` text NOT NULL,
   `letter` text NOT NULL,
@@ -733,7 +733,7 @@ CREATE TABLE `match_teams` (
   `currentSide` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `ranks` (
+CREATE TABLE IF NOT EXISTS `ranks` (
   `rank_id` int(11) NOT NULL,
   `rank_name` text NOT NULL,
   `rank_type` enum('user','admin') NOT NULL DEFAULT 'user',
@@ -744,7 +744,7 @@ CREATE TABLE `ranks` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `ranks` (`rank_id`, `rank_name`, `rank_type`, `rank_color`, `rank_price`, `is_default`, `is_upgradeable`, `created_at`) VALUES
+INSERT IGNORE INTO `ranks` (`rank_id`, `rank_name`, `rank_type`, `rank_color`, `rank_price`, `is_default`, `is_upgradeable`, `created_at`) VALUES
 (1, 'User', 'user', '', NULL, 1, 0, '2025-07-25 18:15:03'),
 (2, 'VIP', 'user', 'rgb(67, 99, 212)', 0, 0, 1, '2025-08-05 18:39:35'),
 (1, 'User', 'user', '', NULL, 1, 0, '2025-07-25 18:15:03'),
@@ -752,7 +752,7 @@ INSERT INTO `ranks` (`rank_id`, `rank_name`, `rank_type`, `rank_color`, `rank_pr
 (1, 'User', 'user', '', NULL, 1, 0, '2025-07-25 18:15:03'),
 (2, 'VIP', 'user', 'rgb(67, 99, 212)', 0, 0, 1, '2025-08-05 18:39:35');
 
-CREATE TABLE `rank_analysis_limits` (
+CREATE TABLE IF NOT EXISTS `rank_analysis_limits` (
   `limit_id` int(11) NOT NULL,
   `rank_id` int(11) NOT NULL,
   `category` enum('matchmaking','faceit','esea') NOT NULL DEFAULT 'matchmaking',
@@ -761,11 +761,11 @@ CREATE TABLE `rank_analysis_limits` (
   `limit_period_type` enum('seconds','minutes','hours','days','weeks','months','years') NOT NULL DEFAULT 'seconds'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `rank_analysis_limits` (`limit_id`, `rank_id`, `category`, `limit_count`, `limit_period_time`, `limit_period_type`) VALUES
+INSERT IGNORE INTO `rank_analysis_limits` (`limit_id`, `rank_id`, `category`, `limit_count`, `limit_period_time`, `limit_period_type`) VALUES
 (1, 1, 'matchmaking', 10, 1, 'months'),
 (2, 1, 'faceit', 10, 1, 'months');
 
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `user_id` int(11) NOT NULL,
   `steam_id` text NOT NULL,
   `username` text NOT NULL,
@@ -783,7 +783,7 @@ CREATE TABLE `users` (
   `premium_until` timestamp NULL DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-INSERT INTO `users` (`user_id`, `steam_id`, `username`, `state`, `avatar`, `steam_url`, `last_match_sharecode`, `match_history_auth_code`, `added_at`, `last_updated`, `rank_id`, `locale`, `streamer_mode`, `premium_type`, `premium_until`) VALUES
+INSERT IGNORE INTO `users` (`user_id`, `steam_id`, `username`, `state`, `avatar`, `steam_url`, `last_match_sharecode`, `match_history_auth_code`, `added_at`, `last_updated`, `rank_id`, `locale`, `streamer_mode`, `premium_type`, `premium_until`) VALUES
 (1, '76561198174424518', 'MasTerik', 1, '3020e61877dcdae7ea62a899bc53a45a6423a228', 'https://steamcommunity.com/id/masterikcz/', 'CSGO-Hp3N9-bC4kY-VvQew-mxokq-AhnEM', '9BBY-4H9HB-A58N', '2025-07-14 13:16:37', '2025-08-15 05:58:29', 1, 'Čeština', 0, NULL, NULL),
 (20, '76561199550561958', 'Клеопатра', 0, '7d8161deac527ff770bcc8b5c775d1224bdca373', 'https://steamcommunity.com/profiles/76561199550561958/', NULL, NULL, '2025-07-16 16:18:29', '2025-08-15 05:58:29', NULL, 'en', 0, NULL, NULL),
 (21, '76561198210197629', 'Jonanek almost bot', 1, 'eef410fa2ed22e1918a44b13b0ed6f070d3e3371', 'https://steamcommunity.com/id/jonanek69/', NULL, NULL, '2025-07-16 16:18:29', '2025-08-15 05:58:29', NULL, 'en', 0, NULL, NULL),
