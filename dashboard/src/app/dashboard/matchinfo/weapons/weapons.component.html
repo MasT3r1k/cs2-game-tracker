@@ -3,7 +3,7 @@
     <!-- Left Column: Weapons List -->
     <div class="weapons-sidebar">
       <div class="sidebar-header">
-        <h2>Weapons</h2>
+        <h2>{{ l.s('matchinfo.weapons.title') }}</h2>
       </div>
       <div class="weapons-list">
         @for (weapon of matchWeapons; track weapon.weaponName) {
@@ -19,7 +19,7 @@
             </div>
             <div class="weapon-info">
               <span class="weapon-name">{{ weapon.weaponName }}</span>
-              <span class="weapon-kills">{{ weapon.kills }} kills</span>
+              <span class="weapon-kills">{{ weapon.kills }} {{ l.s('matchinfo.weapons.kills') }}</span>
             </div>
           </div>
         }
@@ -39,12 +39,12 @@
           <div class="header-info">
             <h2>{{ selectedWeapon.weaponName }}</h2>
             <div class="header-stats">
-              <div class="stat"><span class="label">Total Match Kills:</span> <span class="val">{{ selectedWeapon.kills }}</span></div>
-              <div class="stat"><span class="label">Avg Headshot:</span> <span class="val">{{ selectedWeapon.hsPercent | number:'1.0-0' }}%</span></div>
+              <div class="stat"><span class="label">{{ l.s('matchinfo.weapons.detail.total') }}</span> <span class="val">{{ selectedWeapon.kills }}</span></div>
+              <div class="stat"><span class="label">{{ l.s('matchinfo.weapons.detail.avg_hs') }}</span> <span class="val">{{ selectedWeapon.hsPercent | number:'1.0-0' }}%</span></div>
             </div>
           </div>
           <div class="player-filter">
-            <span class="filter-label">Filter by Player:</span>
+            <span class="filter-label">{{ l.s('matchinfo.weapons.detail.filter') }}</span>
             <app-dropdown [options]="playerOptions" [(ngModel)]="playerFilter" (valueChange)="onPlayerFilterChange()" [clearable]="false"></app-dropdown>
           </div>
         </div>
@@ -52,14 +52,14 @@
         <div class="detail-content">
           <!-- Hits Map -->
           <div class="hits-section card">
-            <h3>Hits Distribution</h3>
+            <h3>{{ l.s('matchinfo.weapons.hits.title') }}</h3>
             <div class="hits-layout">
               <div class="hits-stats">
-                <div class="hit-stat"><span class="value">{{hitsData.head}}</span> Head</div>
-                <div class="hit-stat"><span class="value">{{hitsData.chest}}</span> Chest</div>
-                <div class="hit-stat"><span class="value">{{hitsData.stomach}}</span> Stomach</div>
-                <div class="hit-stat"><span class="value">{{hitsData.arms}}</span> Arms</div>
-                <div class="hit-stat"><span class="value">{{hitsData.legs}}</span> Legs</div>
+                <div class="hit-stat"><span class="value">{{hitsData.head}}</span> {{ l.s('matchinfo.weapons.hits.head') }}</div>
+                <div class="hit-stat"><span class="value">{{hitsData.chest}}</span> {{ l.s('matchinfo.weapons.hits.chest') }}</div>
+                <div class="hit-stat"><span class="value">{{hitsData.stomach}}</span> {{ l.s('matchinfo.weapons.hits.stomach') }}</div>
+                <div class="hit-stat"><span class="value">{{hitsData.arms}}</span> {{ l.s('matchinfo.weapons.hits.arms') }}</div>
+                <div class="hit-stat"><span class="value">{{hitsData.legs}}</span> {{ l.s('matchinfo.weapons.hits.legs') }}</div>
               </div>
               <div class="hits-svg">
                 <!-- SVG body hitmap with dynamic opacities -->
@@ -92,7 +92,7 @@
 
           <!-- Kills List & Radar -->
           <div class="kills-section card">
-            <h3>Kills ({{ filteredKills.length }})</h3>
+            <h3>{{ l.s('matchinfo.weapons.kills_list.title') }} ({{ filteredKills.length }})</h3>
             <div class="kills-content">
               <div class="kills-list">
                 @for (kill of filteredKills; track kill.tick) {
@@ -121,11 +121,11 @@
                         <span>{{ kill.victimName }}</span>
                       </div>
                     </div>
-                    <div class="kill-round">Round {{ kill.roundNumber }}</div>
+                    <div class="kill-round">{{ l.s('matchinfo.weapons.kills_list.round') }} {{ kill.roundNumber }}</div>
                   </div>
                 }
                 @if (filteredKills.length === 0) {
-                  <div class="empty-state">No kills found for selected filters.</div>
+                  <div class="empty-state">{{ l.s('matchinfo.weapons.kills_list.empty') }}</div>
                 }
               </div>
 
@@ -146,7 +146,7 @@
                     <div class="outro-overlay">
                       <div class="outro-bg-blur"></div>
                       <div class="outro-content">
-                        <h2 class="outro-title">KILL SECURED</h2>
+                        <h2 class="outro-title">{{ l.s('matchinfo.weapons.clip.secured') }}</h2>
                         <div class="outro-players">
                           <div class="outro-player killer">
                             @if(getPlayerBySteamId(activeKill.killerSteamId)) {
@@ -172,7 +172,7 @@
                           </div>
                         </div>
                         <button class="replay-btn" (click)="playKillClip(activeKill)">
-                          <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>Replay Clip</span>
+                          <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>{{ l.s('matchinfo.weapons.clip.replay') }}</span>
                         </button>
                       </div>
                     </div>
@@ -182,7 +182,7 @@
                     <div class="select-clip-overlay">
                       <div class="placeholder-content">
                         <i-tabler name="movie" class="movie-icon"></i-tabler>
-                        <span>Select a kill from the left to watch the replay</span>
+                        <span>{{ l.s('matchinfo.weapons.clip.select') }}</span>
                       </div>
                     </div>
                   }
@@ -192,7 +192,7 @@
           </div>
         </div>
       } @else {
-        <div class="empty-state">Select a weapon to view details.</div>
+        <div class="empty-state">{{ l.s('matchinfo.weapons.clip.empty_weapon') }}</div>
       }
     </div>
   </div>

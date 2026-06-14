@@ -23,6 +23,8 @@ interface QueuedMatch {
   url?: string;
 }
 
+import { locale } from '../../infrastructure/i18n';
+
 @Component({
   selector: 'app-admin',
   standalone: true,
@@ -31,6 +33,7 @@ interface QueuedMatch {
   styleUrl: './admin.component.css'
 })
 export class AdminComponent implements OnInit {
+  public l = inject(locale);
   private http = inject(HttpClient);
   public activeTab: 'users' | 'queue' = 'users';
 

@@ -1,12 +1,12 @@
 <div class="clutches-container">
     <!-- Analytics Section -->
     <div class="section-header">
-        <h2>Analytics</h2>
-        <p class="subtitle">Won and lost clutches distribution in the match</p>
+        <h2>{{ l.s('matchinfo.clutches.title') }}</h2>
+        <p class="subtitle">{{ l.s('matchinfo.clutches.subtitle') }}</p>
     </div>
 
     <div class="filters-row">
-        <button class="filter-btn" [class.active]="analyticsSideFilter === 'total'" (click)="setAnalyticsSide('total')">Total</button>
+        <button class="filter-btn" [class.active]="analyticsSideFilter === 'total'" (click)="setAnalyticsSide('total')">{{ l.s('matchinfo.clutches.filters.total') }}</button>
         <button class="filter-btn text-t" [class.active]="analyticsSideFilter === 't'" (click)="setAnalyticsSide('t')">T</button>
         <button class="filter-btn text-ct" [class.active]="analyticsSideFilter === 'ct'" (click)="setAnalyticsSide('ct')">CT</button>
     </div>
@@ -26,11 +26,11 @@
             <div class="win-loss-labels">
                 <div class="label won">
                     <span class="pct">{{ getWinPercentage(teamAClutches) | number:'1.0-0' }}%</span>
-                    <span class="text">Won clutches</span>
+                    <span class="text">{{ l.s('matchinfo.clutches.team_card.won') }}</span>
                 </div>
                 <div class="label lost">
                     <span class="pct">{{ (100 - getWinPercentage(teamAClutches)) | number:'1.0-0' }}%</span>
-                    <span class="text">Lost clutches</span>
+                    <span class="text">{{ l.s('matchinfo.clutches.team_card.lost') }}</span>
                 </div>
             </div>
 
@@ -76,11 +76,11 @@
             <div class="win-loss-labels">
                 <div class="label won">
                     <span class="pct">{{ getWinPercentage(teamBClutches) | number:'1.0-0' }}%</span>
-                    <span class="text">Won clutches</span>
+                    <span class="text">{{ l.s('matchinfo.clutches.team_card.won') }}</span>
                 </div>
                 <div class="label lost">
                     <span class="pct">{{ (100 - getWinPercentage(teamBClutches)) | number:'1.0-0' }}%</span>
-                    <span class="text">Lost clutches</span>
+                    <span class="text">{{ l.s('matchinfo.clutches.team_card.lost') }}</span>
                 </div>
             </div>
 
@@ -115,32 +115,32 @@
 
     <!-- Replays Section -->
     <div class="section-header replays-header">
-        <h2>Replays</h2>
-        <p class="subtitle">Watch any clutch from this match</p>
+        <h2>{{ l.s('matchinfo.clutches.replays.title') }}</h2>
+        <p class="subtitle">{{ l.s('matchinfo.clutches.replays.subtitle') }}</p>
     </div>
 
     <div class="filters-row">
-        <button class="filter-btn" [class.active]="replaysTypeFilter === 'all'" (click)="setReplaysType('all')">All</button>
-        <button class="filter-btn" [class.active]="replaysTypeFilter === 'won'" (click)="setReplaysType('won')">Won clutches</button>
-        <button class="filter-btn" [class.active]="replaysTypeFilter === 'lost'" (click)="setReplaysType('lost')">Lost clutches</button>
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'all'" (click)="setReplaysType('all')">{{ l.s('matchinfo.clutches.replays.all') }}</button>
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'won'" (click)="setReplaysType('won')">{{ l.s('matchinfo.clutches.replays.won') }}</button>
+        <button class="filter-btn" [class.active]="replaysTypeFilter === 'lost'" (click)="setReplaysType('lost')">{{ l.s('matchinfo.clutches.replays.lost') }}</button>
         
         <div class="divider"></div>
 
-        <button class="filter-btn" [class.active]="replaysSideFilter === 'total'" (click)="setReplaysSide('total')">Total</button>
+        <button class="filter-btn" [class.active]="replaysSideFilter === 'total'" (click)="setReplaysSide('total')">{{ l.s('matchinfo.clutches.filters.total') }}</button>
         <button class="filter-btn text-t" [class.active]="replaysSideFilter === 't'" (click)="setReplaysSide('t')">T</button>
         <button class="filter-btn text-ct" [class.active]="replaysSideFilter === 'ct'" (click)="setReplaysSide('ct')">CT</button>
 
         <div class="filter-group">
-            <label>Player</label>
+            <label>{{ l.s('matchinfo.clutches.replays.player') }}</label>
             <app-dropdown [options]="playerOptions" [(ngModel)]="replaysPlayerFilter" (valueChange)="onPlayerFilterChange()" [clearable]="false"></app-dropdown>
         </div>
 
-        <button class="share-btn" (click)="shareClutch()"><i-tabler name="share-3"></i-tabler> Share this clutch!</button>
+        <button class="share-btn" (click)="shareClutch()"><i-tabler name="share-3"></i-tabler> {{ l.s('matchinfo.clutches.replays.share') }}</button>
     </div>
 
     <div class="replays-layout">
         <div class="sidebar">
-            <h4 class="sidebar-title">Player clutches</h4>
+            <h4 class="sidebar-title">{{ l.s('matchinfo.clutches.replays.player_clutches') }}</h4>
             <div class="clutch-list">
                 @for (clutch of filteredReplayClutches; track clutch.m_clutch_id) {
                     <div class="clutch-list-item" 
@@ -148,7 +148,7 @@
                          [class.won-border]="clutch.hasWon"
                          [class.lost-border]="!clutch.hasWon"
                          (click)="playClutch(clutch)">
-                        <span class="round-name">Round {{ clutch.roundNumber }}</span>
+                        <span class="round-name">{{ l.s('matchinfo.clutches.replays.round') }} {{ clutch.roundNumber }}</span>
                         <div class="skulls">
                             @for (s of getSkullsArray(clutch.opponentCount); track $index) {
                                 <i-tabler name="skull" class="skull-icon"></i-tabler>
@@ -168,14 +168,14 @@
                         <div class="outro-bg-blur"></div>
                         <div class="outro-content">
                             <h2 class="outro-title" [style.color]="activeClutch.hasWon ? '#4ade80' : '#f87171'">
-                                {{ activeClutch.hasWon ? 'CLUTCH WON' : 'CLUTCH LOST' }}
+                                {{ activeClutch.hasWon ? l.s('matchinfo.clutches.replays.won_overlay') : l.s('matchinfo.clutches.replays.lost_overlay') }}
                             </h2>
                             <div class="outro-actions">
                                 <button class="share-btn-large" (click)="shareClutch()">
-                                    <i-tabler name="share" class="share-icon"></i-tabler> <span>Share clutch</span>
+                                    <i-tabler name="share" class="share-icon"></i-tabler> <span>{{ l.s('matchinfo.clutches.replays.share_btn') }}</span>
                                 </button>
                                 <button class="replay-btn" (click)="playClutch(activeClutch)">
-                                    <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>Replay Clip</span>
+                                    <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>{{ l.s('matchinfo.clutches.replays.replay_btn') }}</span>
                                 </button>
                             </div>
                         </div>
@@ -186,7 +186,7 @@
                     <div class="select-clutch-overlay">
                         <div class="placeholder-content">
                             <i-tabler name="movie" class="movie-icon"></i-tabler>
-                            <span>Select a clutch from the left to watch the replay</span>
+                            <span>{{ l.s('matchinfo.clutches.replays.select_prompt') }}</span>
                         </div>
                     </div>
                 }

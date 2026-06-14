@@ -5,6 +5,7 @@ import PQueue from 'p-queue';
 import { downloadSaveDemo } from './download';
 import { analyzeDemo, DemoSource, ExportFormat } from '@akiver/cs-demo-analyzer';
 import { importMatchFromFile } from '../functions/import_match_from_file';
+import { loadLargeJson } from '../functions/load_large_json';
 import { Database } from '../database';
 
 const QUEUE_FILE = path.join(__dirname, '../../data/match_queue.json');
@@ -112,11 +113,12 @@ export const processNextInQueue = async () => {
 
           // 3. Import
           console.log(`[Queue] Importing to database...`);
+          const data = await loadLargeJson(outputPath);
           await importMatchFromFile({ 
             matchId: matchToProcess.matchId, 
             sharecode: matchToProcess.shareCode, 
             type: matchToProcess.type 
-          }, outputPath);
+          }, data);
 
           console.log(`[Queue] Successfully processed match ${matchToProcess.shareCode}`);
 

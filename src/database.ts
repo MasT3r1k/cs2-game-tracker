@@ -1,5 +1,5 @@
 import * as mysql from 'mysql2';
-import bluebird, { Promise } from 'bluebird';
+import bluebird from 'bluebird';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -65,5 +65,46 @@ export function Database(query: string, values: any[] = [], err: Function = () =
 }
 
 const queryDB = Database;
+
+export function withTransaction(callback: (queryFn: (q: string, v: any[]) => Promise<any>) => Promise<void>): Promise<void> {
+    return new Promise((resolve, reject) => {
+        db.getConnection((err, conn) => {
+            if (err) return reject(err);
+            conn.beginTransaction(async (err) => {
+                if (err) {
+                    conn.release();
+                    return reject(err);
+                }
+                const queryFn = (query: string, values: any[]): Promise<any> => {
+                    return new Promise((res, rej) => {
+                        conn.query(query, values, (err, data) => {
+                            if (err) rej(err);
+                            else res(data);
+                        });
+                    });
+                };
+                try {
+                    await callback(queryFn);
+                    conn.commit((err) => {
+                        if (err) {
+                            conn.rollback(() => {
+                                conn.release();
+                                reject(err);
+                            });
+                        } else {
+                            conn.release();
+                            resolve();
+                        }
+                    });
+                } catch (e) {
+                    conn.rollback(() => {
+                        conn.release();
+                        reject(e);
+                    });
+                }
+            });
+        });
+    });
+}
 
 export {queryDB, db};

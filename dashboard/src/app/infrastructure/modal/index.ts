@@ -15,7 +15,10 @@ export class Modal {
             this.modal.next([]);
             return;
         }
-        this.modal.next(this.modal.getValue().concat([modal]));
+        const currentModals = this.modal.getValue();
+        if (!currentModals.includes(modal)) {
+            this.modal.next(currentModals.concat([modal]));
+        }
     }
 
     public closeModal(modal: string): void {

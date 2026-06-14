@@ -1,18 +1,18 @@
 <div class="content">
     <div class="tabs">
         <div class="left">
-            <div class="tab" [routerLink]="['scoreboard']" [routerLinkActive]="'active'">Scoreboard</div>
-            <div class="tab" [routerLink]="['replay']" [routerLinkActive]="'active'">2D Viewer</div>
-            <div class="tab" [routerLink]="['rounds']" [routerLinkActive]="'active'">Rounds</div>
-            <div class="tab" [routerLink]="['economy']" [routerLinkActive]="'active'">Economy</div>
-            <div class="tab" [routerLink]="['performance']" [routerLinkActive]="'active'">Performance</div>
-            <div class="tab" [routerLink]="['aim']" [routerLinkActive]="'active'">Aim</div>
-            <div class="tab" [routerLink]="['clutches']" [routerLinkActive]="'active'">Clutches</div>
-            <div class="tab" [routerLink]="['weapons']" [routerLinkActive]="'active'">Weapons</div>
-            <div class="tab" [routerLink]="['duels']" [routerLinkActive]="'active'">Duels</div>
-            <div class="tab" [routerLink]="['purchases']" [routerLinkActive]="'active'">Purchases</div>
-            <div class="tab" [routerLink]="['chat']" [routerLinkActive]="'active'">Chat</div>
-            <div class="tab" [routerLink]="['events']" [routerLinkActive]="'active'">Events</div>
+            <div class="tab" [routerLink]="['scoreboard']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.scoreboard') }}</div>
+            <div class="tab" [routerLink]="['replay']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.viewer_2d') }}</div>
+            <div class="tab" [routerLink]="['rounds']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.rounds') }}</div>
+            <div class="tab" [routerLink]="['economy']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.economy') }}</div>
+            <div class="tab" [routerLink]="['performance']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.performance') }}</div>
+            <div class="tab" [routerLink]="['aim']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.aim') }}</div>
+            <div class="tab" [routerLink]="['clutches']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.clutches') }}</div>
+            <div class="tab" [routerLink]="['weapons']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.weapons') }}</div>
+            <div class="tab" [routerLink]="['duels']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.duels') }}</div>
+            <div class="tab" [routerLink]="['purchases']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.purchases') }}</div>
+            <div class="tab" [routerLink]="['chat']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.chat') }}</div>
+            <div class="tab" [routerLink]="['events']" [routerLinkActive]="'active'">{{ l.s('matchinfo.tabs.events') }}</div>
         </div>
         <div class="right">
             @if (user.getLastMatch() != undefined) {

@@ -1,14 +1,14 @@
 @if (user.match_id && user.matchData.getValue()[user.match_id]) {
 <div class="economy-container">
     <div class="header">
-        <h3>ECONOMY</h3>
-        <span class="subtitle">Economy management in the match</span>
+        <h3>{{ l.s('matchinfo.economy.title') }}</h3>
+        <span class="subtitle">{{ l.s('matchinfo.economy.subtitle') }}</span>
     </div>
 
     <div class="team-stats-container">
         <!-- Team A -->
         <div class="team-card">
-            <div class="team-name">Team A (Your team)</div>
+            <div class="team-name">{{ l.s('matchinfo.economy.team_a') }}</div>
             <div class="stats-bar">
                 @if (teamAStats.pistol > 0) { <div class="segment pistol" [style.width.%]="teamAStats.pistol"></div> }
                 @if (teamAStats.force > 0) { <div class="segment force" [style.width.%]="teamAStats.force"></div> }
@@ -20,31 +20,31 @@
                 @if (teamAStats.pistol > 0) {
                 <div class="label pistol" [style.width.%]="teamAStats.pistol">
                     <span class="percent">{{teamAStats.pistol}}%</span>
-                    <span class="name">Pistol</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.pistol') }}</span>
                 </div>
                 }
                 @if (teamAStats.force > 0) {
                 <div class="label force" [style.width.%]="teamAStats.force">
                     <span class="percent">{{teamAStats.force}}%</span>
-                    <span class="name">Force</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.force') }}</span>
                 </div>
                 }
                 @if (teamAStats.half > 0) {
                 <div class="label halfbuy" [style.width.%]="teamAStats.half">
                     <span class="percent">{{teamAStats.half}}%</span>
-                    <span class="name">Half Buy</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.half') }}</span>
                 </div>
                 }
                 @if (teamAStats.full > 0) {
                 <div class="label fullbuy" [style.width.%]="teamAStats.full">
                     <span class="percent">{{teamAStats.full}}%</span>
-                    <span class="name">Full</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.full') }}</span>
                 </div>
                 }
                 @if (teamAStats.mixed > 0) {
                 <div class="label mixedbuy" [style.width.%]="teamAStats.mixed">
                     <span class="percent">{{teamAStats.mixed}}%</span>
-                    <span class="name">Mixed Buy</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.mixed') }}</span>
                 </div>
                 }
             </div>
@@ -52,7 +52,7 @@
 
         <!-- Team B -->
         <div class="team-card">
-            <div class="team-name">Team B</div>
+            <div class="team-name">{{ l.s('matchinfo.economy.team_b') }}</div>
             <div class="stats-bar">
                 @if (teamBStats.pistol > 0) { <div class="segment pistol" [style.width.%]="teamBStats.pistol"></div> }
                 @if (teamBStats.force > 0) { <div class="segment force" [style.width.%]="teamBStats.force"></div> }
@@ -64,31 +64,31 @@
                 @if (teamBStats.pistol > 0) {
                 <div class="label pistol" [style.width.%]="teamBStats.pistol">
                     <span class="percent">{{teamBStats.pistol}}%</span>
-                    <span class="name">Pistol</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.pistol') }}</span>
                 </div>
                 }
                 @if (teamBStats.force > 0) {
                 <div class="label force" [style.width.%]="teamBStats.force">
                     <span class="percent">{{teamBStats.force}}%</span>
-                    <span class="name">Force</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.force') }}</span>
                 </div>
                 }
                 @if (teamBStats.half > 0) {
                 <div class="label halfbuy" [style.width.%]="teamBStats.half">
                     <span class="percent">{{teamBStats.half}}%</span>
-                    <span class="name">Half Buy</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.half') }}</span>
                 </div>
                 }
                 @if (teamBStats.full > 0) {
                 <div class="label fullbuy" [style.width.%]="teamBStats.full">
                     <span class="percent">{{teamBStats.full}}%</span>
-                    <span class="name">Full</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.full') }}</span>
                 </div>
                 }
                 @if (teamBStats.mixed > 0) {
                 <div class="label mixedbuy" [style.width.%]="teamBStats.mixed">
                     <span class="percent">{{teamBStats.mixed}}%</span>
-                    <span class="name">Mixed Buy</span>
+                    <span class="name">{{ l.s('matchinfo.economy.buys.mixed') }}</span>
                 </div>
                 }
             </div>

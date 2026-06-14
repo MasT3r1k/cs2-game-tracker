@@ -76,9 +76,9 @@
 }
 
 .navbar .left {
-    width: 300px;
-    max-width: 300px;
-    min-width: 300px;
+    width: 240px;
+    max-width: 240px;
+    min-width: 240px;
     justify-content: center;
     letter-spacing: 1.75px;
 }
@@ -366,6 +366,7 @@ input::placeholder {
 
 .modals {
     position: fixed;
+    z-index: 500000000;
     top: 0;
     left: 0;
     right: 0;
@@ -460,49 +461,376 @@ input::placeholder {
     letter-spacing: -0.02em;
 }
 
-.modals .modal#account_upgrade .rank {
-    border: 2px solid rgb(49, 56, 64);
-    border-radius: var(--radius);
-    cursor: pointer;
-    height: 556px;
-    padding: 1rem 1.5rem;
+/* Match Settings Modal */
+.settings-list {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    -moz-box-pack: justify;
+    width: 100%;
+    padding: 24px 0;
+}
+
+.setting-item {
+    display: flex;
     justify-content: space-between;
-    transition: 0.2s ease-in;
+    align-items: center;
+    padding: 12px 0;
+}
+
+.setting-item > span {
+    font-size: 16px;
+    font-weight: 500;
+    color: rgb(255, 255, 255);
+}
+
+/* Toggle Switch */
+.toggle-switch {
     position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
 }
 
-.modals .modal#account_upgrade .rank:hover {
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: transparent;
+    border: 1px solid rgb(255, 255, 255);
+    transition: .3s;
+    border-radius: 24px;
+}
+
+.toggle-slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 2px;
+    bottom: 2px;
+    background-color: rgb(255, 255, 255);
+    transition: .3s;
+    border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+    background-color: rgb(255, 255, 255);
+}
+
+input:checked + .toggle-slider:before {
+    transform: translateX(20px);
+    background-color: rgb(37, 42, 49);
+}
+
+.settings-save-btn {
+    width: 100%;
+    padding: 12px;
+    background: rgb(53, 59, 67);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+    margin-top: 16px;
+    margin-bottom: 24px;
+}
+
+.settings-save-btn:hover {
+    background: rgb(65, 72, 82);
+}
+
+/* Account Upgrade Modal */
+.modals .modal#account_upgrade {
+    width: 960px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.upgrade-billing-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 20px 0 0;
+    background: rgb(27, 31, 36);
+    border-bottom: 1px solid rgb(49, 56, 64);
+    padding-bottom: 24px;
+}
+
+.billing-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    background: transparent;
+    color: rgb(161, 170, 178);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.billing-btn:hover {
     background: rgb(37, 42, 49);
+    color: rgb(255, 255, 255);
 }
 
-
-.modals .modal#account_upgrade .rank.active {
-    border-color: var(--primary);
+.billing-btn.active {
     background: rgb(37, 42, 49);
+    border-color: rgb(49, 56, 64);
+    color: rgb(255, 255, 255);
+    font-weight: 600;
 }
 
-.modals .modal#account_upgrade .rank .rank-name {
-    font-size: 24px;
-    font-weight: 900;
-    line-height: 28px;
+.billing-save-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 500px;
+    background: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
     letter-spacing: 0.02em;
 }
 
-.modals .modal#account_upgrade .rank .rank-tag {
+.upgrade-plans-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 24px;
+}
+
+.upgrade-plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border: 1px solid rgb(49, 56, 64);
+    border-radius: calc(var(--radius) + 2px);
+    background: rgb(27, 31, 36);
+    padding: 24px 20px 20px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+
+.upgrade-plan:hover {
+    border-color: rgb(70, 80, 95);
+}
+
+.upgrade-plan.is-current {
+    border-color: var(--primary);
+}
+
+.upgrade-plan--featured {
+    border-color: rgba(59, 130, 246, 0.4);
+    background: linear-gradient(160deg, rgba(59, 130, 246, 0.06) 0%, rgb(27, 31, 36) 60%);
+    box-shadow: 0 0 32px rgba(59, 130, 246, 0.08), inset 0 1px 0 rgba(59, 130, 246, 0.12);
+}
+
+.upgrade-plan--featured:hover {
+    border-color: rgba(59, 130, 246, 0.65);
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.14), inset 0 1px 0 rgba(59, 130, 246, 0.15);
+}
+
+.plan-popular-badge {
     position: absolute;
     top: 0;
-    right: 2rem;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    padding: 0.25rem 0.75rem;
-    transform: translate(0, -50%);
-    border-radius: 500rem;
-    background-color: var(--primary);
+    left: 50%;
+    transform: translateX(-50%) translateY(-1px);
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 14px 4px;
+    border-radius: 0 0 8px 8px;
+    white-space: nowrap;
 }
+
+.plan-current-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--primary);
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    padding: 2px 8px;
+    border-radius: 500px;
+}
+
+.plan-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+    margin-bottom: 20px;
+}
+
+.plan-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.plan-icon--member {
+    background: rgba(100, 116, 139, 0.15);
+    color: #94a3b8;
+}
+
+.plan-icon--vip {
+    background: rgba(234, 179, 8, 0.12);
+    color: #eab308;
+}
+
+.plan-icon--vip-plus {
+    background: rgba(59, 130, 246, 0.12);
+    color: #60a5fa;
+}
+
+.plan-name {
+    font-size: 20px;
+    font-weight: 800;
+    color: rgb(255, 255, 255);
+    letter-spacing: -0.02em;
+}
+
+.plan-description {
+    font-size: 13px;
+    font-weight: 400;
+    color: rgb(120, 132, 145);
+    line-height: 1.5;
+}
+
+.plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 20px;
+}
+
+.plan-price-amount {
+    font-size: 32px;
+    font-weight: 800;
+    color: rgb(255, 255, 255);
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.plan-price-period {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgb(120, 132, 145);
+}
+
+.plan-divider {
+    height: 1px;
+    background: rgb(49, 56, 64);
+    margin-bottom: 20px;
+}
+
+.plan-features {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+}
+
+.plan-feature {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: rgb(180, 190, 200);
+    line-height: 1.3;
+}
+
+.plan-feature i-tabler {
+    color: #10b981;
+    flex-shrink: 0;
+}
+
+.upgrade-plan--featured .plan-feature i-tabler {
+    color: #60a5fa;
+}
+
+.plan-btn {
+    width: 100%;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    letter-spacing: -0.01em;
+}
+
+.plan-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.plan-btn--secondary {
+    background: transparent;
+    border-color: rgb(49, 56, 64);
+    color: rgb(161, 170, 178);
+}
+
+.plan-btn--secondary:not(:disabled):hover {
+    background: rgb(37, 42, 49);
+    color: rgb(255, 255, 255);
+}
+
+.plan-btn--primary {
+    background: rgb(37, 42, 49);
+    border-color: rgb(70, 80, 95);
+    color: rgb(220, 228, 236);
+}
+
+.plan-btn--primary:not(:disabled):hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: rgb(255, 255, 255);
+}
+
+.plan-btn--featured {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: rgb(255, 255, 255);
+    border: none;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+}
+
+.plan-btn--featured:not(:disabled):hover {
+    background: linear-gradient(135deg, #60a5fa, #3b82f6);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
+    transform: translateY(-1px);
+}
+
+
 
 /* Dropdowns */
 .dropdown {

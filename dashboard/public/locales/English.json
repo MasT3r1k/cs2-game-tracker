@@ -3,14 +3,31 @@
         "dashboard": "Home",
         "my_stats": "My stats",
         "match_history": "Match history",
-        "aim": "Aim"
+        "aim": "Aim",
+        "map_stats": "Map Stats",
+        "sessions": "Sessions",
+        "admin_panel": "Admin Panel",
+        "ad": {
+            "badge": "AD",
+            "title": "CSSKINS",
+            "desc": "Premium CS2 Skins"
+        }
     },
     "actions": {
         "auto_upload": "Auto upload",
+        "manual_upload": "Manual Upload",
         "check_match": "Show the details of the match",
         "share_match": "Share match",
         "settings_match": "Edit settings",
-        "add_match": "Add match"
+        "add_match": "Add match",
+        "activate": "Activate",
+        "not_available": "Not available",
+        "upgrade_account": "Upgrade"
+    },
+    "forms": {
+        "required": "Required",
+        "invalid_match_token": "Invalid match token",
+        "invalid_auth_code": "Invalid auth code"
     },
     "stats": {
         "k/d": "K/D",
@@ -36,6 +53,57 @@
         "own": "My team",
         "enemy": "Enemy team"
     },
+    "dropdowns": {
+        "notifications": "Notifications",
+        "mark_read": "Mark all as read",
+        "view_all": "View all notifications",
+        "settings": "Settings",
+        "profile": "Profile",
+        "logout": "Logout"
+    },
+    "stats_page": {
+        "global_stats": "Global Stats",
+        "matches": "Matches",
+        "win_rate": "Win Rate",
+        "kd_ratio": "K/D Ratio",
+        "avg_adr": "Avg ADR",
+        "avg_hltv": "Avg HLTV",
+        "skill_overview": "Skill Overview",
+        "skills": {
+            "aim": "Aim",
+            "utility": "Utility",
+            "impact": "Impact",
+            "survivability": "Survivability",
+            "rating": "Rating"
+        },
+        "subtexts": {
+            "avg_hs": "Avg HS",
+            "utility_dmg": "Avg Utility Dmg",
+            "first_kills": "First Kills & Multi-kills",
+            "kast": "KAST",
+            "overall": "Overall Performance"
+        },
+        "no_data": {
+            "title": "No Matches Available",
+            "desc": "Play some matches to calculate your skill statistics!"
+        }
+    },
+    "autoupload": {
+        "limits": {
+            "types": {
+                "seconds": "seconds",
+                "minutes": "minutes",
+                "hours": "hours",
+                "days": "day",
+                "weeks": "week",
+                "months": "month",
+                "years": "year"
+            },
+            "not_available": "Limit information not available",
+            "infinite": "You have unlimited analyses available",
+            "limit": "Analysis limit %limit% matches per %limit_time% %limit_type%"
+        }
+    },
     "modals": {
         "autoupload": {
             "title": "Automatic uploading of matches",
@@ -44,11 +112,426 @@
                 "enabled": "ᴇɴᴀʙʟᴇᴅ",
                 "disabled": "ᴅɪsᴀʙʟᴇᴅ",
                 "comingsoon": "ᴄᴏᴍɪɴɢ sᴏᴏɴ"
+            },
+            "matchmaking": {
+                "description": "Enter your authentication code and your recently completed match token from the Steam support page.",
+                "match_token": "Last completed match token",
+                "auth_code": "Authentication Code"
+            },
+            "faceit": {
+                "not_available": "This feature is currently not available. Please try again later."
             }
         },
-        "edit_match": {
-            "title": "Match display settings"
+        "match_settings": {
+            "title": "Settings",
+            "description": "Manage your 2D viewer settings and preferences.",
+            "vfx": "VFX",
+            "player_nickname": "Player nickname",
+            "round_auto_switch": "Round auto switch",
+            "hearing_radius": "Hearing radius",
+            "chickens": "Chickens",
+            "save_changes": "Save changes"
+        },
+        "manual_upload": {
+            "title": "Manual Upload",
+            "description": "Import a match using an official CS2 sharecode or upload a .dem file directly.",
+            "sharecode": {
+                "title": "Sharecode Import",
+                "description": "Paste your official match Sharecode here. It usually starts with CSGO- followed by 5 chunks of characters.",
+                "placeholder": "CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
+                "btn": "Import Match"
+            },
+            "file": {
+                "title": "File Upload",
+                "description": "Upload a raw .dem file. We support files downloaded directly from the game client, Faceit, or Esportal.",
+                "placeholder": "Click to select a .dem file",
+                "btn": "Upload & Analyze"
+            },
+            "messages": {
+                "invalid_format": "Invalid file format. Only .dem files are supported.",
+                "import_success": "Match successfully imported!",
+                "import_failed": "Failed to import match",
+                "upload_success": "Match successfully uploaded!",
+                "upload_failed": "Failed to upload match",
+                "processing": "Processing match, this may take a while..."
+            }
+        },
+        "account_upgrade": {
+            "title": "Choose your account upgrade",
+            "subtitle": "Unlock advanced features and track your progress without limits",
+            "current_plan": "Current plan",
+            "popular": "Most popular",
+            "per_month": "/ mo",
+            "per_year": "/ yr",
+            "free": "Free",
+            "get_plan": "Get plan",
+            "manage_plan": "Manage plan",
+            "contact_us": "Contact us",
+            "toggle_billing_monthly": "Monthly",
+            "toggle_billing_yearly": "Yearly",
+            "save_label": "Save 20%",
+            "plans": {
+                "member": {
+                    "name": "Member",
+                    "description": "For casual players who want to keep track of their basic stats.",
+                    "price_monthly": "0",
+                    "price_yearly": "0",
+                    "features": [
+                        "Manual match uploads (10 / month)",
+                        "Basic statistics",
+                        "Match history",
+                        "Map statistics"
+                    ]
+                },
+                "vip": {
+                    "name": "VIP",
+                    "description": "For players who mean business. Full access to analytics.",
+                    "price_monthly": "4.99",
+                    "price_yearly": "3.99",
+                    "features": [
+                        "Automatic match uploads",
+                        "Unlimited match history",
+                        "Advanced weapon statistics",
+                        "Aim analysis",
+                        "Map statistics",
+                        "Priority support"
+                    ]
+                },
+                "vip_plus": {
+                    "name": "VIP+",
+                    "description": "Maximum performance. For those who want every advantage.",
+                    "price_monthly": "9.99",
+                    "price_yearly": "7.99",
+                    "features": [
+                        "Everything in VIP plan",
+                        "Advanced round analysis",
+                        "Compare with other players",
+                        "Stats export (CSV/JSON)",
+                        "Custom profile",
+                        "Exclusive badges",
+                        "Early access to new features"
+                    ]
+                }
+            }
         }
     },
-    "teams": ["Unknown", "Spectators", "Terrorists", "Counter Terrorists"]
+    "teams": [
+        "Unknown",
+        "Spectators",
+        "Terrorists",
+        "Counter Terrorists"
+    ],
+    "settings": {
+        "nav": {
+            "user_settings": "User Settings",
+            "my_profile": "My Profile",
+            "connections": "Connections",
+            "app_settings": "App Settings",
+            "preferences": "Preferences"
+        },
+        "profile": {
+            "title": "My Profile",
+            "desc": "Manage your account details and profile visibility.",
+            "member": "Member",
+            "steam_id": "Steam ID",
+            "display_name": "Display Name",
+            "display_name_help": "Your display name is synced from Steam."
+        },
+        "connections": {
+            "title": "Connections",
+            "desc": "Connect your external accounts to sync matches and stats.",
+            "connected_as": "Connected as",
+            "disconnect": "Disconnect",
+            "not_connected": "Not connected",
+            "connect": "Connect",
+            "match_tracking": "Match Tracking Settings",
+            "match_tracking_desc": "Configure automatic match history tracking via Steam. You can find your authentication code in Steam by going to Games > CS2 > Personal Game Data > Match History.",
+            "auth_code_label": "Match History Authentication Code",
+            "share_code_label": "Last Match Share Code (Optional)",
+            "share_code_help": "Provide a starting share code. If left blank, it will track from your latest matches.",
+            "saving": "Saving...",
+            "save_settings": "Save Settings",
+            "syncing": "Syncing...",
+            "sync_now": "Sync Matches Now",
+            "save_success": "Settings saved successfully!",
+            "save_error": "Failed to save settings.",
+            "sync_success": "Sync triggered! Matches will appear soon.",
+            "sync_error": "Failed to trigger sync."
+        },
+        "preferences": {
+            "title": "Preferences",
+            "desc": "Customize your experience.",
+            "language": "Language",
+            "streamer_mode": "Streamer Mode",
+            "streamer_mode_help": "Hide your real username and avatar."
+        }
+    },
+    "matchinfo": {
+        "tabs": {
+            "scoreboard": "Scoreboard",
+            "viewer_2d": "2D Viewer",
+            "rounds": "Rounds",
+            "economy": "Economy",
+            "performance": "Performance",
+            "aim": "Aim",
+            "clutches": "Clutches",
+            "weapons": "Weapons",
+            "duels": "Duels",
+            "purchases": "Purchases",
+            "chat": "Chat",
+            "events": "Events"
+        },
+        "aim": {
+            "weapons": "Weapons",
+            "weapons_used": "Weapons used",
+            "weapons_used_desc": "Weapon usage distribution in the match",
+            "hits": "Hits distribution",
+            "hits_desc": "Body parts hit with different weapon types",
+            "all_weapons": "All the weapons used throughout the game, stats with each of them as well as their skins.",
+            "filters": {
+                "all": "All",
+                "pistol": "Pistols",
+                "heavy": "Heavy",
+                "smg": "SMGs",
+                "rifle": "Rifles",
+                "sniper": "Sniper",
+                "lmg": "LMGs",
+                "t": "T",
+                "ct": "CT"
+            },
+            "tabs": {
+                "kills": "Kills",
+                "hits": "Hits",
+                "weapon": "Weapon used"
+            },
+            "team_a": "Team A",
+            "team_b": "Team B"
+        },
+        "clutches": {
+            "title": "Analytics",
+            "subtitle": "Won and lost clutches distribution in the match",
+            "filters": {
+                "total": "Total"
+            },
+            "team_card": {
+                "won": "Won clutches",
+                "lost": "Lost clutches"
+            },
+            "replays": {
+                "title": "Replays",
+                "subtitle": "Watch any clutch from this match",
+                "all": "All",
+                "won": "Won clutches",
+                "lost": "Lost clutches",
+                "player": "Player",
+                "share": "Share this clutch!",
+                "player_clutches": "Player clutches",
+                "round": "Round",
+                "won_overlay": "CLUTCH WON",
+                "lost_overlay": "CLUTCH LOST",
+                "share_btn": "Share clutch",
+                "replay_btn": "Replay Clip",
+                "select_prompt": "Select a clutch from the left to watch the replay"
+            }
+        },
+        "weapons": {
+            "title": "Weapons",
+            "kills": "kills",
+            "detail": {
+                "total": "Total Match Kills:",
+                "avg_hs": "Avg Headshot:",
+                "filter": "Filter by Player:"
+            },
+            "hits": {
+                "title": "Hits Distribution",
+                "head": "Head",
+                "chest": "Chest",
+                "stomach": "Stomach",
+                "arms": "Arms",
+                "legs": "Legs"
+            },
+            "kills_list": {
+                "title": "Kills",
+                "round": "Round",
+                "empty": "No kills found for selected filters."
+            },
+            "clip": {
+                "secured": "KILL SECURED",
+                "replay": "Replay Clip",
+                "select": "Select a kill from the left to watch the replay",
+                "empty_weapon": "Select a weapon to view details."
+            }
+        },
+        "duels": {
+            "title": "Duels",
+            "open_kills": {
+                "title": "Open kills",
+                "subtitle": "Distribution of open kills won and lost by each of the players",
+                "both": "Both",
+                "won": "Won",
+                "lost": "Lost"
+            },
+            "map": {
+                "title": "Open kills map",
+                "subtitle": "Visualisation of all open kills in the match",
+                "team_a": "Team A",
+                "team_b": "Team B",
+                "duel_won": "Duel won",
+                "duel_lost": "Duel lost",
+                "entry": "Entry frag",
+                "round": "Round",
+                "round_end": "Round end",
+                "t_win": "T WIN",
+                "ct_win": "CT WIN"
+            }
+        },
+        "economy": {
+            "title": "ECONOMY",
+            "subtitle": "Economy management in the match",
+            "team_a": "Team A (Your team)",
+            "team_b": "Team B",
+            "buys": {
+                "pistol": "Pistol",
+                "force": "Force",
+                "half": "Half Buy",
+                "full": "Full",
+                "mixed": "Mixed Buy"
+            }
+        },
+        "purchases": {
+            "title": "Purchases History",
+            "legend_t": "Terrorist",
+            "legend_ct": "Counter-Terrorist",
+            "no_data": "No purchase data found for this match.",
+            "items": "items",
+            "refunded": "refunded"
+        },
+        "chat": {
+            "title": "Chat Messages",
+            "no_data": "No chat messages found for this match."
+        },
+        "events": {
+            "title": "Match Events Timeline",
+            "no_data": "No specific timeline events found."
+        },
+        "performance": {
+            "tabs_highlights": "Highlights",
+            "tabs_mistakes": "Mistakes",
+            "round": "Round",
+            "how_to_improve": "How to improve",
+            "share_highlight": "Share this highlight!",
+            "share_mistake": "Share this mistake!",
+            "completed_highlight": "HIGHLIGHT COMPLETED",
+            "completed_mistake": "MISTAKE REPLAYED",
+            "btn_share_highlight": "Share highlight",
+            "btn_share_mistake": "Share mistake",
+            "btn_replay": "Replay Clip",
+            "select_prompt": "Select a round from the left to watch the replay"
+        },
+        "aim": {
+            "weapons": "Weapons",
+            "weapons_used": "Weapons used",
+            "weapons_used_desc": "Distribution of kills by weapon type",
+            "hits": "Hits",
+            "hits_desc": "Hit distribution for all weapons",
+            "all_weapons": "All weapons",
+            "filters": {
+                "all": "All",
+                "pistol": "Pistol",
+                "heavy": "Heavy",
+                "smg": "SMG",
+                "rifle": "Rifle",
+                "sniper": "Sniper",
+                "lmg": "LMG",
+                "t": "T",
+                "ct": "CT"
+            },
+            "tabs": {
+                "kills": "Kills",
+                "hits": "Hits",
+                "weapon": "Weapon details"
+            },
+            "stats": {
+                "pistols": "Pistols",
+                "heavy": "Heavy",
+                "smgs": "SMGs",
+                "rifles": "Rifles",
+                "sniper": "Sniper",
+                "lmgs": "LMGs",
+                "head": "Head",
+                "chest": "Chest",
+                "stomach": "Stomach",
+                "arms": "Arms",
+                "legs": "Legs",
+                "kd": "K/D",
+                "kills": "Kills",
+                "kpr": "Kills per round",
+                "accuracy": "Accuracy",
+                "first_bullet_accuracy": "First bullet accuracy",
+                "headshot_percentage": "Headshot percentage",
+                "rounds_with_weapon": "Rounds with weapon"
+            }
+        },
+        "scoreboard": {
+            "enemy_team": "Enemy Team",
+            "my_team": "My Team",
+            "streamer_mode_warning": "YOU ARE IN STREAMER MODE. HIDING AVATARS AND PLAYER'S NAMES",
+            "disable": "Disable",
+            "tabs": {
+                "main": "Main",
+                "aim": "Aim",
+                "grenades": "Grenades",
+                "fun": "Fun"
+            },
+            "stats": {
+                "damage": "Damage"
+            }
+        }
+    },
+    "map_stats": {
+        "title": "Performance on",
+        "filters": {
+            "map": "Map",
+            "source": "Source",
+            "period": "Period",
+            "side": "Side",
+            "parameter": "Parameter",
+            "round_period": "Round Period",
+            "economy": "Economy"
+        },
+        "tooltip": {
+            "presence": "Presence"
+        }
+    },
+    "admin": {
+        "title": "Admin Dashboard",
+        "tabs": {
+            "users": "Users",
+            "queue": "Processing Queue"
+        },
+        "users": {
+            "loading": "Loading users...",
+            "table": {
+                "steam_id": "Steam ID",
+                "username": "Username",
+                "role": "Role",
+                "tracking": "Tracking Configured",
+                "yes": "Yes",
+                "no": "No",
+                "empty": "No users found."
+            }
+        },
+        "queue": {
+            "title": "Match Processing Queue",
+            "refresh": "Refresh",
+            "loading": "Loading queue...",
+            "table": {
+                "share_code": "Share Code",
+                "match_id": "Match ID",
+                "type": "Type",
+                "added_date": "Added Date",
+                "empty": "The queue is currently empty."
+            }
+        }
+    }
 }

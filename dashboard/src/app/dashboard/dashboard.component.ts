@@ -10,11 +10,12 @@ import { locale } from '../infrastructure/i18n';
 import { Modal } from '../infrastructure/modal';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FormInputComponent } from '../components/form-input/form-input.component';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { formatNumber } from '../infrastructure/utils/format_number';
 import { matchTokenCheck } from '../infrastructure/utils/check_match_token';
 import { authCodeCheck } from '../infrastructure/utils/check_auth_code';
 import { ManualComponent } from './manual/manual.component';
+import { ReplaySettings, ReplaySettingsState } from '../infrastructure/replay-settings';
 
 @Component({
   standalone: true,
@@ -28,12 +29,23 @@ export class DashboardComponent implements OnInit {
   public notificationCount = 5;
   public user = inject(User);
   public l = inject(locale);
+  public replaySettingsService = inject(ReplaySettings);
 
   public match_token = '';
   public auth_code = '';
 
   public isNotificationDropdownOpen = false;
   public isUserDropdownOpen = false;
+  public upgradeBilling: 'monthly' | 'yearly' = 'monthly';
+  private listeners: Subscription[] = [];
+  
+  public tempReplaySettings: ReplaySettingsState = {
+    vfx: true,
+    playerNickname: true,
+    roundAutoSwitch: true,
+    hearingRadius: false,
+    chickens: false
+  };
 
   public toggleNotificationDropdown(event: Event) {
     event.stopPropagation();
@@ -108,8 +120,15 @@ export class DashboardComponent implements OnInit {
 
     return isValid;
   }
-
   ngOnInit(): void {
+    this.listeners.push(
+      this.modal.modal.subscribe(m => {
+        if (m.includes('match_settings')) {
+          this.tempReplaySettings = { ...this.replaySettingsService.getSettingsValue() };
+        }
+      })
+    );
+
     this.http.get<MatchesAPI>(AppConfig.API_URL + '/api/matches/', { withCredentials: true })
     .subscribe((data: MatchesAPI) => {
       this.user.addMatches(data.matchIds, data.offset);
@@ -141,6 +160,18 @@ export class DashboardComponent implements OnInit {
       .replaceAll('%limit_type%', this.l.s('autoupload.limits.types.' + limits[type].limit_period_type));
   }
 
+  public getLocalizedFeatures(plan: string): string[] {
+    const raw = this.l.s(`modals.account_upgrade.plans.${plan}.features`);
+    if (Array.isArray(raw)) return raw as unknown as string[];
+    // i18n returns the raw array-node; walk it manually if s() doesn't handle arrays
+    const locale = (this.l as any).locale?.getValue?.() ?? {};
+    try {
+      const features = locale?.modals?.account_upgrade?.plans?.[plan]?.features;
+      if (Array.isArray(features)) return features;
+    } catch { /* empty */ }
+    return [];
+  }
+
   public activateMatchmakingAnalyze(): void {
     const {auth_code, match_token} = this.getMatchmakingFormValues();
 
@@ -156,4 +187,17 @@ export class DashboardComponent implements OnInit {
     console.log('Activating Matchmaking Analyze with:', { auth_code, match_token, is_valid: this.validateMatchmakingForm() });
   }
 
+  public openSettingsModal(): void {
+    this.tempReplaySettings = { ...this.replaySettingsService.getSettingsValue() };
+    this.modal.openModal('match_settings');
+  }
+
+  public saveSettingsModal(): void {
+    this.replaySettingsService.updateSettings(this.tempReplaySettings);
+    this.modal.closeModal('match_settings');
+  }
+
+  ngOnDestroy(): void {
+    this.listeners.forEach(l => l.unsubscribe());
+  }
 }

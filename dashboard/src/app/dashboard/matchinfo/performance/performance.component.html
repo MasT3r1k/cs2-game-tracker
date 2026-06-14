@@ -7,8 +7,8 @@
     </div>
 
     <div class="tabs">
-        <div class="tab" [class.active]="activeTab === 'highlights'" (click)="setTab('highlights')">Highlights <span class="count highlight">{{ highlightsCount }}</span></div>
-        <div class="tab" [class.active]="activeTab === 'mistakes'" (click)="setTab('mistakes')">Mistakes <span class="count mistake">{{ mistakesCount }}</span></div>
+        <div class="tab" [class.active]="activeTab === 'highlights'" (click)="setTab('highlights')">{{ l.s('matchinfo.performance.tabs_highlights') }} <span class="count highlight">{{ highlightsCount }}</span></div>
+        <div class="tab" [class.active]="activeTab === 'mistakes'" (click)="setTab('mistakes')">{{ l.s('matchinfo.performance.tabs_mistakes') }} <span class="count mistake">{{ mistakesCount }}</span></div>
     </div>
 
     <div class="metrics-list" *ngIf="activeTab === 'highlights'">
@@ -37,18 +37,18 @@
             <div class="rounds-grid">
                 <div class="round-card" *ngFor="let ev of activeMetric.events" (click)="playEvent(ev)" [class.active-card]="activeEvent === ev">
                     <div class="round-num">{{ ev.round }}</div>
-                    <div class="round-label">Round</div>
+                    <div class="round-label">{{ l.s('matchinfo.performance.round') }}</div>
                 </div>
             </div>
 
             <div class="improve-card" *ngIf="activeMetric.improveText">
-                <div class="improve-title"><i-tabler name="bolt" class="icon-small"></i-tabler> How to improve <span>{{ activeMetric.label }}</span></div>
+                <div class="improve-title"><i-tabler name="bolt" class="icon-small"></i-tabler> {{ l.s('matchinfo.performance.how_to_improve') }} <span>{{ activeMetric.label }}</span></div>
                 <div class="improve-text">{{ activeMetric.improveText }}</div>
             </div>
         </div>
         <div class="right-panel">
             <div class="share-btn">
-                <i-tabler name="share" class="icon-small"></i-tabler> Share this {{ activeTab === 'highlights' ? 'highlight' : 'mistake' }}!
+                <i-tabler name="share" class="icon-small"></i-tabler> {{ activeTab === 'highlights' ? l.s('matchinfo.performance.share_highlight') : l.s('matchinfo.performance.share_mistake') }}
             </div>
             <div class="replay-wrapper" [class.unselected]="activeEvent === null">
                 <app-radar-viewer #radarViewer *ngIf="matchData" [game]="matchData" [isMiniClip]="true"></app-radar-viewer>
@@ -63,14 +63,14 @@
                     <div class="outro-bg-blur"></div>
                     <div class="outro-content">
                         <h2 class="outro-title" [style.color]="activeTab === 'highlights' ? '#4ade80' : '#f87171'">
-                            {{ activeTab === 'highlights' ? 'HIGHLIGHT COMPLETED' : 'MISTAKE REPLAYED' }}
+                            {{ activeTab === 'highlights' ? l.s('matchinfo.performance.completed_highlight') : l.s('matchinfo.performance.completed_mistake') }}
                         </h2>
                         <div class="outro-actions">
                             <button class="share-btn-large" (click)="playEvent(activeEvent)">
-                                <i-tabler name="share" class="share-icon"></i-tabler> <span>Share {{ activeTab === 'highlights' ? 'highlight' : 'mistake' }}</span>
+                                <i-tabler name="share" class="share-icon"></i-tabler> <span>{{ activeTab === 'highlights' ? l.s('matchinfo.performance.btn_share_highlight') : l.s('matchinfo.performance.btn_share_mistake') }}</span>
                             </button>
                             <button class="replay-btn" (click)="playEvent(activeEvent)">
-                                <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>Replay Clip</span>
+                                <i-tabler name="refresh" class="refresh-icon"></i-tabler> <span>{{ l.s('matchinfo.performance.btn_replay') }}</span>
                             </button>
                         </div>
                     </div>
@@ -79,7 +79,7 @@
                 <div class="select-clip-overlay" *ngIf="activeEvent === null">
                     <div class="placeholder-content">
                         <i-tabler name="movie" class="movie-icon"></i-tabler>
-                        <span>Select a round from the left to watch the replay</span>
+                        <span>{{ l.s('matchinfo.performance.select_prompt') }}</span>
                     </div>
                 </div>
             </div>

@@ -6,6 +6,7 @@ import { MatchData, PlayerStats } from '../../home/types';
 import { FormsModule } from '@angular/forms';
 import { IconsModule } from '../../../infrastructure/icons';
 import { DropdownComponent, DropdownOption } from '../../../components/dropdown/dropdown';
+import { locale } from '../../../infrastructure/i18n';
 
 interface PlayerClutchData {
   player: PlayerStats;
@@ -21,6 +22,7 @@ interface PlayerClutchData {
 })
 export class ClutchesComponent implements OnInit {
   public user = inject(User);
+  public l = inject(locale);
   public matchData?: MatchData;
 
   @ViewChild('radarViewer') radarViewer!: RadarViewerComponent;

@@ -1,41 +1,41 @@
 <div class="aim-container">
   <div class="header">
     @if(tabFilter === 'kills') {
-      <h2>Weapons</h2>
-      <h3>Weapons used</h3>
-      <p>Weapon usage distribution in the match</p>
+      <h2>{{ l.s('matchinfo.aim.weapons') }}</h2>
+      <h3>{{ l.s('matchinfo.aim.weapons_used') }}</h3>
+      <p>{{ l.s('matchinfo.aim.weapons_used_desc') }}</p>
     } @else if(tabFilter === 'hits') {
-      <h2>Hits distribution</h2>
-      <p>Body parts hit with different weapon types</p>
+      <h2>{{ l.s('matchinfo.aim.hits') }}</h2>
+      <p>{{ l.s('matchinfo.aim.hits_desc') }}</p>
     } @else {
-      <p>All the weapons used throughout the game, stats with each of them as well as their skins.</p>
+      <p>{{ l.s('matchinfo.aim.all_weapons') }}</p>
     }
   </div>
 
   <div class="filters">
     <div class="weapon-filters">
-      <button [class.active]="weaponFilter === 'all'" (click)="setWeaponFilter('all')">All</button>
-      <button [class.active]="weaponFilter === 'pistol'" (click)="setWeaponFilter('pistol')">Pistols</button>
-      <button [class.active]="weaponFilter === 'heavy'" (click)="setWeaponFilter('heavy')">Heavy</button>
-      <button [class.active]="weaponFilter === 'smg'" (click)="setWeaponFilter('smg')">SMGs</button>
-      <button [class.active]="weaponFilter === 'rifle'" (click)="setWeaponFilter('rifle')">Rifles</button>
-      <button [class.active]="weaponFilter === 'sniper'" (click)="setWeaponFilter('sniper')">Sniper</button>
-      <button [class.active]="weaponFilter === 'lmg'" (click)="setWeaponFilter('lmg')">LMGs</button>
+      <button [class.active]="weaponFilter === 'all'" (click)="setWeaponFilter('all')">{{ l.s('matchinfo.aim.filters.all') }}</button>
+      <button [class.active]="weaponFilter === 'pistol'" (click)="setWeaponFilter('pistol')">{{ l.s('matchinfo.aim.filters.pistol') }}</button>
+      <button [class.active]="weaponFilter === 'heavy'" (click)="setWeaponFilter('heavy')">{{ l.s('matchinfo.aim.filters.heavy') }}</button>
+      <button [class.active]="weaponFilter === 'smg'" (click)="setWeaponFilter('smg')">{{ l.s('matchinfo.aim.filters.smg') }}</button>
+      <button [class.active]="weaponFilter === 'rifle'" (click)="setWeaponFilter('rifle')">{{ l.s('matchinfo.aim.filters.rifle') }}</button>
+      <button [class.active]="weaponFilter === 'sniper'" (click)="setWeaponFilter('sniper')">{{ l.s('matchinfo.aim.filters.sniper') }}</button>
+      <button [class.active]="weaponFilter === 'lmg'" (click)="setWeaponFilter('lmg')">{{ l.s('matchinfo.aim.filters.lmg') }}</button>
     </div>
 
     @if(tabFilter === 'kills') {
       <div class="team-filters">
-        <button [class.active]="teamFilter === 'all'" (click)="setTeamFilter('all')">All</button>
-        <button [class.active]="teamFilter === 't'" (click)="setTeamFilter('t')">T</button>
-        <button [class.active]="teamFilter === 'ct'" (click)="setTeamFilter('ct')">CT</button>
+        <button [class.active]="teamFilter === 'all'" (click)="setTeamFilter('all')">{{ l.s('matchinfo.aim.filters.all') }}</button>
+        <button [class.active]="teamFilter === 't'" (click)="setTeamFilter('t')">{{ l.s('matchinfo.aim.filters.t') }}</button>
+        <button [class.active]="teamFilter === 'ct'" (click)="setTeamFilter('ct')">{{ l.s('matchinfo.aim.filters.ct') }}</button>
       </div>
     }
   </div>
 
   <div class="sub-tabs">
-    <button [class.active]="tabFilter === 'kills'" (click)="setTabFilter('kills')">Kills</button>
-    <button [class.active]="tabFilter === 'hits'" (click)="setTabFilter('hits')">Hits</button>
-    <button [class.active]="tabFilter === 'weapon'" (click)="setTabFilter('weapon')">Weapon used</button>
+    <button [class.active]="tabFilter === 'kills'" (click)="setTabFilter('kills')">{{ l.s('matchinfo.aim.tabs.kills') }}</button>
+    <button [class.active]="tabFilter === 'hits'" (click)="setTabFilter('hits')">{{ l.s('matchinfo.aim.tabs.hits') }}</button>
+    <button [class.active]="tabFilter === 'weapon'" (click)="setTabFilter('weapon')">{{ l.s('matchinfo.aim.tabs.weapon') }}</button>
   </div>
 
   <div class="content-area">
@@ -44,16 +44,16 @@
       <div class="kills-view">
         <div class="team-card team-a">
           <div class="team-header">
-            <span>Team A</span>
+            <span>{{ l.s('matchinfo.map.team_a') }}</span>
             <span class="score">{{match.teamA.score}}</span>
           </div>
           <div class="chart-stats">
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'pistol')}}%</div><div class="label">Pistols</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'heavy')}}%</div><div class="label">Heavy</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'smg')}}%</div><div class="label">SMGs</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'rifle')}}%</div><div class="label">Rifles</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'sniper')}}%</div><div class="label">Sniper</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'lmg')}}%</div><div class="label">LMGs</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'pistol')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.pistols') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'heavy')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.heavy') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'smg')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.smgs') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'rifle')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.rifles') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'sniper')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.sniper') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamA.name, 'lmg')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.lmgs') }}</div></div>
           </div>
           <div class="chart">
             <div class="bar-bg">
@@ -69,16 +69,16 @@
 
         <div class="team-card team-b">
           <div class="team-header">
-            <span>Team B</span>
+            <span>{{ l.s('matchinfo.map.team_b') }}</span>
             <span class="score">{{match.teamB.score}}</span>
           </div>
           <div class="chart-stats">
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'pistol')}}%</div><div class="label">Pistols</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'heavy')}}%</div><div class="label">Heavy</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'smg')}}%</div><div class="label">SMGs</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'rifle')}}%</div><div class="label">Rifles</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'sniper')}}%</div><div class="label">Sniper</div></div>
-            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'lmg')}}%</div><div class="label">LMGs</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'pistol')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.pistols') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'heavy')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.heavy') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'smg')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.smgs') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'rifle')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.rifles') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'sniper')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.sniper') }}</div></div>
+            <div class="stat"><div class="percent">{{getTeamWeaponKillsPercent(match.teamB.name, 'lmg')}}%</div><div class="label">{{ l.s('matchinfo.aim.stats.lmgs') }}</div></div>
           </div>
           <div class="chart">
             <div class="bar-bg">
@@ -99,7 +99,7 @@
       <div class="hits-view">
         <div class="player-selector">
           <div class="team-column">
-            <h4>Team A</h4>
+            <h4>{{ l.s('matchinfo.map.team_a') }}</h4>
             @for(player of getTeamPlayers(match.teamA.name); track player.steam_id) {
               <div class="player-row" (click)="selectPlayer(player.steam_id, 'A')">
                 <img [src]="player.avatar" class="avatar" />
@@ -109,7 +109,7 @@
             }
           </div>
           <div class="team-column">
-            <h4>Team B</h4>
+            <h4>{{ l.s('matchinfo.map.team_b') }}</h4>
             @for(player of getTeamPlayers(match.teamB.name); track player.steam_id) {
               <div class="player-row" (click)="selectPlayer(player.steam_id, 'B')">
                 <img [src]="player.avatar" class="avatar" />
@@ -122,11 +122,11 @@
 
         <div class="model-view">
           <div class="stats-list">
-            <div class="hit-stat"><span class="value">{{hitsData.head}}</span> Head</div>
-            <div class="hit-stat"><span class="value">{{hitsData.chest}}</span> Chest</div>
-            <div class="hit-stat"><span class="value">{{hitsData.stomach}}</span> Stomach</div>
-            <div class="hit-stat"><span class="value">{{hitsData.arms}}</span> Arms</div>
-            <div class="hit-stat"><span class="value">{{hitsData.legs}}</span> Legs</div>
+            <div class="hit-stat"><span class="value">{{hitsData.head}}</span> {{ l.s('matchinfo.aim.stats.head') }}</div>
+            <div class="hit-stat"><span class="value">{{hitsData.chest}}</span> {{ l.s('matchinfo.aim.stats.chest') }}</div>
+            <div class="hit-stat"><span class="value">{{hitsData.stomach}}</span> {{ l.s('matchinfo.aim.stats.stomach') }}</div>
+            <div class="hit-stat"><span class="value">{{hitsData.arms}}</span> {{ l.s('matchinfo.aim.stats.arms') }}</div>
+            <div class="hit-stat"><span class="value">{{hitsData.legs}}</span> {{ l.s('matchinfo.aim.stats.legs') }}</div>
           </div>
           <div class="player-model">
             <!-- Simplified SVG placeholder for Player model silhouette -->
@@ -147,7 +147,7 @@
       <div class="weapon-view">
         <div class="player-selector">
           <div class="team-column">
-            <h4>Team A</h4>
+            <h4>{{ l.s('matchinfo.map.team_a') }}</h4>
             @for(player of getTeamPlayers(match.teamA.name); track player.steam_id) {
               <div class="player-row" (click)="selectPlayer(player.steam_id, 'A')">
                 <img [src]="player.avatar" class="avatar" />
@@ -155,7 +155,7 @@
             }
           </div>
           <div class="team-column">
-            <h4>Team B</h4>
+            <h4>{{ l.s('matchinfo.map.team_b') }}</h4>
             @for(player of getTeamPlayers(match.teamB.name); track player.steam_id) {
               <div class="player-row" (click)="selectPlayer(player.steam_id, 'B')">
                 <img [src]="player.avatar" class="avatar" />
@@ -171,17 +171,17 @@
 
           <div class="stats-panel">
             <div class="stat-group">
-              <span class="label">K/D</span>
+              <span class="label">{{ l.s('matchinfo.aim.stats.kd') }}</span>
               <span class="main-value">{{weaponStats.kd | number:'1.0-2'}}</span>
             </div>
 
             <div class="detailed-stats">
-              <div class="stat-row"><span>Kills</span> <span>{{weaponStats.kills}}</span></div>
-              <div class="stat-row"><span>Kills per round</span> <span>{{weaponStats.kpr | number:'1.0-2'}}</span></div>
-              <div class="stat-row"><span>Accuracy</span> <span>{{weaponStats.accuracy}}%</span></div>
-              <div class="stat-row"><span>First bullet accuracy</span> <span>{{weaponStats.firstBulletAcc}}%</span></div>
-              <div class="stat-row"><span>Headshot percentage</span> <span>{{weaponStats.hsPercent}}%</span></div>
-              <div class="stat-row"><span>Rounds with weapon</span> <span>{{weaponStats.roundsWithWeapon}}</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.kills') }}</span> <span>{{weaponStats.kills}}</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.kpr') }}</span> <span>{{weaponStats.kpr | number:'1.0-2'}}</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.accuracy') }}</span> <span>{{weaponStats.accuracy}}%</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.first_bullet_accuracy') }}</span> <span>{{weaponStats.firstBulletAcc}}%</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.headshot_percentage') }}</span> <span>{{weaponStats.hsPercent}}%</span></div>
+              <div class="stat-row"><span>{{ l.s('matchinfo.aim.stats.rounds_with_weapon') }}</span> <span>{{weaponStats.roundsWithWeapon}}</span></div>
             </div>
           </div>
         </div>

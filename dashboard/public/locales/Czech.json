@@ -3,10 +3,19 @@
         "dashboard": "Domov",
         "my_stats": "Moje statistiky",
         "match_history": "Historie zápasů",
-        "aim": "Aim"
+        "aim": "Aim",
+        "map_stats": "Statistiky map",
+        "sessions": "Relace",
+        "admin_panel": "Administrátorský panel",
+        "ad": {
+            "badge": "REKLAMA",
+            "title": "CSSKINS",
+            "desc": "Prémiové CS2 Skiny"
+        }
     },
     "actions": {
         "auto_upload": "Automatické nahrávání",
+        "manual_upload": "Manuální nahrávání",
         "check_match": "Zobrazit podrobnosti o zápasu",
         "share_match": "Sdílet zápas",
         "settings_match": "Upravit nastavení",
@@ -44,6 +53,41 @@
         "own": "Můj tým",
         "enemy": "Nepřátelský tým"
     },
+    "dropdowns": {
+        "notifications": "Oznámení",
+        "mark_read": "Označit vše jako přečtené",
+        "view_all": "Zobrazit všechna oznámení",
+        "settings": "Nastavení",
+        "profile": "Profil",
+        "logout": "Odhlásit se"
+    },
+    "stats_page": {
+        "global_stats": "Globální statistiky",
+        "matches": "Zápasy",
+        "win_rate": "Míra výher",
+        "kd_ratio": "K/D Poměr",
+        "avg_adr": "Prům. ADR",
+        "avg_hltv": "Prům. HLTV",
+        "skill_overview": "Přehled dovedností",
+        "skills": {
+            "aim": "Muška",
+            "utility": "Vybavení",
+            "impact": "Dopad",
+            "survivability": "Přežití",
+            "rating": "Hodnocení"
+        },
+        "subtexts": {
+            "avg_hs": "Prům. HS",
+            "utility_dmg": "Prům. pošk. z vybavení",
+            "first_kills": "První zabití a vícenásobná zabití",
+            "kast": "KAST",
+            "overall": "Celkový výkon"
+        },
+        "no_data": {
+            "title": "Žádné dostupné zápasy",
+            "desc": "Odehrejte nějaké zápasy pro výpočet statistik vašich dovedností!"
+        }
+    },
     "autoupload": {
         "limits": {
             "types": {
@@ -78,12 +122,416 @@
                 "not_available": "Tato funkce není momentálně k dispozici. Zkuste to prosím později."
             }
         },
-        "edit_match": {
-            "title": "Nastavení zobrazení zápasů"
+        "match_settings": {
+            "title": "Nastavení zobrazení",
+            "description": "Upravte si nastavení a preference 2D prohlížeče podle svého.",
+            "vfx": "Vizuální efekty (VFX)",
+            "player_nickname": "Přezdívky hráčů",
+            "round_auto_switch": "Automatické přepínání kol",
+            "hearing_radius": "Rádius sluchu",
+            "chickens": "Slepice",
+            "save_changes": "Uložit změny"
+        },
+        "manual_upload": {
+            "title": "Manuální nahrávání",
+            "description": "Importujte zápas pomocí oficiálního kódu sdílení CS2 nebo rovnou nahrajte soubor .dem.",
+            "sharecode": {
+                "title": "Import pomocí kódu",
+                "description": "Zde vložte svůj oficiální kód pro sdílení zápasu. Obvykle začíná CSGO-, za nímž následuje 5 bloků znaků.",
+                "placeholder": "CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX",
+                "btn": "Importovat zápas"
+            },
+            "file": {
+                "title": "Nahrání souboru",
+                "description": "Nahrajte hrubý soubor .dem. Podporujeme soubory stažené přímo z herního klienta, Faceitu nebo Esportalu.",
+                "placeholder": "Kliknutím vyberte soubor .dem",
+                "btn": "Nahrát a analyzovat"
+            },
+            "messages": {
+                "invalid_format": "Neplatný formát souboru. Podporovány jsou pouze soubory .dem.",
+                "import_success": "Zápas byl úspěšně importován!",
+                "import_failed": "Nepodařilo se importovat zápas",
+                "upload_success": "Zápas byl úspěšně nahrán!",
+                "upload_failed": "Nepodařilo se nahrát zápas",
+                "processing": "Zpracovává se zápas, to může chvíli trvat..."
+            }
         },
         "account_upgrade": {
-            "title": "Vyberte si vylepšení Vašeho účtu"
+            "title": "Vyberte si vylepšení Vašeho účtu",
+            "subtitle": "Odemkněte pokročilé funkce a sledujte svůj pokrok bez omezení",
+            "current_plan": "Aktuální plán",
+            "popular": "Nejoblíbenější",
+            "per_month": "/ měsíc",
+            "per_year": "/ rok",
+            "free": "Zdarma",
+            "get_plan": "Získat plán",
+            "manage_plan": "Spravovat plán",
+            "contact_us": "Kontaktujte nás",
+            "toggle_billing_monthly": "Měsíčně",
+            "toggle_billing_yearly": "Ročně",
+            "save_label": "Ušetřete 20%",
+            "plans": {
+                "member": {
+                    "name": "Member",
+                    "description": "Pro příležitostné hráče, kteří chtějí sledovat své základní statistiky.",
+                    "price_monthly": "0",
+                    "price_yearly": "0",
+                    "features": [
+                        "Nahrávání zápasů ručně (10 / měsíc)",
+                        "Základní statistiky",
+                        "Historie zápasů",
+                        "Statistiky map"
+                    ]
+                },
+                "vip": {
+                    "name": "VIP",
+                    "description": "Pro hráče, kteří to myslí vážně. Plný přístup k analytice.",
+                    "price_monthly": "4.99",
+                    "price_yearly": "3.99",
+                    "features": [
+                        "Automatické nahrávání zápasů",
+                        "Neomezená historie zápasů",
+                        "Pokročilé statistiky zbraní",
+                        "Aim analýza",
+                        "Statistiky map",
+                        "Prioritní podpora"
+                    ]
+                },
+                "vip_plus": {
+                    "name": "VIP+",
+                    "description": "Maximální výkon. Pro ty, kteří chtějí každou výhodu.",
+                    "price_monthly": "9.99",
+                    "price_yearly": "7.99",
+                    "features": [
+                        "Vše z VIP plánu",
+                        "Pokročilá analýza kol",
+                        "Porovnání s ostatními hráči",
+                        "Export statistik (CSV/JSON)",
+                        "Vlastní profil",
+                        "Exkluzivní odznaky",
+                        "Brzký přístup k novým funkcím"
+                    ]
+                }
+            }
         }
     },
-    "teams": ["Neoznačené", "Sledující", "Teroristé", "Policisté"]
+    "teams": [
+        "Neoznačené",
+        "Sledující",
+        "Teroristé",
+        "Policisté"
+    ],
+    "settings": {
+        "nav": {
+            "user_settings": "Uživatelské nastavení",
+            "my_profile": "Můj profil",
+            "connections": "Propojení",
+            "app_settings": "Nastavení aplikace",
+            "preferences": "Předvolby"
+        },
+        "profile": {
+            "title": "Můj profil",
+            "desc": "Spravujte detaily svého účtu a viditelnost profilu.",
+            "member": "Člen",
+            "steam_id": "Steam ID",
+            "display_name": "Zobrazované jméno",
+            "display_name_help": "Vaše zobrazované jméno je synchronizováno ze služby Steam."
+        },
+        "connections": {
+            "title": "Propojení",
+            "desc": "Připojte své externí účty pro synchronizaci zápasů a statistik.",
+            "connected_as": "Připojeno jako",
+            "disconnect": "Odpojit",
+            "not_connected": "Nepřipojeno",
+            "connect": "Připojit",
+            "match_tracking": "Nastavení sledování zápasů",
+            "match_tracking_desc": "Nakonfigurujte automatické sledování historie zápasů přes Steam. Svůj ověřovací kód najdete na Steamu v sekci Hry > CS2 > Osobní herní data > Historie zápasů.",
+            "auth_code_label": "Ověřovací kód historie zápasů",
+            "share_code_label": "Kód sdílení posledního zápasu (Volitelné)",
+            "share_code_help": "Zadejte počáteční kód sdílení. Pokud necháte prázdné, sledování začne od vašich nejnovějších zápasů.",
+            "saving": "Ukládání...",
+            "save_settings": "Uložit nastavení",
+            "syncing": "Synchronizace...",
+            "sync_now": "Synchronizovat zápasy nyní",
+            "save_success": "Nastavení úspěšně uloženo!",
+            "save_error": "Nepodařilo se uložit nastavení.",
+            "sync_success": "Synchronizace spuštěna! Zápasy se brzy objeví.",
+            "sync_error": "Nepodařilo se spustit synchronizaci."
+        },
+        "preferences": {
+            "title": "Předvolby",
+            "desc": "Přizpůsobte si svůj zážitek.",
+            "language": "Jazyk",
+            "streamer_mode": "Režim streamera",
+            "streamer_mode_help": "Skryje vaše skutečné uživatelské jméno a avatara."
+        }
+    },
+    "matchinfo": {
+        "tabs": {
+            "scoreboard": "Tabulka",
+            "viewer_2d": "2D Přehrávač",
+            "rounds": "Kola",
+            "economy": "Ekonomika",
+            "performance": "Výkon",
+            "aim": "Aim",
+            "clutches": "Clutche",
+            "weapons": "Zbraně",
+            "duels": "Duely",
+            "purchases": "Nákupy",
+            "chat": "Chat",
+            "events": "Události"
+        },
+        "aim": {
+            "weapons": "Zbraně",
+            "weapons_used": "Použité zbraně",
+            "weapons_used_desc": "Rozložení použití zbraní v zápase",
+            "hits": "Rozložení zásahů",
+            "hits_desc": "Zásahy do částí těla různými typy zbraní",
+            "all_weapons": "Všechny zbraně použité během hry, statistiky ke každé z nich a také jejich skiny.",
+            "filters": {
+                "all": "Vše",
+                "pistol": "Pistole",
+                "heavy": "Těžké",
+                "smg": "SMG",
+                "rifle": "Pušky",
+                "sniper": "Odstřelovací",
+                "lmg": "LMG",
+                "t": "T",
+                "ct": "CT"
+            },
+            "tabs": {
+                "kills": "Zabití",
+                "hits": "Zásahy",
+                "weapon": "Použitá zbraň"
+            },
+            "team_a": "Tým A",
+            "team_b": "Tým B"
+        },
+        "clutches": {
+            "title": "Analytika",
+            "subtitle": "Rozdělení vyhraných a prohraných clutchů v zápase",
+            "filters": {
+                "total": "Celkem"
+            },
+            "team_card": {
+                "won": "Vyhrané clutche",
+                "lost": "Prohrané clutche"
+            },
+            "replays": {
+                "title": "Přehrání",
+                "subtitle": "Podívejte se na jakýkoliv clutch z tohoto zápasu",
+                "all": "Vše",
+                "won": "Vyhrané clutche",
+                "lost": "Prohrané clutche",
+                "player": "Hráč",
+                "share": "Sdílet tento clutch!",
+                "player_clutches": "Clutche hráče",
+                "round": "Kolo",
+                "won_overlay": "CLUTCH VYHRÁN",
+                "lost_overlay": "CLUTCH PROHRÁN",
+                "share_btn": "Sdílet clutch",
+                "replay_btn": "Přehrát znovu",
+                "select_prompt": "Vyberte clutch nalevo pro spuštění přehrávání"
+            }
+        },
+        "weapons": {
+            "title": "Zbraně",
+            "kills": "zabití",
+            "detail": {
+                "total": "Celkem zabití:",
+                "avg_hs": "Prům. Headshot:",
+                "filter": "Filtrovat podle hráče:"
+            },
+            "hits": {
+                "title": "Rozdělení zásahů",
+                "head": "Hlava",
+                "chest": "Hrudník",
+                "stomach": "Břicho",
+                "arms": "Ruce",
+                "legs": "Nohy"
+            },
+            "kills_list": {
+                "title": "Zabití",
+                "round": "Kolo",
+                "empty": "Pro zvolené filtry nebyla nalezena žádná zabití."
+            },
+            "clip": {
+                "secured": "ZABITÍ ZAJIŠTĚNO",
+                "replay": "Přehrát znovu",
+                "select": "Vyberte zabití nalevo pro spuštění přehrávání",
+                "empty_weapon": "Vyberte zbraň pro zobrazení detailů."
+            }
+        },
+        "duels": {
+            "title": "Duely",
+            "open_kills": {
+                "title": "První zabití",
+                "subtitle": "Rozdělení prvních zabití vyhraných a prohraných jednotlivými hráči",
+                "both": "Oba",
+                "won": "Vyhrané",
+                "lost": "Prohrané"
+            },
+            "map": {
+                "title": "Mapa prvních zabití",
+                "subtitle": "Vizualizace všech prvních zabití v zápase",
+                "team_a": "Tým A",
+                "team_b": "Tým B",
+                "duel_won": "Duel vyhrán",
+                "duel_lost": "Duel prohrán",
+                "entry": "První zabití",
+                "round": "Kolo",
+                "round_end": "Konec kola",
+                "t_win": "T VÝHRA",
+                "ct_win": "CT VÝHRA"
+            }
+        },
+        "economy": {
+            "title": "EKONOMIKA",
+            "subtitle": "Správa ekonomiky v zápase",
+            "team_a": "Tým A (Váš tým)",
+            "team_b": "Tým B",
+            "buys": {
+                "pistol": "Pistole",
+                "force": "Force",
+                "half": "Half Buy",
+                "full": "Full",
+                "mixed": "Mixed Buy"
+            }
+        },
+        "purchases": {
+            "title": "Historie nákupů",
+            "legend_t": "Terorista",
+            "legend_ct": "CT",
+            "no_data": "Pro tento zápas nebyla nalezena žádná data o nákupech.",
+            "items": "položek",
+            "refunded": "vráceno"
+        },
+        "chat": {
+            "title": "Zprávy z chatu",
+            "no_data": "Pro tento zápas nebyly nalezeny žádné zprávy z chatu."
+        },
+        "events": {
+            "title": "Časová osa událostí zápasu",
+            "no_data": "Nebyly nalezeny žádné konkrétní události."
+        },
+        "performance": {
+            "tabs_highlights": "Nejlepší momenty",
+            "tabs_mistakes": "Chyby",
+            "round": "Kolo",
+            "how_to_improve": "Jak zlepšit",
+            "share_highlight": "Sdílej tento moment!",
+            "share_mistake": "Sdílej tuto chybu!",
+            "completed_highlight": "MOMENT PŘEHRÁN",
+            "completed_mistake": "CHYBA PŘEHRÁNA",
+            "btn_share_highlight": "Sdílet moment",
+            "btn_share_mistake": "Sdílet chybu",
+            "btn_replay": "Přehrát znovu",
+            "select_prompt": "Vyber kolo vlevo pro přehrání"
+        },
+        "aim": {
+            "weapons": "Zbraně",
+            "weapons_used": "Použité zbraně",
+            "weapons_used_desc": "Rozdělení zabití podle typu zbraně",
+            "hits": "Zásahy",
+            "hits_desc": "Rozdělení zásahů pro všechny zbraně",
+            "all_weapons": "Všechny zbraně",
+            "filters": {
+                "all": "Vše",
+                "pistol": "Pistole",
+                "heavy": "Těžké",
+                "smg": "SMG",
+                "rifle": "Pušky",
+                "sniper": "Sniperky",
+                "lmg": "Kulomety",
+                "t": "T",
+                "ct": "CT"
+            },
+            "tabs": {
+                "kills": "Zabití",
+                "hits": "Zásahy",
+                "weapon": "Detaily zbraně"
+            },
+            "stats": {
+                "pistols": "Pistole",
+                "heavy": "Těžké",
+                "smgs": "SMG",
+                "rifles": "Pušky",
+                "sniper": "Odstřelovací",
+                "lmgs": "Kulomety",
+                "head": "Hlava",
+                "chest": "Hruď",
+                "stomach": "Břicho",
+                "arms": "Ruce",
+                "legs": "Nohy",
+                "kd": "K/D",
+                "kills": "Zabití",
+                "kpr": "Zabití za kolo",
+                "accuracy": "Přesnost",
+                "first_bullet_accuracy": "Přesnost první kulky",
+                "headshot_percentage": "Procento zásahů do hlavy",
+                "rounds_with_weapon": "Kol se zbraní"
+            }
+        },
+        "scoreboard": {
+            "enemy_team": "Nepřátelský tým",
+            "my_team": "Můj tým",
+            "streamer_mode_warning": "JSTE VE STREAMER REŽIMU. AVATARY A JMÉNA HRÁČŮ JSOU SKRYTA",
+            "disable": "Vypnout",
+            "tabs": {
+                "main": "Hlavní",
+                "aim": "Aim",
+                "grenades": "Granáty",
+                "fun": "Zábava"
+            },
+            "stats": {
+                "damage": "Poškození"
+            }
+        }
+    },
+    "map_stats": {
+        "title": "Výkon na mapě",
+        "filters": {
+            "map": "Mapa",
+            "source": "Zdroj",
+            "period": "Období",
+            "side": "Strana",
+            "parameter": "Parametr",
+            "round_period": "Fáze kola",
+            "economy": "Ekonomika"
+        },
+        "tooltip": {
+            "presence": "Přítomnost"
+        }
+    },
+    "admin": {
+        "title": "Administrátorský panel",
+        "tabs": {
+            "users": "Uživatelé",
+            "queue": "Fronta zpracování"
+        },
+        "users": {
+            "loading": "Načítám uživatele...",
+            "table": {
+                "steam_id": "Steam ID",
+                "username": "Uživatelské jméno",
+                "role": "Role",
+                "tracking": "Sledování nastaveno",
+                "yes": "Ano",
+                "no": "Ne",
+                "empty": "Nenalezeni žádní uživatelé."
+            }
+        },
+        "queue": {
+            "title": "Fronta zpracování zápasů",
+            "refresh": "Obnovit",
+            "loading": "Načítám frontu...",
+            "table": {
+                "share_code": "Kód sdílení",
+                "match_id": "Match ID",
+                "type": "Typ",
+                "added_date": "Datum přidání",
+                "empty": "Fronta je momentálně prázdná."
+            }
+        }
+    }
 }

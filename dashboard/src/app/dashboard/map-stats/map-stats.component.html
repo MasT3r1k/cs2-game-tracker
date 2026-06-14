@@ -1,26 +1,26 @@
 <div class="map-stats-container">
     <div class="header">
-        <h1>Performance on {{ selectedMap.replace('de_', '') | titlecase }}</h1>
+        <h1>{{ l.s('map_stats.title') }} {{ selectedMap.replace('de_', '') | titlecase }}</h1>
     </div>
 
     <div class="filters" *ngIf="!isLoadingMaps">
         <div class="filter-group">
-            <label>Map:</label>
+            <label>{{ l.s('map_stats.filters.map') }}:</label>
             <app-dropdown [options]="mapOptions" [(ngModel)]="selectedMap" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
 
         <div class="filter-group">
-            <label>Source:</label>
+            <label>{{ l.s('map_stats.filters.source') }}:</label>
             <app-dropdown [options]="sourceOptions" [(ngModel)]="selectedSource" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
 
         <div class="filter-group">
-            <label>Period:</label>
+            <label>{{ l.s('map_stats.filters.period') }}:</label>
             <app-dropdown [options]="periodOptions" [(ngModel)]="selectedPeriod" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
 
         <div class="filter-group">
-            <label>Side:</label>
+            <label>{{ l.s('map_stats.filters.side') }}:</label>
             <div class="toggle-group">
                 <button [class.active]="selectedSide === 'T'" class="t" (click)="selectedSide = 'T'; onFilterChange()">T</button>
                 <button [class.active]="selectedSide === 'CT'" class="ct" (click)="selectedSide = 'CT'; onFilterChange()">CT</button>
@@ -28,17 +28,17 @@
         </div>
 
         <div class="filter-group">
-            <label>Parameter:</label>
+            <label>{{ l.s('map_stats.filters.parameter') }}:</label>
             <app-dropdown [options]="parameterOptions" [(ngModel)]="selectedParameter" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
 
         <div class="filter-group">
-            <label>Round Period:</label>
+            <label>{{ l.s('map_stats.filters.round_period') }}:</label>
             <app-dropdown [options]="roundPeriodOptions" [(ngModel)]="selectedRoundPeriod" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
 
         <div class="filter-group">
-            <label>Economy:</label>
+            <label>{{ l.s('map_stats.filters.economy') }}:</label>
             <app-dropdown [options]="economyOptions" [(ngModel)]="selectedEconomy" (ngModelChange)="onFilterChange()" [disabled]="isLoading" [clearable]="false"></app-dropdown>
         </div>
     </div>
@@ -55,7 +55,7 @@
                      [style.left.px]="hoveredStats.x + 15" 
                      [style.top.px]="hoveredStats.y + 15">
                     <div class="tooltip-row">
-                        <span class="label">Presence:</span>
+                        <span class="label">{{ l.s('map_stats.tooltip.presence') }}:</span>
                         <span class="value">{{ hoveredStats.presence }}%</span>
                     </div>
                     <div class="tooltip-row">

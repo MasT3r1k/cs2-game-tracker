@@ -6,6 +6,9 @@ import { AppConfig } from '../../infrastructure/config';
 import { IconsModule } from '../../infrastructure/icons';
 import { DropdownComponent, DropdownOption } from '../../components/dropdown/dropdown';
 
+import { locale } from '../../infrastructure/i18n';
+import { inject } from '@angular/core';
+
 @Component({
   selector: 'app-map-stats',
   standalone: true,
@@ -14,6 +17,7 @@ import { DropdownComponent, DropdownOption } from '../../components/dropdown/dro
   styleUrls: ['./map-stats.component.css']
 })
 export class MapStatsComponent implements OnInit {
+  public l = inject(locale);
   @ViewChild('mapCanvas') mapCanvas!: ElementRef<HTMLCanvasElement>;
 
   maps: string[] = [];

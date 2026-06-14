@@ -6,7 +6,7 @@
     "name": "MasTerik"
   },
   "dependencies": {
-    "@akiver/cs-demo-analyzer": "^1.7.2",
+    "@akiver/cs-demo-analyzer": "^1.10.0",
     "@passport-next/passport-openid": "^1.0.0",
     "axios": "^1.10.0",
     "bluebird": "^3.7.2",

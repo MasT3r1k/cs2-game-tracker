@@ -6,27 +6,27 @@
                 <div class="profile-info">
                     <h2>{{ user.getUser()?.displayName }}</h2>
                     <div class="tag-row">
-                        <span class="tag">Global Stats</span>
-                        <span class="tag primary">{{ totalMatches }} Matches</span>
+                        <span class="tag">{{ l.s('stats_page.global_stats') }}</span>
+                        <span class="tag primary">{{ totalMatches }} {{ l.s('stats_page.matches') }}</span>
                     </div>
                 </div>
             </div>
             
             <div class="top-metrics">
                 <div class="metric">
-                    <span class="label">Win Rate</span>
+                    <span class="label">{{ l.s('stats_page.win_rate') }}</span>
                     <span class="value">{{ getWinRate() | number:'1.0-1' }}%</span>
                 </div>
                 <div class="metric">
-                    <span class="label">K/D Ratio</span>
+                    <span class="label">{{ l.s('stats_page.kd_ratio') }}</span>
                     <span class="value">{{ (totalKills / (totalDeaths || 1)) | number:'1.2-2' }}</span>
                 </div>
                 <div class="metric">
-                    <span class="label">Avg ADR</span>
+                    <span class="label">{{ l.s('stats_page.avg_adr') }}</span>
                     <span class="value">{{ averageADR | number:'1.0-0' }}</span>
                 </div>
                 <div class="metric">
-                    <span class="label">Avg HLTV</span>
+                    <span class="label">{{ l.s('stats_page.avg_hltv') }}</span>
                     <span class="value">{{ averageHltv | number:'1.2-2' }}</span>
                 </div>
             </div>
@@ -35,7 +35,7 @@
         <div class="skills-grid">
             <!-- Radar Chart Section -->
             <div class="chart-section card">
-                <h3>Skill Overview</h3>
+                <h3>{{ l.s('stats_page.skill_overview') }}</h3>
                 <div class="radar-container">
                     <svg [attr.width]="radarSize" [attr.height]="radarSize" viewBox="0 0 300 300">
                         <!-- Background Grid Circles -->
@@ -66,57 +66,57 @@
             <div class="skills-details">
                 <div class="skill-card card aim-card">
                     <div class="skill-header">
-                        <span class="skill-name">Aim</span>
+                        <span class="skill-name">{{ l.s('stats_page.skills.aim') }}</span>
                         <span class="skill-score">{{ skillAim }}</span>
                     </div>
                     <div class="skill-progress">
                         <div class="bar" [style.width.%]="skillAim"></div>
                     </div>
-                    <div class="skill-subtext">Avg HS: {{ (averageHS * 100) | number:'1.0-0' }}%</div>
+                    <div class="skill-subtext">{{ l.s('stats_page.subtexts.avg_hs') }}: {{ (averageHS * 100) | number:'1.0-0' }}%</div>
                 </div>
 
                 <div class="skill-card card utility-card">
                     <div class="skill-header">
-                        <span class="skill-name">Utility</span>
+                        <span class="skill-name">{{ l.s('stats_page.skills.utility') }}</span>
                         <span class="skill-score">{{ skillUtility }}</span>
                     </div>
                     <div class="skill-progress">
                         <div class="bar" [style.width.%]="skillUtility"></div>
                     </div>
-                    <div class="skill-subtext">Avg Utility Dmg</div>
+                    <div class="skill-subtext">{{ l.s('stats_page.subtexts.utility_dmg') }}</div>
                 </div>
 
                 <div class="skill-card card impact-card">
                     <div class="skill-header">
-                        <span class="skill-name">Impact</span>
+                        <span class="skill-name">{{ l.s('stats_page.skills.impact') }}</span>
                         <span class="skill-score">{{ skillImpact }}</span>
                     </div>
                     <div class="skill-progress">
                         <div class="bar" [style.width.%]="skillImpact"></div>
                     </div>
-                    <div class="skill-subtext">First Kills & Multi-kills</div>
+                    <div class="skill-subtext">{{ l.s('stats_page.subtexts.first_kills') }}</div>
                 </div>
 
                 <div class="skill-card card surv-card">
                     <div class="skill-header">
-                        <span class="skill-name">Survivability</span>
+                        <span class="skill-name">{{ l.s('stats_page.skills.survivability') }}</span>
                         <span class="skill-score">{{ skillSurvivability }}</span>
                     </div>
                     <div class="skill-progress">
                         <div class="bar" [style.width.%]="skillSurvivability"></div>
                     </div>
-                    <div class="skill-subtext">KAST</div>
+                    <div class="skill-subtext">{{ l.s('stats_page.subtexts.kast') }}</div>
                 </div>
 
                 <div class="skill-card card rating-card">
                     <div class="skill-header">
-                        <span class="skill-name">Rating</span>
+                        <span class="skill-name">{{ l.s('stats_page.skills.rating') }}</span>
                         <span class="skill-score">{{ skillRating }}</span>
                     </div>
                     <div class="skill-progress">
                         <div class="bar" [style.width.%]="skillRating"></div>
                     </div>
-                    <div class="skill-subtext">Overall Performance</div>
+                    <div class="skill-subtext">{{ l.s('stats_page.subtexts.overall') }}</div>
                 </div>
             </div>
         </div>
@@ -124,8 +124,8 @@
         <div class="no-data">
             <div class="empty-state">
                 <div class="empty-icon">📊</div>
-                <h3>No Matches Available</h3>
-                <p>Play some matches to calculate your skill statistics!</p>
+                <h3>{{ l.s('stats_page.no_data.title') }}</h3>
+                <p>{{ l.s('stats_page.no_data.desc') }}</p>
             </div>
         </div>
     }

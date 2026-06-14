@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { IconsModule } from '../../../infrastructure/icons';
 import { DropdownComponent, DropdownOption } from '../../../components/dropdown/dropdown';
 import { MatchData } from '../../home/types';
+import { locale } from '../../../infrastructure/i18n';
 
 interface MetricEvent {
   round: number;
@@ -33,6 +34,7 @@ interface Metric {
 })
 export class PerformanceComponent implements OnInit {
   public user = inject(User);
+  public l = inject(locale);
   @ViewChild('radarViewer') radarViewer!: RadarViewerComponent;
 
   public activeTab: 'highlights' | 'mistakes' = 'highlights';

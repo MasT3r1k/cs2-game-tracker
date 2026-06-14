@@ -1,21 +1,21 @@
 <div class="settings-container">
     <div class="settings-sidebar">
         <div class="nav-section">
-            <div class="nav-title">User Settings</div>
+            <div class="nav-title">{{ l.s('settings.nav.user_settings') }}</div>
             <div class="nav-item" [class.active]="activeTab === 'profile'" (click)="setTab('profile')">
                 <i-tabler name="user-circle"></i-tabler>
-                My Profile
+                {{ l.s('settings.nav.my_profile') }}
             </div>
             <div class="nav-item" [class.active]="activeTab === 'connections'" (click)="setTab('connections')">
                 <i-tabler name="plug-connected"></i-tabler>
-                Connections
+                {{ l.s('settings.nav.connections') }}
             </div>
         </div>
         <div class="nav-section">
-            <div class="nav-title">App Settings</div>
+            <div class="nav-title">{{ l.s('settings.nav.app_settings') }}</div>
             <div class="nav-item" [class.active]="activeTab === 'preferences'" (click)="setTab('preferences')">
                 <i-tabler name="adjustments"></i-tabler>
-                Preferences
+                {{ l.s('settings.nav.preferences') }}
             </div>
         </div>
     </div>
@@ -24,8 +24,8 @@
         <!-- Profile Tab -->
         <ng-container *ngIf="activeTab === 'profile'">
             <div class="section-header">
-                <h2>My Profile</h2>
-                <p>Manage your account details and profile visibility.</p>
+                <h2>{{ l.s('settings.profile.title') }}</h2>
+                <p>{{ l.s('settings.profile.desc') }}</p>
             </div>
             
             <div class="card">
@@ -33,19 +33,19 @@
                     <img [src]="user.getAvatarUrl()" alt="Avatar" class="profile-avatar">
                     <div class="profile-info">
                         <h3>{{ user.getUser()?.displayName }}</h3>
-                        <div class="role-badge">{{ user.getUser()?.premiumType || 'Member' }}</div>
+                        <div class="role-badge">{{ user.getUser()?.premiumType || l.s('settings.profile.member') }}</div>
                     </div>
                 </div>
                 
                 <div class="form-group">
-                    <label>Steam ID</label>
+                    <label>{{ l.s('settings.profile.steam_id') }}</label>
                     <input type="text" [value]="user.getUser()?.id" readonly>
                 </div>
                 
                 <div class="form-group">
-                    <label>Display Name</label>
+                    <label>{{ l.s('settings.profile.display_name') }}</label>
                     <input type="text" [value]="user.getUser()?.displayName" readonly>
-                    <div class="help-text">Your display name is synced from Steam.</div>
+                    <div class="help-text">{{ l.s('settings.profile.display_name_help') }}</div>
                 </div>
             </div>
         </ng-container>
@@ -53,8 +53,8 @@
         <!-- Connections Tab -->
         <ng-container *ngIf="activeTab === 'connections'">
             <div class="section-header">
-                <h2>Connections</h2>
-                <p>Connect your external accounts to sync matches and stats.</p>
+                <h2>{{ l.s('settings.connections.title') }}</h2>
+                <p>{{ l.s('settings.connections.desc') }}</p>
             </div>
             
             <div class="connections-list">
@@ -66,11 +66,11 @@
                         </div>
                         <div class="connection-details">
                             <div class="name">Steam</div>
-                            <div class="status">Connected as {{ user.getUser()?.displayName }}</div>
+                            <div class="status">{{ l.s('settings.connections.connected_as') }} {{ user.getUser()?.displayName }}</div>
                         </div>
                     </div>
                     <div class="connection-actions">
-                        <button class="btn-outline">Disconnect</button>
+                        <button class="btn-outline">{{ l.s('settings.connections.disconnect') }}</button>
                     </div>
                 </div>
 
@@ -83,38 +83,37 @@
                         </div>
                         <div class="connection-details">
                             <div class="name">FACEIT</div>
-                            <div class="status">Not connected</div>
+                            <div class="status">{{ l.s('settings.connections.not_connected') }}</div>
                         </div>
                     </div>
                     <div class="connection-actions">
-                        <button class="btn-primary">Connect</button>
+                        <button class="btn-primary">{{ l.s('settings.connections.connect') }}</button>
                     </div>
                 </div>
                 <!-- Match Tracking Settings -->
                 <div class="connection-card tracking-card" style="margin-top: 24px; display: block;">
-                    <h3>Match Tracking Settings</h3>
+                    <h3>{{ l.s('settings.connections.match_tracking') }}</h3>
                     <p class="help-text" style="margin-bottom: 16px;">
-                        Configure automatic match history tracking via Steam. 
-                        You can find your authentication code in Steam by going to Games > CS2 > Personal Game Data > Match History.
+                        {{ l.s('settings.connections.match_tracking_desc') }}
                     </p>
                     
                     <div class="form-group">
-                        <label>Match History Authentication Code</label>
+                        <label>{{ l.s('settings.connections.auth_code_label') }}</label>
                         <input type="text" [(ngModel)]="authCode" placeholder="AAAA-BBBB-CCCC" class="form-control">
                     </div>
                     
                     <div class="form-group" style="margin-top: 12px;">
-                        <label>Last Match Share Code (Optional)</label>
+                        <label>{{ l.s('settings.connections.share_code_label') }}</label>
                         <input type="text" [(ngModel)]="shareCode" placeholder="CSGO-xxxxx-xxxxx-xxxxx-xxxxx-xxxxx" class="form-control">
-                        <div class="help-text">Provide a starting share code. If left blank, it will track from your latest matches.</div>
+                        <div class="help-text">{{ l.s('settings.connections.share_code_help') }}</div>
                     </div>
 
                     <div style="margin-top: 16px; display: flex; gap: 12px; align-items: center;">
                         <button class="btn-primary" [disabled]="isSaving" (click)="saveTrackingSettings()">
-                            {{ isSaving ? 'Saving...' : 'Save Settings' }}
+                            {{ isSaving ? l.s('settings.connections.saving') : l.s('settings.connections.save_settings') }}
                         </button>
                         <button class="btn-outline" [disabled]="isSyncing" (click)="syncMatchesNow()">
-                            {{ isSyncing ? 'Syncing...' : 'Sync Matches Now' }}
+                            {{ isSyncing ? l.s('settings.connections.syncing') : l.s('settings.connections.sync_now') }}
                         </button>
                         <span *ngIf="saveMessage" class="status-message" style="color: #4CAF50; font-size: 14px;">{{ saveMessage }}</span>
                     </div>
@@ -125,21 +124,21 @@
         <!-- Preferences Tab -->
         <ng-container *ngIf="activeTab === 'preferences'">
             <div class="section-header">
-                <h2>Preferences</h2>
-                <p>Customize your experience.</p>
+                <h2>{{ l.s('settings.preferences.title') }}</h2>
+                <p>{{ l.s('settings.preferences.desc') }}</p>
             </div>
             
             <div class="card">
                 <div class="form-group">
-                    <label>Language</label>
-                    <app-dropdown [options]="languageOptions" [(ngModel)]="selectedLanguage" [clearable]="false"></app-dropdown>
+                    <label>{{ l.s('settings.preferences.language') }}</label>
+                    <app-dropdown [options]="languageOptions" [ngModel]="selectedLanguage" (ngModelChange)="onLanguageChange($event)" [clearable]="false"></app-dropdown>
                 </div>
                 <div class="form-group" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-color);">
                     <label style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
                         <input type="checkbox" [checked]="streamerMode" (change)="toggleStreamerMode()" style="width: 18px; height: 18px; cursor: pointer;">
-                        <span style="font-weight: 500;">Streamer Mode</span>
+                        <span style="font-weight: 500;">{{ l.s('settings.preferences.streamer_mode') }}</span>
                     </label>
-                    <div class="help-text" style="margin-top: 8px; margin-left: 30px;">Hide your real username and avatar.</div>
+                    <div class="help-text" style="margin-top: 8px; margin-left: 30px;">{{ l.s('settings.preferences.streamer_mode_help') }}</div>
                 </div>
             </div>
         </ng-container>

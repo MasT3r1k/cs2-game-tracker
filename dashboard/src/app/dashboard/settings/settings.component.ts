@@ -8,6 +8,8 @@ import { ActivatedRoute } from '@angular/router';
 import { AppConfig } from '../../infrastructure/config';
 import { DropdownComponent, DropdownOption } from '../../components/dropdown/dropdown';
 
+import { locale } from '../../infrastructure/i18n';
+
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -16,6 +18,7 @@ import { DropdownComponent, DropdownOption } from '../../components/dropdown/dro
   styleUrl: './settings.component.css'
 })
 export class SettingsComponent implements OnInit {
+  public l = inject(locale);
   public user = inject(User);
   private http = inject(HttpClient);
   public activeTab: 'profile' | 'connections' | 'preferences' = 'profile';
@@ -26,12 +29,8 @@ export class SettingsComponent implements OnInit {
   public isSyncing = false;
   public saveMessage = '';
   public streamerMode: boolean = false;
-  public selectedLanguage: string = 'en';
-
-  public languageOptions: DropdownOption[] = [
-    { label: 'English', value: 'en' },
-    { label: 'Čeština', value: 'cs' }
-  ];
+  public selectedLanguage: string = 'English';
+  public languageOptions: DropdownOption[] = [];
 
   constructor(private route: ActivatedRoute) {}
 
@@ -48,6 +47,23 @@ export class SettingsComponent implements OnInit {
       this.shareCode = userData.lastMatchShareCode || '';
       this.streamerMode = userData.streamerMode || false;
     }
+
+    this.l.getSelectedLanguage().subscribe(lang => {
+      if (lang) {
+        this.selectedLanguage = lang;
+      }
+    });
+
+    // Populate language options dynamically
+    this.languageOptions = this.l.languages.map(lang => ({
+      label: lang.name,
+      value: lang.name
+    }));
+  }
+
+  onLanguageChange(newLang: string) {
+    this.selectedLanguage = newLang;
+    this.l.setLanguage(newLang);
   }
 
   setTab(tab: 'profile' | 'connections' | 'preferences') {
@@ -64,12 +80,12 @@ export class SettingsComponent implements OnInit {
     }, { withCredentials: true }).subscribe({
       next: () => {
         this.isSaving = false;
-        this.saveMessage = 'Settings saved successfully!';
+        this.saveMessage = this.l.s('settings.connections.save_success');
         setTimeout(() => this.saveMessage = '', 3000);
       },
       error: (err) => {
         this.isSaving = false;
-        this.saveMessage = 'Failed to save settings.';
+        this.saveMessage = this.l.s('settings.connections.save_error');
         console.error(err);
       }
     });
@@ -82,12 +98,12 @@ export class SettingsComponent implements OnInit {
     this.http.post(`${AppConfig.API_URL}/api/sync-matches`, {}, { withCredentials: true }).subscribe({
       next: () => {
         this.isSyncing = false;
-        this.saveMessage = 'Sync triggered! Matches will appear soon.';
+        this.saveMessage = this.l.s('settings.connections.sync_success');
         setTimeout(() => this.saveMessage = '', 4000);
       },
       error: (err) => {
         this.isSyncing = false;
-        this.saveMessage = err.error?.error || 'Failed to trigger sync.';
+        this.saveMessage = err.error?.error || this.l.s('settings.connections.sync_error');
         console.error(err);
       }
     });

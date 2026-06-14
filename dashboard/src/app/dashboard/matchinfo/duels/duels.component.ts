@@ -6,6 +6,7 @@ import { KillEvent, MatchData, PlayerStats } from '../../home/types';
 import { AppConfig } from '../../../infrastructure/config';
 import { IconsModule } from '../../../infrastructure/icons';
 import { weaponList } from '../../../infrastructure/weapons';
+import { locale } from '../../../infrastructure/i18n';
 
 interface OpenKillEvent extends KillEvent {
   roundWinnerSide?: number;
@@ -23,6 +24,7 @@ export class DuelsComponent implements OnInit, AfterViewInit {
   @ViewChild('mapCanvas') mapCanvas!: ElementRef<HTMLCanvasElement>;
 
   public user = inject(User);
+  public l = inject(locale);
   public matchData: MatchData | null = null;
 
   public teamA: PlayerStats[] = [];

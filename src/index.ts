@@ -45,6 +45,7 @@ import round_data from './api/roundData';
 import activate_analyze from './api/activateAnalyze';
 import mapStats from './api/mapStats';
 import { importMatchFromFile } from './functions/import_match_from_file';
+import { loadLargeJson } from './functions/load_large_json';
 import { loadUsers } from './functions/load_users';
 import { getSteamAPIKey } from './functions/get_steam_api';
 import { getRank } from './functions/get_rank_limits';
@@ -630,7 +631,7 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
         const outputPath = path.join(outputFolderPath, outputFileName);
 
         if (existsSync(outputPath)) {
-          let data: any = JSON.parse(await fs.readFile(outputPath, {encoding: 'utf-8'}));
+          let data: any = await loadLargeJson(outputPath);
           data['shareCode'] = sharecode;
           data['matchId'] = match.matchId.toString();
           data['type'] = match.type;
@@ -653,7 +654,7 @@ app.get('/api/sharecode/:sharecode', async (req: Request, res: Response) => {
           onStart: () => {},
           onEnd: async () => {
             try {
-              let data: any = JSON.parse(await fs.readFile(outputPath, {encoding: 'utf-8'}));
+              let data: any = await loadLargeJson(outputPath);
               data['shareCode'] = sharecode;
               data['matchId'] = match.matchId.toString();
               data['type'] = match.type;
@@ -1014,8 +1015,7 @@ app.post('/api/import/file', upload.single('demo'), async (req: Request, res: Re
       });
     }
 
-    const rawData = await fs.readFile(outputPath, 'utf8');
-    const data = JSON.parse(rawData);
+    const data = await loadLargeJson(outputPath);
     
     // Default to random matchId if none exists (e.g. some Faceit demos)
     const matchId = data.matchId || crypto.randomBytes(8).readBigUInt64BE().toString();
@@ -1026,7 +1026,7 @@ app.post('/api/import/file', upload.single('demo'), async (req: Request, res: Re
       return res.status(400).json({ error: 'Match already imported', code: 'match_exist' });
     }
 
-    await importMatchFromFile({ matchId: matchId.toString(), sharecode: 'uploaded', type: data.type || 'competitive' }, outputPath);
+    await importMatchFromFile({ matchId: matchId.toString(), sharecode: 'uploaded', type: data.type || 'competitive' }, data);
     
     res.send({ time: (new Date().getTime() - start), message: 'Match successfully imported', code: 'match_imported_success' });
   } catch(err) {
@@ -1127,7 +1127,8 @@ app.get('/api/import/:sharecode', async (req: Request, res: Response) => {
         });
       }
 
-      await importMatchFromFile({ matchId: matchInfo.matchId.toString(), sharecode, type: dlMatch.type! }, outputPath)
+      const data = await loadLargeJson(outputPath);
+      await importMatchFromFile({ matchId: matchInfo.matchId.toString(), sharecode, type: dlMatch.type! }, data)
       res.send({ time: (new Date().getTime() - start), message: 'Match successful imported', code: 'match_imported_success' });
     } catch(err) {
       console.error(err);

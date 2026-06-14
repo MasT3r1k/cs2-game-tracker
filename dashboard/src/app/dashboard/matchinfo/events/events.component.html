@@ -1,8 +1,8 @@
 <div class="events-container box">
-    <h2>Match Events Timeline</h2>
+    <h2>{{ l.s('matchinfo.events.title') }}</h2>
     
     @if (TimelineEvents.length === 0) {
-      <div class="no-data">No specific timeline events found.</div>
+      <div class="no-data">{{ l.s('matchinfo.events.no_data') }}</div>
     } @else {
       <div class="timeline">
         @for (event of TimelineEvents; track event.tick + event.type) {

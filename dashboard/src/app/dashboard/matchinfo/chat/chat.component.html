@@ -1,8 +1,8 @@
 <div class="chat-container box">
-    <h2>Chat Messages</h2>
+    <h2>{{ l.s('matchinfo.chat.title') }}</h2>
     
     @if (getChatMessages().length === 0) {
-      <div class="no-data">No chat messages found for this match.</div>
+      <div class="no-data">{{ l.s('matchinfo.chat.no_data') }}</div>
     } @else {
       <div class="messages">
         @for (msg of getChatMessages(); track msg.tick) {

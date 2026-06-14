@@ -18,7 +18,12 @@ export class locale {
             for(const language of languages) {
                 this.languages.push(language);
             }
-            this.setLanguage(this.languages[0].name);
+            const savedLanguage = localStorage.getItem('selectedLanguage');
+            if (savedLanguage && this.languages.some(lang => lang.name === savedLanguage)) {
+                this.setLanguage(savedLanguage);
+            } else {
+                this.setDefaultLanguage();
+            }
         })
 
 
@@ -59,6 +64,7 @@ export class locale {
             return;
         }
         this.selectedLanguage.next(language);
+        localStorage.setItem('selectedLanguage', language);
     }
 
 
@@ -76,11 +82,18 @@ export class locale {
      * @return void 
      */
     public setDefaultLanguage(): void {
-        const exists = this.languages.some(lang => lang.name === window.navigator.language);
+        const browserLang = window.navigator.language;
+        // Basic matching e.g. "en-US" -> "English", "cs" -> "Čeština"
+        let targetLang = "English";
+        if (browserLang.startsWith('cs') || browserLang.startsWith('sk')) {
+            targetLang = "Čeština";
+        }
+        
+        const exists = this.languages.some(lang => lang.name === targetLang);
         if (exists) {
-            this.setLanguage(window.navigator.language);
-        }else{
-            this.setLanguage("Čeština");
+            this.setLanguage(targetLang);
+        } else {
+            this.setLanguage(this.languages[0].name);
         }
     }
 

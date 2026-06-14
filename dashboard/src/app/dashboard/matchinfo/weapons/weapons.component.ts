@@ -7,6 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { IconsModule } from '../../../infrastructure/icons';
 import { DropdownComponent, DropdownOption } from '../../../components/dropdown/dropdown';
 import { KillEvent, MatchData, PlayerStats } from '../../home/types';
+import { locale } from '../../../infrastructure/i18n';
 
 interface MatchWeaponStat {
   weaponName: string;
@@ -25,6 +26,7 @@ interface MatchWeaponStat {
 })
 export class WeaponsComponent implements OnInit {
   public user = inject(User);
+  public l = inject(locale);
   public matchWeapons: MatchWeaponStat[] = [];
   public matchData?: MatchData;
 

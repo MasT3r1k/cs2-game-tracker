@@ -1,28 +1,28 @@
 <div class="content-wrapper">
     <div class="page-header">
-        <h1>Admin Dashboard</h1>
+        <h1>{{ l.s('admin.title') }}</h1>
         <div class="header-tabs">
             <button class="tab-btn" [class.active]="activeTab === 'users'" (click)="setTab('users')">
-                Users
+                {{ l.s('admin.tabs.users') }}
             </button>
             <button class="tab-btn" [class.active]="activeTab === 'queue'" (click)="setTab('queue')">
-                Processing Queue
+                {{ l.s('admin.tabs.queue') }}
             </button>
         </div>
     </div>
 
     <div class="tab-content" *ngIf="activeTab === 'users'">
         <div class="card">
-            <div *ngIf="isLoading" class="loading">Loading users...</div>
+            <div *ngIf="isLoading" class="loading">{{ l.s('admin.users.loading') }}</div>
             <div *ngIf="error" class="error">{{ error }}</div>
             
             <table class="admin-table" *ngIf="!isLoading && !error">
                 <thead>
                     <tr>
-                        <th>Steam ID</th>
-                        <th>Username</th>
-                        <th>Role</th>
-                        <th>Tracking Configured</th>
+                        <th>{{ l.s('admin.users.table.steam_id') }}</th>
+                        <th>{{ l.s('admin.users.table.username') }}</th>
+                        <th>{{ l.s('admin.users.table.role') }}</th>
+                        <th>{{ l.s('admin.users.table.tracking') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -32,12 +32,12 @@
                         <td><span class="badge" [class.badge-admin]="u.role === 'admin'">{{ u.role }}</span></td>
                         <td>
                             <span class="status-badge" [class.status-ok]="u.match_history_auth_code" [class.status-missing]="!u.match_history_auth_code">
-                                {{ u.match_history_auth_code ? 'Yes' : 'No' }}
+                                {{ u.match_history_auth_code ? l.s('admin.users.table.yes') : l.s('admin.users.table.no') }}
                             </span>
                         </td>
                     </tr>
                     <tr *ngIf="users.length === 0">
-                        <td colspan="4" class="text-center">No users found.</td>
+                        <td colspan="4" class="text-center">{{ l.s('admin.users.table.empty') }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -47,20 +47,20 @@
     <div class="tab-content" *ngIf="activeTab === 'queue'">
         <div class="card">
             <div class="queue-header">
-                <h2>Match Processing Queue</h2>
-                <button class="btn-refresh" (click)="loadQueue()">Refresh</button>
+                <h2>{{ l.s('admin.queue.title') }}</h2>
+                <button class="btn-refresh" (click)="loadQueue()">{{ l.s('admin.queue.refresh') }}</button>
             </div>
             
-            <div *ngIf="isLoading" class="loading">Loading queue...</div>
+            <div *ngIf="isLoading" class="loading">{{ l.s('admin.queue.loading') }}</div>
             <div *ngIf="error" class="error">{{ error }}</div>
             
             <table class="admin-table" *ngIf="!isLoading && !error">
                 <thead>
                     <tr>
-                        <th>Share Code</th>
-                        <th>Match ID</th>
-                        <th>Type</th>
-                        <th>Added Date</th>
+                        <th>{{ l.s('admin.queue.table.share_code') }}</th>
+                        <th>{{ l.s('admin.queue.table.match_id') }}</th>
+                        <th>{{ l.s('admin.queue.table.type') }}</th>
+                        <th>{{ l.s('admin.queue.table.added_date') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,7 +71,7 @@
                         <td>{{ q.date | date:'medium' }}</td>
                     </tr>
                     <tr *ngIf="queue.length === 0">
-                        <td colspan="4" class="text-center">The queue is currently empty.</td>
+                        <td colspan="4" class="text-center">{{ l.s('admin.queue.table.empty') }}</td>
                     </tr>
                 </tbody>
             </table>

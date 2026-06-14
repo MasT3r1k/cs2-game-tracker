@@ -1,5 +1,5 @@
 <div class="duels-page">
-  <h2>Duels</h2>
+  <h2>{{ l.s('matchinfo.duels.title') }}</h2>
 
   <!-- Matrix Section -->
   <div class="matrix-section">
@@ -45,18 +45,18 @@
 
   <!-- Open Kills Section -->
   <div class="section-header">
-    <h3>Open kills</h3>
-    <p>Distribution of open kills won and lost by each of the players</p>
+    <h3>{{ l.s('matchinfo.duels.open_kills.title') }}</h3>
+    <p>{{ l.s('matchinfo.duels.open_kills.subtitle') }}</p>
   </div>
   
   <div class="filters-row">
     <div class="filter-group">
-      <button [class.active]="barFilterOutcome === 'Both'" (click)="barFilterOutcome = 'Both'">Both</button>
-      <button [class.active]="barFilterOutcome === 'Won'" (click)="barFilterOutcome = 'Won'">Won</button>
-      <button [class.active]="barFilterOutcome === 'Lost'" (click)="barFilterOutcome = 'Lost'">Lost</button>
+      <button [class.active]="barFilterOutcome === 'Both'" (click)="barFilterOutcome = 'Both'">{{ l.s('matchinfo.duels.open_kills.both') }}</button>
+      <button [class.active]="barFilterOutcome === 'Won'" (click)="barFilterOutcome = 'Won'">{{ l.s('matchinfo.duels.open_kills.won') }}</button>
+      <button [class.active]="barFilterOutcome === 'Lost'" (click)="barFilterOutcome = 'Lost'">{{ l.s('matchinfo.duels.open_kills.lost') }}</button>
     </div>
     <div class="filter-group">
-      <button [class.active]="barFilterSide === 'Both'" (click)="barFilterSide = 'Both'">Both</button>
+      <button [class.active]="barFilterSide === 'Both'" (click)="barFilterSide = 'Both'">{{ l.s('matchinfo.duels.open_kills.both') }}</button>
       <button [class.active]="barFilterSide === 'T'" (click)="barFilterSide = 'T'" class="text-t">T</button>
       <button [class.active]="barFilterSide === 'CT'" (click)="barFilterSide = 'CT'" class="text-ct">CT</button>
     </div>
@@ -66,7 +66,7 @@
     <!-- Team A Chart -->
     <div class="bar-chart-panel card">
       <div class="panel-header">
-        <h4>Team A</h4>
+        <h4>{{ l.s('matchinfo.duels.map.team_a') }}</h4>
         <span class="total-number">{{ teamA.length > 0 ? getOpenKillsForPlayer(teamA[0].steam_id, 'Both', 'Both').total + getOpenKillsForPlayer(teamA[1]?.steam_id || '', 'Both', 'Both').total : 0 }}</span>
       </div>
       <!-- Add progress bar for total won/lost if needed, omitting for simplicity or adding dummy -->
@@ -91,7 +91,7 @@
     <!-- Team B Chart -->
     <div class="bar-chart-panel card">
       <div class="panel-header">
-        <h4>Team B</h4>
+        <h4>{{ l.s('matchinfo.duels.map.team_b') }}</h4>
         <span class="total-number">{{ teamB.length > 0 ? getOpenKillsForPlayer(teamB[0].steam_id, 'Both', 'Both').total + getOpenKillsForPlayer(teamB[1]?.steam_id || '', 'Both', 'Both').total : 0 }}</span>
       </div>
       <div class="chart-area">
@@ -115,18 +115,18 @@
 
   <!-- Open Kills Map Section -->
   <div class="section-header map-section-header">
-    <h3>Open kills map</h3>
-    <p>Visualisation of all open kills in the match</p>
+    <h3>{{ l.s('matchinfo.duels.map.title') }}</h3>
+    <p>{{ l.s('matchinfo.duels.map.subtitle') }}</p>
   </div>
 
   <div class="filters-row">
     <div class="filter-group">
-      <button [class.active]="mapFilterOutcome === 'Both'" (click)="setMapFilterOutcome('Both')">Both</button>
-      <button [class.active]="mapFilterOutcome === 'Won'" (click)="setMapFilterOutcome('Won')">Won</button>
-      <button [class.active]="mapFilterOutcome === 'Lost'" (click)="setMapFilterOutcome('Lost')">Lost</button>
+      <button [class.active]="mapFilterOutcome === 'Both'" (click)="setMapFilterOutcome('Both')">{{ l.s('matchinfo.duels.open_kills.both') }}</button>
+      <button [class.active]="mapFilterOutcome === 'Won'" (click)="setMapFilterOutcome('Won')">{{ l.s('matchinfo.duels.open_kills.won') }}</button>
+      <button [class.active]="mapFilterOutcome === 'Lost'" (click)="setMapFilterOutcome('Lost')">{{ l.s('matchinfo.duels.open_kills.lost') }}</button>
     </div>
     <div class="filter-group">
-      <button [class.active]="mapFilterSide === 'Both'" (click)="setMapFilterSide('Both')">Both</button>
+      <button [class.active]="mapFilterSide === 'Both'" (click)="setMapFilterSide('Both')">{{ l.s('matchinfo.duels.open_kills.both') }}</button>
       <button [class.active]="mapFilterSide === 'T'" (click)="setMapFilterSide('T')" class="text-t">T</button>
       <button [class.active]="mapFilterSide === 'CT'" (click)="setMapFilterSide('CT')" class="text-ct">CT</button>
     </div>
@@ -138,7 +138,7 @@
       <div class="team-selectors">
         <div class="team-list">
           <div class="team-header" (click)="selectTeamMap('A')">
-            <span>Team A</span>
+            <span>{{ l.s('matchinfo.duels.map.team_a') }}</span>
             <input type="radio" name="mapSelection" [checked]="selectedTeamMap === 'A'" />
           </div>
           @for (pA of teamA; track pA.steam_id) {
@@ -154,7 +154,7 @@
 
         <div class="team-list">
           <div class="team-header" (click)="selectTeamMap('B')">
-            <span>Team B</span>
+            <span>{{ l.s('matchinfo.duels.map.team_b') }}</span>
             <input type="radio" name="mapSelection" [checked]="selectedTeamMap === 'B'" />
           </div>
           @for (pB of teamB; track pB.steam_id) {
@@ -171,10 +171,10 @@
 
       <div class="legend">
         <div class="legend-item">
-          <span class="legend-circle won"></span> Duel won
+          <span class="legend-circle won"></span> {{ l.s('matchinfo.duels.map.duel_won') }}
         </div>
         <div class="legend-item">
-          <span class="legend-circle lost"></span> Duel lost
+          <span class="legend-circle lost"></span> {{ l.s('matchinfo.duels.map.duel_lost') }}
         </div>
       </div>
 
@@ -184,8 +184,8 @@
             <div class="event-player">
               {{ getPlayerName(highlightedEvent.killerSteamId.toString()) }}
             </div>
-            <div class="event-entryfrag">Entry frag</div>
-            <div class="event-round">Round {{ highlightedEvent.roundNumber }}</div>
+            <div class="event-entryfrag">{{ l.s('matchinfo.duels.map.entry') }}</div>
+            <div class="event-round">{{ l.s('matchinfo.duels.map.round') }} {{ highlightedEvent.roundNumber }}</div>
             <div class="event-arrow">
               <i-tabler name="chevron-right"></i-tabler>
             </div>
@@ -246,8 +246,8 @@
               </div>
             </div>
             <div class="round-end">
-              <span class="round-end-text">Round end</span>
-              <span class="round-end-winner" [class.text-t]="highlightedEvent.roundWinnerSide === 2" [class.text-ct]="highlightedEvent.roundWinnerSide === 3">{{ highlightedEvent.roundWinnerSide === 2 ? 'T WIN' : 'CT WIN' }}</span>
+              <span class="round-end-text">{{ l.s('matchinfo.duels.map.round_end') }}</span>
+              <span class="round-end-winner" [class.text-t]="highlightedEvent.roundWinnerSide === 2" [class.text-ct]="highlightedEvent.roundWinnerSide === 3">{{ highlightedEvent.roundWinnerSide === 2 ? l.s('matchinfo.duels.map.t_win') : l.s('matchinfo.duels.map.ct_win') }}</span>
             </div>
           </div>
         </div>

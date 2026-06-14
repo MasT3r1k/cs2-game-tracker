@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { AppConfig } from '../../infrastructure/config';
 import { locale } from '../../infrastructure/i18n';
 import { NgClass, NgIf } from '@angular/common';
@@ -33,7 +33,7 @@ export class ManualComponent {
       this.selectedFile = file;
       this.fileMessage = null;
     } else if (file) {
-      this.fileMessage = { type: 'error', text: 'Invalid file format. Only .dem files are supported.' };
+      this.fileMessage = { type: 'error', text: this.l.s('modals.manual_upload.messages.invalid_format') };
       this.selectedFile = null;
     }
   }
@@ -48,12 +48,12 @@ export class ManualComponent {
     this.http.get<any>(`${AppConfig.API_URL}/api/import/${code}`).subscribe({
       next: (res) => {
         this.isImportingSharecode = false;
-        this.sharecodeMessage = { type: 'success', text: 'Match successfully imported!' };
+        this.sharecodeMessage = { type: 'success', text: this.l.s('modals.manual_upload.messages.import_success') };
         this.sharecode.setValue('');
       },
       error: (err) => {
         this.isImportingSharecode = false;
-        this.sharecodeMessage = { type: 'error', text: err.error?.error || 'Failed to import match' };
+        this.sharecodeMessage = { type: 'error', text: err.error?.error || this.l.s('modals.manual_upload.messages.import_failed') };
       }
     });
   }
@@ -62,20 +62,32 @@ export class ManualComponent {
     if (!this.selectedFile) return;
 
     this.isUploadingFile = true;
+    this.uploadProgress = 0;
     this.fileMessage = null;
 
     const formData = new FormData();
     formData.append('demo', this.selectedFile);
 
-    this.http.post<any>(`${AppConfig.API_URL}/api/import/file`, formData).subscribe({
-      next: (res) => {
-        this.isUploadingFile = false;
-        this.fileMessage = { type: 'success', text: 'Match successfully uploaded!' };
-        this.selectedFile = null;
+    this.http.post<any>(`${AppConfig.API_URL}/api/import/file`, formData, {
+      reportProgress: true,
+      observe: 'events'
+    }).subscribe({
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress) {
+          if (event.total) {
+            this.uploadProgress = Math.round(100 * event.loaded / event.total);
+          }
+        } else if (event.type === HttpEventType.Response) {
+          this.isUploadingFile = false;
+          this.uploadProgress = 0;
+          this.fileMessage = { type: 'success', text: this.l.s('modals.manual_upload.messages.upload_success') };
+          this.selectedFile = null;
+        }
       },
       error: (err) => {
         this.isUploadingFile = false;
-        this.fileMessage = { type: 'error', text: err.error?.error || 'Failed to upload match' };
+        this.uploadProgress = 0;
+        this.fileMessage = { type: 'error', text: err.error?.error || this.l.s('modals.manual_upload.messages.upload_failed') };
       }
     });
   }

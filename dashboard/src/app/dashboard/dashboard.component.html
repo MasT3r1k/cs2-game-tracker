@@ -8,7 +8,7 @@
         <div class="right">
             <div class="item navbar-btn" (click)="modal.openModal('match_manualupload')">
                 <i-tabler name="upload" style="font-weight: normal;height: 15px;width: 15px;margin-right: .5rem;"></i-tabler>
-                Manual Upload
+                {{ l.s('actions.manual_upload') }}
             </div>
 
             <div class="item navbar-btn" (click)="modal.openModal('match_autoupload')">
@@ -30,8 +30,8 @@
                 @if (isNotificationDropdownOpen) {
                     <div class="dropdown notifications-dropdown" (click)="$event.stopPropagation()">
                         <div class="dropdown-header">
-                            <span>Notifications</span>
-                            <span class="mark-read">Mark all as read</span>
+                            <span>{{ l.s('dropdowns.notifications') }}</span>
+                            <span class="mark-read">{{ l.s('dropdowns.mark_read') }}</span>
                         </div>
                         <div class="dropdown-body">
                             <div class="notification-item unread">
@@ -56,7 +56,7 @@
                             </div>
                         </div>
                         <div class="dropdown-footer">
-                            View all notifications
+                            {{ l.s('dropdowns.view_all') }}
                         </div>
                     </div>
                 }
@@ -84,16 +84,16 @@
                         <div class="dropdown-body">
                             <div class="dropdown-item" [routerLink]="['', 'settings']" [queryParams]="{tab: 'preferences'}">
                                 <i-tabler name="settings" style="width: 18px; height: 18px;"></i-tabler>
-                                <span>Settings</span>
+                                <span>{{ l.s('dropdowns.settings') }}</span>
                             </div>
                             <div class="dropdown-item" [routerLink]="['', 'settings']" [queryParams]="{tab: 'profile'}">
                                 <i-tabler name="user-circle" style="width: 18px; height: 18px;"></i-tabler>
-                                <span>Profile</span>
+                                <span>{{ l.s('dropdowns.profile') }}</span>
                             </div>
                             <div class="dropdown-divider"></div>
                             <div class="dropdown-item danger">
                                 <i-tabler name="logout" style="width: 18px; height: 18px;"></i-tabler>
-                                <span>Logout</span>
+                                <span>{{ l.s('dropdowns.logout') }}</span>
                             </div>
                         </div>
                     </div>
@@ -115,7 +115,7 @@
 
             <div class="item" [routerLink]="['', 'map-stats']" [routerLinkActive]="'active'">
                 <i-tabler name="map" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Map Stats
+                {{ l.s('sidebar.map_stats') }}
             </div>
 
             <div class="item" [routerLink]="['', 'matches']" [routerLinkActive]="'active'">
@@ -125,7 +125,7 @@
 
             <div class="item" [routerLink]="['', 'sessions']" [routerLinkActive]="'active'">
                 <i-tabler name="stack-3" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Sessions
+                {{ l.s('sidebar.sessions') }}
             </div>
 
             <div class="item" [routerLink]="['', 'aim']" [routerLinkActive]="'active'">
@@ -135,14 +135,14 @@
 
             <div class="item" *ngIf="user.getUser()?.role === 'admin'" [routerLink]="['', 'admin']" [routerLinkActive]="'active'">
                 <i-tabler name="shield-lock" style="stroke-width: 2px;width: 20px;height: 20px;margin-right: .5rem;"></i-tabler>
-                Admin Panel
+                {{ l.s('sidebar.admin_panel') }}
             </div>
 
             <a href="https://csskins.napicu.eu" target="_blank" rel="noopener noreferrer" class="sidebar-ad">
-                <div class="ad-badge">AD</div>
+                <div class="ad-badge">{{ l.s('sidebar.ad.badge') }}</div>
                 <div class="ad-content">
-                    <span class="ad-title">CSSKINS</span>
-                    <span class="ad-desc">Premium CS2 Skins</span>
+                    <span class="ad-title">{{ l.s('sidebar.ad.title') }}</span>
+                    <span class="ad-desc">{{ l.s('sidebar.ad.desc') }}</span>
                 </div>
                 <i-tabler name="external-link" class="ad-icon"></i-tabler>
             </a>
@@ -154,7 +154,7 @@
 </div>
 
 @for(modal_name of modal.getModals();track modal) {
-    <div class="modals" [style.z-index]="500 + $index" (click)="modal.closeModal(modal_name)">
+    <div class="modals" [style.z-index]="500000000 + $index" (click)="modal.closeModal(modal_name)">
         @switch(modal_name) {
             @case("match_autoupload") {
         <div class="modal" id="autoupload" style="width: 850px;min-height: 500px;" (click)="$event.stopPropagation()">
@@ -254,45 +254,205 @@
                 <i-tabler name="x"></i-tabler>
             </div>
             <div class="modal-header">
-                <span>Manual Upload</span>
-                <p>Import a match using an official CS2 sharecode or upload a .dem file directly.</p>
+                <span>{{ l.s('modals.manual_upload.title') }}</span>
+                <p>{{ l.s('modals.manual_upload.description') }}</p>
             </div>
             <app-manual></app-manual>
         </div>
             }
 
             @case("match_settings") {
-        <div class="modal" style="width: 716px;height: 450px;" (click)="$event.stopPropagation()">
+        <div class="modal" id="match-settings" style="width: 450px;min-height: 500px;" (click)="$event.stopPropagation()">
             <div class="modal-close" (click)="modal.closeModal(modal_name)">
                 <i-tabler name="x"></i-tabler>
             </div>
-            <div class="modal-header">{{ l.s('modals.edit_match.title') }}</div>
+            <div class="modal-header">
+                <span>{{ l.s('modals.match_settings.title') }}</span>
+                <p>{{ l.s('modals.match_settings.description') }}</p>
+            </div>
 
-            <div class="modal-body">
-                
+            <div class="modal-body" style="flex-direction: column; align-items: center; justify-content: space-between; padding-bottom: 20px;">
+                <div class="settings-list" style="width: 100%; max-width: 400px; margin-top: 20px;">
+                    <div class="setting-item">
+                        <span>{{ l.s('modals.match_settings.vfx') }}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" [(ngModel)]="tempReplaySettings.vfx">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>{{ l.s('modals.match_settings.player_nickname') }}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" [(ngModel)]="tempReplaySettings.playerNickname">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>{{ l.s('modals.match_settings.round_auto_switch') }}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" [(ngModel)]="tempReplaySettings.roundAutoSwitch">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>{{ l.s('modals.match_settings.hearing_radius') }}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" [(ngModel)]="tempReplaySettings.hearingRadius">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>{{ l.s('modals.match_settings.chickens') }}</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" [(ngModel)]="tempReplaySettings.chickens">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="btn primary" style="width: 100%; max-width: 400px; text-align: center; margin-top: auto;" (click)="saveSettingsModal()">{{ l.s('modals.match_settings.save_changes') }}</div>
             </div>
         </div>
             }
 
             @case("account_upgrade") {
-        <div class="modal" id="account_upgrade" style="width: 1100px;min-height: 700px;" (click)="$event.stopPropagation()">
+        <div class="modal" id="account_upgrade" (click)="$event.stopPropagation()">
             <div class="modal-close" (click)="modal.closeModal(modal_name)">
                 <i-tabler name="x"></i-tabler>
             </div>
-            <div class="modal-header">{{ l.s('modals.account_upgrade.title') }}</div>
+            <div class="modal-header">
+                <span>{{ l.s('modals.account_upgrade.title') }}</span>
+                <p>{{ l.s('modals.account_upgrade.subtitle') }}</p>
+            </div>
 
-            <div class="modal-body">
-                <div style="display: grid;margin-bottom: 20px;gap: 20px;grid-template-columns: repeat(69, 332px);">
-                    <div class="rank active">
-                        <div class="rank-name">VIP</div>
-                        <div class="rank-price"></div>
+            <div class="upgrade-billing-toggle">
+                <button
+                    class="billing-btn"
+                    [class.active]="upgradeBilling === 'monthly'"
+                    (click)="upgradeBilling = 'monthly'">
+                    {{ l.s('modals.account_upgrade.toggle_billing_monthly') }}
+                </button>
+                <button
+                    class="billing-btn"
+                    [class.active]="upgradeBilling === 'yearly'"
+                    (click)="upgradeBilling = 'yearly'">
+                    {{ l.s('modals.account_upgrade.toggle_billing_yearly') }}
+                    <span class="billing-save-badge">{{ l.s('modals.account_upgrade.save_label') }}</span>
+                </button>
+            </div>
+
+            <div class="upgrade-plans-grid">
+
+                <!-- Member (free) -->
+                <div class="upgrade-plan" [class.is-current]="(user.getUser()?.premiumType || 'Member') === 'Member'">
+                    @if ((user.getUser()?.premiumType || 'Member') === 'Member') {
+                        <div class="plan-current-badge">{{ l.s('modals.account_upgrade.current_plan') }}</div>
+                    }
+                    <div class="plan-header">
+                        <div class="plan-icon plan-icon--member">
+                            <i-tabler name="user" style="width:20px;height:20px;"></i-tabler>
+                        </div>
+                        <div class="plan-name">{{ l.s('modals.account_upgrade.plans.member.name') }}</div>
+                        <div class="plan-description">{{ l.s('modals.account_upgrade.plans.member.description') }}</div>
                     </div>
-                    <div class="rank">
-                        <div class="rank-name">VIP+</div>
-                        <div class="rank-tag">Popular</div>
-                        <div class="rank-price"></div>
+                    <div class="plan-price">
+                        <span class="plan-price-amount">{{ l.s('modals.account_upgrade.free') }}</span>
                     </div>
+                    <div class="plan-divider"></div>
+                    <ul class="plan-features">
+                        @for (feature of getLocalizedFeatures('member'); track feature) {
+                            <li class="plan-feature">
+                                <i-tabler name="check" style="width:16px;height:16px;flex-shrink:0;"></i-tabler>
+                                <span>{{ feature }}</span>
+                            </li>
+                        }
+                    </ul>
+                    <button class="plan-btn plan-btn--secondary" [disabled]="(user.getUser()?.premiumType || 'Member') === 'Member'">
+                        @if ((user.getUser()?.premiumType || 'Member') === 'Member') {
+                            {{ l.s('modals.account_upgrade.current_plan') }}
+                        } @else {
+                            {{ l.s('modals.account_upgrade.get_plan') }}
+                        }
+                    </button>
                 </div>
+
+                <!-- VIP -->
+                <div class="upgrade-plan" [class.is-current]="user.getUser()?.premiumType === 'VIP'">
+                    @if (user.getUser()?.premiumType === 'VIP') {
+                        <div class="plan-current-badge">{{ l.s('modals.account_upgrade.current_plan') }}</div>
+                    }
+                    <div class="plan-header">
+                        <div class="plan-icon plan-icon--vip">
+                            <i-tabler name="bolt-filled" style="width:20px;height:20px;"></i-tabler>
+                        </div>
+                        <div class="plan-name">{{ l.s('modals.account_upgrade.plans.vip.name') }}</div>
+                        <div class="plan-description">{{ l.s('modals.account_upgrade.plans.vip.description') }}</div>
+                    </div>
+                    <div class="plan-price">
+                        <span class="plan-price-amount">
+                            €{{ upgradeBilling === 'monthly' ? l.s('modals.account_upgrade.plans.vip.price_monthly') : l.s('modals.account_upgrade.plans.vip.price_yearly') }}
+                        </span>
+                        <span class="plan-price-period">
+                            {{ upgradeBilling === 'monthly' ? l.s('modals.account_upgrade.per_month') : l.s('modals.account_upgrade.per_year') }}
+                        </span>
+                    </div>
+                    <div class="plan-divider"></div>
+                    <ul class="plan-features">
+                        @for (feature of getLocalizedFeatures('vip'); track feature) {
+                            <li class="plan-feature">
+                                <i-tabler name="check" style="width:16px;height:16px;flex-shrink:0;"></i-tabler>
+                                <span>{{ feature }}</span>
+                            </li>
+                        }
+                    </ul>
+                    <button class="plan-btn plan-btn--primary" [disabled]="user.getUser()?.premiumType === 'VIP'">
+                        @if (user.getUser()?.premiumType === 'VIP') {
+                            {{ l.s('modals.account_upgrade.manage_plan') }}
+                        } @else {
+                            {{ l.s('modals.account_upgrade.get_plan') }}
+                        }
+                    </button>
+                </div>
+
+                <!-- VIP+ -->
+                <div class="upgrade-plan upgrade-plan--featured" [class.is-current]="user.getUser()?.premiumType === 'VIP+'">
+                    <div class="plan-popular-badge">{{ l.s('modals.account_upgrade.popular') }}</div>
+                    @if (user.getUser()?.premiumType === 'VIP+') {
+                        <div class="plan-current-badge">{{ l.s('modals.account_upgrade.current_plan') }}</div>
+                    }
+                    <div class="plan-header">
+                        <div class="plan-icon plan-icon--vip-plus">
+                            <i-tabler name="stars" style="width:20px;height:20px;"></i-tabler>
+                        </div>
+                        <div class="plan-name">{{ l.s('modals.account_upgrade.plans.vip_plus.name') }}</div>
+                        <div class="plan-description">{{ l.s('modals.account_upgrade.plans.vip_plus.description') }}</div>
+                    </div>
+                    <div class="plan-price">
+                        <span class="plan-price-amount">
+                            €{{ upgradeBilling === 'monthly' ? l.s('modals.account_upgrade.plans.vip_plus.price_monthly') : l.s('modals.account_upgrade.plans.vip_plus.price_yearly') }}
+                        </span>
+                        <span class="plan-price-period">
+                            {{ upgradeBilling === 'monthly' ? l.s('modals.account_upgrade.per_month') : l.s('modals.account_upgrade.per_year') }}
+                        </span>
+                    </div>
+                    <div class="plan-divider"></div>
+                    <ul class="plan-features">
+                        @for (feature of getLocalizedFeatures('vip_plus'); track feature) {
+                            <li class="plan-feature">
+                                <i-tabler name="check" style="width:16px;height:16px;flex-shrink:0;"></i-tabler>
+                                <span>{{ feature }}</span>
+                            </li>
+                        }
+                    </ul>
+                    <button class="plan-btn plan-btn--featured" [disabled]="user.getUser()?.premiumType === 'VIP+'">
+                        @if (user.getUser()?.premiumType === 'VIP+') {
+                            {{ l.s('modals.account_upgrade.manage_plan') }}
+                        } @else {
+                            {{ l.s('modals.account_upgrade.get_plan') }}
+                        }
+                    </button>
+                </div>
+
             </div>
         </div>
             }

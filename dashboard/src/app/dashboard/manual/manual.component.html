@@ -2,24 +2,24 @@
     <div class="left">
         <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
             <i-tabler name="link" style="color: var(--primary)"></i-tabler>
-            <span class="content-title">Sharecode Import</span>
+            <span class="content-title">{{ l.s('modals.manual_upload.sharecode.title') }}</span>
         </div>
 
         <div class="content-description">
-            Paste your official match Sharecode here. It usually starts with CSGO- followed by 5 chunks of characters.
+            {{ l.s('modals.manual_upload.sharecode.description') }}
         </div>
 
         <div class="input-section">
             <input 
                 type="text" 
                 [formControl]="sharecode" 
-                placeholder="CSGO-XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" 
+                [placeholder]="l.s('modals.manual_upload.sharecode.placeholder')" 
                 style="width: 100%; padding: 12px; border-radius: var(--radius); border: 1px solid var(--border-color); background-color: var(--bg-main); color: var(--text-primary); font-family: monospace; font-size: 14px;"
             >
         </div>
 
         <div class="btn primary" (click)="importSharecode()" [ngClass]="{'disabled': isImportingSharecode}" style="margin-top: auto;">
-            <ng-container *ngIf="!isImportingSharecode">Import Match</ng-container>
+            <ng-container *ngIf="!isImportingSharecode">{{ l.s('modals.manual_upload.sharecode.btn') }}</ng-container>
             <ng-container *ngIf="isImportingSharecode">
                 <div class="loader-spinner" style="width: 14px; height: 14px; border-width: 2px;"></div>
             </ng-container>
@@ -33,28 +33,37 @@
     <div class="right">
         <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 20px;">
             <i-tabler name="upload" style="color: var(--primary)"></i-tabler>
-            <span class="content-title">File Upload</span>
+            <span class="content-title">{{ l.s('modals.manual_upload.file.title') }}</span>
         </div>
 
         <div class="content-description">
-            Upload a raw .dem file. We support files downloaded directly from the game client, Faceit, or Esportal.
+            {{ l.s('modals.manual_upload.file.description') }}
         </div>
 
         <div class="input-section">
             <input type="file" #fileInput (change)="onFileSelected($event)" accept=".dem" style="display: none;">
-            <div class="file-upload-area" (click)="fileInput.click()">
+            <div class="file-upload-area" (click)="!isUploadingFile && fileInput.click()" [ngClass]="{'disabled': isUploadingFile}" [style.opacity]="isUploadingFile ? '0.6' : '1'">
                 <i-tabler name="file-upload"></i-tabler>
                 <div *ngIf="!selectedFile">
-                    <span>Click to select a .dem file</span>
+                    <span>{{ l.s('modals.manual_upload.file.placeholder') }}</span>
                 </div>
                 <div *ngIf="selectedFile" class="file-name">
                     {{ selectedFile.name }}
                 </div>
             </div>
+            <div *ngIf="isUploadingFile" style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="progress-bar-container" style="width: 100%; height: 6px; background-color: var(--border-color); border-radius: 4px; overflow: hidden;">
+                    <div class="progress-bar" [style.width.%]="uploadProgress" style="height: 100%; background-color: var(--primary); transition: width 0.2s ease;"></div>
+                </div>
+                <div style="text-align: center; font-size: 13px; color: var(--text-secondary);">
+                    <span *ngIf="uploadProgress < 100">{{ uploadProgress }}% - Nahrávám...</span>
+                    <span *ngIf="uploadProgress === 100">{{ l.s('modals.manual_upload.messages.processing') }}</span>
+                </div>
+            </div>
         </div>
 
         <div class="btn btn-upload" (click)="uploadFile()" [ngClass]="{'disabled': isUploadingFile || !selectedFile}">
-            <ng-container *ngIf="!isUploadingFile">Upload & Analyze</ng-container>
+            <ng-container *ngIf="!isUploadingFile">{{ l.s('modals.manual_upload.file.btn') }}</ng-container>
             <ng-container *ngIf="isUploadingFile">
                 <div class="loader-spinner" style="width: 14px; height: 14px; border-width: 2px;"></div>
             </ng-container>

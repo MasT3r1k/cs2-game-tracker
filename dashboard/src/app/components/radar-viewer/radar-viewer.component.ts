@@ -21,6 +21,7 @@ import { weaponList } from '../../infrastructure/weapons';
 import { getSvgSize } from '../../infrastructure/utils/getSvgSize';
 import { hexToRgb } from '../../infrastructure/utils/hexToRgb';
 import { Modal } from '../../infrastructure/modal';
+import { ReplaySettings, ReplaySettingsState } from '../../infrastructure/replay-settings';
 
 export type Map = {
   id: string;
@@ -73,6 +74,8 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   public roundNumber = new BehaviorSubject(1);
   private modal = inject(Modal);
   private http = inject(HttpClient);
+  private replaySettings = inject(ReplaySettings);
+  private currentSettings!: ReplaySettingsState;
 
   // --- Nové ---
   public circleKoeficient = 138.23007675795088;
@@ -95,6 +98,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
   private tickInterval = -1; // 64 ticků za sekundu
   public weaponIcons = new Map<string, {img: HTMLImageElement, width: number, height: number}>();
   private deathIcon: HTMLImageElement = new Image();
+  private chickenIcon: HTMLImageElement = new Image();
   private renderLoop: any;
   private animationFrameId: number = 0;
   private listeners: Subscription[] = [];
@@ -297,7 +301,11 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         }
 
         if (this.tick >= endOfficiallyTick - 1) {
-          this.gotoRound(this.roundNumber.getValue() + 1);
+          if (this.currentSettings.roundAutoSwitch) {
+            this.gotoRound(this.roundNumber.getValue() + 1);
+          } else {
+            this.is_playing = false;
+          }
         }
 
         if (this.tick >= endTick) { // preload next round
@@ -402,6 +410,14 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         this.is_playing = this.is_playing_cache;
       })
     )
+    this.listeners.push(
+      this.replaySettings.getSettings().subscribe(settings => {
+        this.currentSettings = settings;
+        if (!this.isLoading && this.ctx) {
+          this.drawRadar();
+        }
+      })
+    );
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -410,6 +426,7 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     this.loadingPhase = 'weapons';
     this.preloadWeaponIcons();
     this.deathIcon.src = '/assets/death.svg';
+    this.chickenIcon.src = '/assets/chicken.png';
 
     this.ctx = this.canvasRef.nativeElement.getContext('2d', { willReadFrequently: true })!;
     const round = this.game.rounds[this.roundNumber.getValue() - 1];
@@ -672,10 +689,18 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
     ctx.scale(this.mapZoom, this.mapZoom);
 
     ctx.drawImage(this.radarImage, 0, 0, canvas.width, canvas.height);
-    this.drawEffects(ctx);
+    
+    if (this.currentSettings.vfx) {
+      this.drawEffects(ctx);
+    }
+    
     this.drawBomb(ctx);
     this.drawPlayers(ctx);
     this.drawGrenades(ctx);
+    
+    if (this.currentSettings.chickens) {
+      this.drawChickens(ctx);
+    }
 
     ctx.restore();
   }
@@ -730,6 +755,19 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         ctx.beginPath();
         ctx.arc(radarPos.x, radarPos.y, playerRadius + 5, 0, 2 * Math.PI);
         ctx.fill();
+
+        // Nakreslení hearing radius (pokud se hráč hýbe rychle/střílí)
+        // Jako jednoduchou aproximaci vykreslíme hearing radius pro všechny živé hráče, 
+        // když je hearingRadius zapnutý. V reálu by záleželo na pp.isWalking/pp.isShooting
+        if (this.currentSettings.hearingRadius) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(radarPos.x, radarPos.y, 100, 0, 2 * Math.PI); // Příklad poloměru zvuku
+          ctx.strokeStyle = `rgba(255, 255, 255, 0.15)`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // Nakreslení HP výseče (pie chart)
         const hp = pp.hp || 0;
@@ -899,45 +937,47 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
       }
 
       // Jméno hráče
-      ctx.save();
-      ctx.font = '12px Manrope';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'bottom';
+      if (this.currentSettings.playerNickname) {
+        ctx.save();
+        ctx.font = '12px Manrope';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
 
-      const text = this.user.getPlayerName(this.user.getPlayerBySteamId(player.steamId));
-      const x = radarPos.x;
-      const y = radarPos.y - playerRadius - 2;
+        const text = this.user.getPlayerName(this.user.getPlayerBySteamId(player.steamId));
+        const x = radarPos.x;
+        const y = radarPos.y - playerRadius - 2;
 
-      const paddingX = 4;
-      const paddingY = 2;
-      const borderRadius = 2;
-      const metrics = ctx.measureText(text);
-      const textWidth = metrics.width;
-      const textHeight = 12;
+        const paddingX = 4;
+        const paddingY = 2;
+        const borderRadius = 2;
+        const metrics = ctx.measureText(text);
+        const textWidth = metrics.width;
+        const textHeight = 12;
 
-      const boxX = x - textWidth / 2 - paddingX;
-      const boxY = y - textHeight - paddingY;
-      const boxWidth = textWidth + paddingX * 2;
-      const boxHeight = textHeight + paddingY * 2;
+        const boxX = x - textWidth / 2 - paddingX;
+        const boxY = y - textHeight - paddingY;
+        const boxWidth = textWidth + paddingX * 2;
+        const boxHeight = textHeight + paddingY * 2;
 
-      ctx.beginPath();
-      ctx.moveTo(boxX + borderRadius, boxY);
-      ctx.lineTo(boxX + boxWidth - borderRadius, boxY);
-      ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + borderRadius);
-      ctx.lineTo(boxX + boxWidth, boxY + boxHeight - borderRadius);
-      ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - borderRadius, boxY + boxHeight);
-      ctx.lineTo(boxX + borderRadius, boxY + boxHeight);
-      ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - borderRadius);
-      ctx.lineTo(boxX, boxY + borderRadius);
-      ctx.quadraticCurveTo(boxX, boxY, boxX + borderRadius, boxY);
-      ctx.closePath();
+        ctx.beginPath();
+        ctx.moveTo(boxX + borderRadius, boxY);
+        ctx.lineTo(boxX + boxWidth - borderRadius, boxY);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + borderRadius);
+        ctx.lineTo(boxX + boxWidth, boxY + boxHeight - borderRadius);
+        ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - borderRadius, boxY + boxHeight);
+        ctx.lineTo(boxX + borderRadius, boxY + boxHeight);
+        ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - borderRadius);
+        ctx.lineTo(boxX, boxY + borderRadius);
+        ctx.quadraticCurveTo(boxX, boxY, boxX + borderRadius, boxY);
+        ctx.closePath();
 
-      ctx.fillStyle = `rgba(43, 48, 56, ${player.isAlive ? '0.72' : '0.36'})`;
-      ctx.fill();
+        ctx.fillStyle = `rgba(43, 48, 56, ${player.isAlive ? '0.72' : '0.36'})`;
+        ctx.fill();
 
-      ctx.fillStyle = textColor;
-      ctx.fillText(text, x, y);
-      ctx.restore();
+        ctx.fillStyle = textColor;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
     });
   }
 
@@ -1083,16 +1123,60 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
 
     const grenades = currentRoundInfo.grenadePositions.filter((g: any) => Number(g.tick) === this.tick);
 
+    // Kreslení trajektorií
+    grenades.forEach((ag: any) => {
+      // Získáme všechny pozice tohoto granátu do aktuálního ticku
+      const history = currentRoundInfo.grenadePositions.filter((g: any) => 
+        g.projectileId === ag.projectileId && Number(g.tick) <= this.tick
+      );
+      
+      if (history.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]); // Čárkovaná čára
+        
+        let iconName = '';
+        const nameLowerCase = ag.grenadeName.toLowerCase();
+        if (nameLowerCase.includes('smoke')) iconName = 'Smoke Grenade';
+        else if (nameLowerCase.includes('flash')) iconName = 'Flashbang';
+        else if (nameLowerCase.includes('he') || nameLowerCase.includes('frag')) iconName = 'HE Grenade';
+        else if (nameLowerCase.includes('molotov')) iconName = 'Molotov';
+        else if (nameLowerCase.includes('inc')) iconName = 'Incendiary Grenade';
+        else if (nameLowerCase.includes('decoy')) iconName = 'Decoy Grenade';
+        
+        // Barva čáry podle typu granátu
+        if (iconName === 'Smoke Grenade') ctx.strokeStyle = 'rgba(150, 150, 150, 0.8)';
+        else if (iconName === 'Flashbang') ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        else if (iconName === 'HE Grenade') ctx.strokeStyle = 'rgba(255, 100, 100, 0.8)';
+        else if (iconName === 'Molotov' || iconName === 'Incendiary Grenade') ctx.strokeStyle = 'rgba(255, 150, 50, 0.8)';
+        else ctx.strokeStyle = 'rgba(200, 200, 200, 0.8)';
+        
+        ctx.lineWidth = 1.5;
+
+        const startPos = this.worldToRadar({ x: history[0].x, y: history[0].y });
+        ctx.moveTo(startPos.x, startPos.y);
+
+        for (let i = 1; i < history.length; i++) {
+          const p = this.worldToRadar({ x: history[i].x, y: history[i].y });
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    });
+
+    // Kreslení ikon granátů
     grenades.forEach((g: any) => {
       const pos = this.worldToRadar({ x: g.x, y: g.y });
       
       let iconName = '';
-      if (g.grenadeName.includes('Smoke')) iconName = 'Smoke Grenade';
-      else if (g.grenadeName.includes('Flash')) iconName = 'Flashbang';
-      else if (g.grenadeName.includes('HE')) iconName = 'HE Grenade';
-      else if (g.grenadeName.includes('Molotov')) iconName = 'Molotov';
-      else if (g.grenadeName.includes('Incendiary')) iconName = 'Incendiary Grenade';
-      else if (g.grenadeName.includes('Decoy')) iconName = 'Decoy Grenade';
+      const nameLowerCase = g.grenadeName.toLowerCase();
+      if (nameLowerCase.includes('smoke')) iconName = 'Smoke Grenade';
+      else if (nameLowerCase.includes('flash')) iconName = 'Flashbang';
+      else if (nameLowerCase.includes('he') || nameLowerCase.includes('frag')) iconName = 'HE Grenade';
+      else if (nameLowerCase.includes('molotov')) iconName = 'Molotov';
+      else if (nameLowerCase.includes('inc')) iconName = 'Incendiary Grenade';
+      else if (nameLowerCase.includes('decoy')) iconName = 'Decoy Grenade';
 
       if (iconName) {
         const weaponIcon = this.weaponIcons.get(iconName);
@@ -1110,6 +1194,12 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
           ctx.arc(pos.x, pos.y, 4, 0, 2 * Math.PI);
           ctx.fill();
         }
+      } else {
+        // Fallback pro neznámý granát
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 4, 0, 2 * Math.PI);
+        ctx.fill();
       }
     });
   }
@@ -1174,5 +1264,46 @@ export class RadarViewerComponent implements AfterViewInit, OnChanges {
         ctx.fillText(`${remainingSeconds}s`, pos.x, pos.y + 24);
       }
     }
+  }
+
+  private drawChickens(ctx: CanvasRenderingContext2D): void {
+    const currentRoundInfo = this.round_data[this.roundNumber.getValue()];
+    if (!currentRoundInfo || !currentRoundInfo.chickenPositions) return;
+
+    const chickens = currentRoundInfo.chickenPositions.filter((c: any) => Number(c.tick) === this.tick);
+
+    chickens.forEach((c: any) => {
+      const pos = this.worldToRadar({ x: c.x, y: c.y });
+      
+      if (this.chickenIcon && this.chickenIcon.complete && this.chickenIcon.naturalWidth !== 0) {
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(-c.yaw * (Math.PI / 180));
+        
+        const size = 16;
+        ctx.drawImage(this.chickenIcon, -size / 2, -size / 2, size, size);
+        
+        ctx.restore();
+      } else {
+        // Fallback
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+        ctx.rotate(-c.yaw * (Math.PI / 180));
+        
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, 2 * Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffcc00';
+        ctx.beginPath();
+        ctx.moveTo(4, -3);
+        ctx.lineTo(8, 0);
+        ctx.lineTo(4, 3);
+        ctx.fill();
+        
+        ctx.restore();
+      }
+    });
   }
 }
