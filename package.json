@@ -34,7 +34,7 @@
     "steam-user": "^5.2.3",
     "steam-web": "0.4.0",
     "stream-chain": "^3.4.0",
-    "stream-json": "^1.9.1",
+    "stream-json": "^3.5.0",
     "unbzip2-stream": "^1.4.3",
     "zod": "^4.0.5"
   },
